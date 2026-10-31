@@ -79,7 +79,7 @@ Template List ──< Steps >── Roles >──< Users
 | Email Address | `fldd7msIauIyXTdyC` | Used for sign-in |
 | First Name / Last Name | `fldBwj0gww7F6qchZ` / `fldfhg2FCTpIBPb34` | |
 | Status | `fldaa2b8OvaXa7XUg` | Only **Active** users may sign in |
-| Rights | `fldScNGNRbY48p8Gk` | User type: Admin / Leadership / Staff |
+| Rights | `fldScNGNRbY48p8Gk` | Single select. User type: Admin / Leadership / Staff. One per user. |
 | Roles | `fldPizlgqXQHp4TB4` | link → Roles |
 
 ### Roles (`tblR4C8AvPAIO0CHk`)
@@ -103,8 +103,8 @@ These are only for display. A Site has a Program Name, a Program Location and a 
 - 1 Session: 09/17/2026, Seattle University, Template = NonYMCA
 - 141 Work records, all in that session. Owner is not set yet.
 - 2 test users:
-  - user1@example.com: Program Manager, Active
-  - user2@example.com: Grant Writer, Inactive
+  - user1@example.com: Program Manager, Admin, Active
+  - user2@example.com: Grant Writer, Staff, Active
 - The YMCA template has no steps yet (see `open-questions.md`)
 
 ## Rules
@@ -121,7 +121,7 @@ These are only for display. A Site has a Program Name, a Program Location and a 
   - The app must enforce this, because the Airtable field allows several.
 
 ## Still to do in Airtable (manual)
-- [ ] Add the options Admin, Leadership and Staff to **Users → Rights**, then set the test users.
-- [ ] Work → Due Date → Formatting: turn on "Use the same time zone (GMT) for all collaborators".
+- [x] Rights changed to single select with Admin, Leadership and Staff; test users set (Oct 30).
+- [x] Work → Due Date → Formatting: ISO date format and GMT time zone turned on (Oct 30).
 - [ ] Optional: turn off "Allow linking to multiple records" on Session.Template, Work.Owner and Work.Completed By.
 - [ ] Import the YMCA steps after NMU confirms them.
