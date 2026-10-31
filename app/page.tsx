@@ -82,6 +82,7 @@ export default async function HomePage() {
         <table>
           <thead>
             <tr>
+              <th>Name</th>
               <th>Email</th>
               <th>Rights</th>
               <th>Status</th>
@@ -90,6 +91,7 @@ export default async function HomePage() {
           <tbody>
             {data.users.map((row) => (
               <tr key={row.id}>
+                <td>{row.name || "—"}</td>
                 <td>{row.email || "—"}</td>
                 <td>{row.rights || "—"}</td>
                 <td>{row.status || "—"}</td>

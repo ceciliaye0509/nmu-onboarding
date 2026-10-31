@@ -20,7 +20,7 @@ export type Stage1Data = {
     dueDate: string;
     owner: string;
   }[];
-  users: { id: string; email: string; rights: string; status: string }[];
+  users: { id: string; name: string; email: string; rights: string; status: string }[];
   stepCount: number;
 };
 
@@ -31,6 +31,12 @@ export async function loadStage1(): Promise<Stage1Data> {
   const work = await listAllRecords(TABLES.work);
   const users = await listAllRecords(TABLES.users);
   const steps = await listAllRecords(TABLES.steps);
+  const userNameById = new Map(
+    users.map((record) => [
+      record.id,
+      `${fieldString(record.fields, FIELDS.users.firstName)} ${fieldString(record.fields, FIELDS.users.lastName)}`.trim(),
+    ]),
+  );
 
   return {
     templates: templates.map((record) => ({
@@ -52,10 +58,15 @@ export async function loadStage1(): Promise<Stage1Data> {
       unique: fieldString(record.fields, FIELDS.work.unique),
       status: fieldString(record.fields, FIELDS.work.status),
       dueDate: fieldString(record.fields, FIELDS.work.dueDate),
-      owner: fieldString(record.fields, FIELDS.work.owner),
+      owner: Array.isArray(record.fields[FIELDS.work.owner])
+        ? (record.fields[FIELDS.work.owner] as string[])
+            .map((userId) => userNameById.get(userId) || "Unknown user")
+            .join(", ")
+        : "",
     })),
     users: users.map((record) => ({
       id: record.id,
+      name: `${fieldString(record.fields, FIELDS.users.firstName)} ${fieldString(record.fields, FIELDS.users.lastName)}`.trim(),
       email: fieldString(record.fields, FIELDS.users.email),
       rights: fieldString(record.fields, FIELDS.users.rights),
       status: fieldString(record.fields, FIELDS.users.status),
