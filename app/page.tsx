@@ -9,6 +9,11 @@ export default async function HomePage() {
 
     return (
       <main>
+        {process.env.NODE_ENV === "development" && (
+          <p className="stage-link">
+            <a href="/projects/new">Stage 2: create a project and generate tasks</a>
+          </p>
+        )}
         <p className="muted">
           Read-only check against the development base. This page does not
           create or change records.

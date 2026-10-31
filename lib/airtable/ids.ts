@@ -63,4 +63,11 @@ export const FIELDS = {
     rights: "fldScNGNRbY48p8Gk",
     roles: "fldPizlgqXQHp4TB4",
   },
+  roles: {
+    name: "fldNacmc18RWt4NA4",
+  },
+  site: {
+    programName: "fldzbm42Bk42ybQbd",
+    programLocation: "fldK1r00OTRxKeSYh",
+  },
 } as const;

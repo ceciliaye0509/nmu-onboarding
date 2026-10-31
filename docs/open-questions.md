@@ -15,7 +15,7 @@ Each item has a status:
 | 2 | At YMCA sites, does NMU still contact families? This affects Steps 77, 78, 79, 83, 84, 91, 95, 98, 100, 103, 111, 121 and 130. | Open | Kept |
 | 3 | Step 75: how is the family or athlete list handled at YMCA sites? | Open | Kept as is |
 | 4 | Does Days = −1 mean Day 1 of the program or Day 2? | Open | Due date = start date − Days, so −1 is the day after the start date |
-| 5 | Who owns a step that lists more than one role? | Open | The first role listed. An admin can reassign the task. |
+| 5 | Who owns a step that lists more than one role? | Assumed | Use the first Role listed and assign every Active User linked to it. If none are Active, leave Owner blank. Carmen approved this for Stage 2 on Oct 31; NMU should confirm. |
 | 6 | Which steps must finish before others can start (dependencies)? | Open | Display only. The MVP doesn't block anything. |
 | 7 | Should partner-site staff ever log in? | Open | No. Only NMU staff log in. |
 | 8 | Which staff person covers which role? | Open | An admin assigns roles in the Users table |
@@ -26,6 +26,7 @@ Each item has a status:
 ## Assumptions we made ourselves
 
 - One project = one Session in Airtable, at one site, using one profile.
+- A retry with the same Site, Template and Day 1 refers to the same Session; Stage 2 resumes it and creates only missing tasks. The schema has no separate idempotency key.
 - Changing a profile affects only new projects. Existing projects keep their tasks.
 - User types come from the **Rights** field in the Users table: Staff, Leadership or Admin.
 - Dates are date-only. Pacific time is used for "today" and "overdue".

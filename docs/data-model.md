@@ -18,7 +18,7 @@ Template List ──< Steps >── Roles >──< Users
 - A **Template** (site-type profile) has many **Steps**.
 - A **Session** (a project: one program at one site) uses one Template.
 - Creating a project means making one **Work** record for each Step in the Session's Template.
-- Each Step names one or more default **Roles**. Each Work record gets one **Owner** (a User).
+- Each Step names one or more default **Roles**. Stage 2 uses the first Role and assigns all Active Users linked to it; a Work record can have multiple Owners.
 
 ## Tables the app uses
 
@@ -48,7 +48,7 @@ Template List ──< Steps >── Roles >──< Users
 | Status | `fldsdsinC80r4qK2C` | formula | "Complete" if Completed Date is set, otherwise "Not Complete". Read-only. |
 | Assignee | `fldA3tojbvMWDD5zN` | lookup | The step's default **roles** (not people) |
 | Notes | `fldv1Uqshn7GDg2yn` | long text | |
-| Owner | `fld2vokRyAtHBPv65` | link → Users | **Added Oct 30.** One person per task. |
+| Owner | `fld2vokRyAtHBPv65` | link → Users | **Added Oct 30.** Multiple linked users are supported; 23 source tasks have multiple owners. |
 | Completed By | `fldHoxthCtxAGEiQi` | link → Users | **Added Oct 30.** |
 | Links | `fldmahr3GQ5tdy1i4` | URL | **Added Oct 30.** |
 | Task Name | `fldIKVD0k1jiAXp8o` | single line text | **Added Oct 30.** Only for one-off tasks without a Step. |
@@ -99,29 +99,28 @@ These are only for display. A Site has a Program Name, a Program Location and a 
 - **Templates - >, Programs - >, WIP - >:** section labels in the table bar. They hold no data.
 - **Instructors:** out of scope for the MVP.
 
-## Current sample data (Oct 30)
+## Current sample data (Oct 31)
 - 1 Session: 09/17/2026, Seattle University, Template = NonYMCA
-- 141 Work records, all in that session. Owner is not set yet.
-- 2 test users:
-  - user1@example.com: Program Manager, Admin, Active
-  - user2@example.com: Grant Writer, Staff, Active
+- 141 Work records, all in that session. Owners were reconciled to the sample workbook; 23 tasks have multiple owners.
+- 9 Users: 3 Active sample records (Admin, Staff and Leadership) and 6 Inactive owner placeholders without email addresses.
 - The YMCA template has no steps yet (see `open-questions.md`)
 
 ## Rules
 - **Generating tasks:**
   - For each Step in the Session's Template, create one Work record that links the Step and the Session.
-  - Set Owner to an active user who has the Step's first Role. If no active user has that role, leave Owner empty and flag the task for an admin.
+  - Set Owner to all Active users linked to the Step's first Role. If no Active user has that role, leave Owner empty and flag the task for an admin.
   - Do not create a second Work record for the same Step and Session (so running it twice is safe).
   - Write in batches of at most 10 records.
 - **Dates:**
   - Treat all dates as `YYYY-MM-DD`.
   - Read Start Date and Days, and calculate due dates in the app. Don't rely on how Airtable displays the Due Date formula, because it can show one day early because of time zones.
-- **Single links:**
-  - Session.Template, Work.Owner and Work.Completed By each hold one record.
-  - The app must enforce this, because the Airtable field allows several.
+- **Link cardinality:**
+  - The app writes one Site and one Template to each Session, although Airtable allows multiple links.
+  - Work.Owner supports multiple Users. Work.Completed By is set to one User.
+  - Repeating the same Site + Template + Day 1 resumes the matching Session and creates only missing Step tasks.
 
 ## Still to do in Airtable (manual)
 - [x] Rights changed to single select with Admin, Leadership and Staff; test users set (Oct 30).
 - [x] Work → Due Date → Formatting: ISO date format and GMT time zone turned on (Oct 30).
-- [ ] Optional: turn off "Allow linking to multiple records" on Session.Template, Work.Owner and Work.Completed By.
+- [ ] Optional: turn off "Allow linking to multiple records" on Session.Template and Work.Completed By. Keep it enabled on Work.Owner.
 - [ ] Import the YMCA steps after NMU confirms them.

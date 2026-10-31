@@ -14,6 +14,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+In local development, use the Stage 2 link to create a Session and generate its Work records from a profile. This writes to the development Airtable base. The write endpoint stays disabled outside local development until sign-in and server-side Admin checks are implemented in Stage 4.
+
 ## Environment variables
 
 Names only. Put values in `.env.local` (local) or Netlify (production).
