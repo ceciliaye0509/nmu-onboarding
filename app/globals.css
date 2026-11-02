@@ -103,3 +103,252 @@ th {
 .muted {
   color: #777;
 }
+
+/* ---- Navigation and "Viewing as" ---- */
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+nav a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: var(--orange-dark);
+}
+
+nav .nav-minor {
+  font-weight: 400;
+  color: #777;
+}
+
+.view-as {
+  font-size: 13px;
+}
+
+.view-as select {
+  margin-left: 6px;
+  padding: 4px 6px;
+  font: inherit;
+}
+
+/* ---- General ---- */
+a {
+  color: var(--orange-dark);
+}
+
+h3 {
+  font-size: 14px;
+  margin: 24px 0 8px;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.prewrap {
+  white-space: pre-wrap;
+}
+
+.empty {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+}
+
+.notice {
+  background: #fff7ef;
+  border: 1px solid var(--orange);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.error {
+  margin-bottom: 12px;
+}
+
+.num {
+  text-align: right;
+}
+
+.col-date {
+  white-space: nowrap;
+  width: 120px;
+}
+
+.col-status {
+  white-space: nowrap;
+  width: 150px;
+}
+
+/* ---- Status (red only for overdue) ---- */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #eeeeee;
+  color: #444;
+}
+
+.badge-overdue {
+  background: #fde8e8;
+  color: #b00020;
+  font-weight: 600;
+}
+
+.badge-due-soon {
+  background: #fff1e5;
+  color: var(--orange-dark);
+  font-weight: 600;
+}
+
+.badge-done {
+  background: #f0f0f0;
+  color: #777;
+}
+
+.text-overdue,
+.summary .summary-overdue strong {
+  color: #b00020;
+  font-weight: 700;
+}
+
+.section-overdue h3 {
+  color: #b00020;
+}
+
+/* ---- All projects ---- */
+.progress {
+  width: 120px;
+  height: 8px;
+  background: #eeeeee;
+  margin-bottom: 4px;
+}
+
+.progress div {
+  height: 100%;
+  background: var(--orange);
+}
+
+.overdue-details {
+  margin-top: 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+}
+
+.overdue-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.overdue-details table {
+  margin-top: 10px;
+}
+
+/* ---- Task page ---- */
+.task-page h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+table.facts {
+  max-width: 640px;
+  margin: 16px 0;
+}
+
+table.facts th {
+  width: 140px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  max-width: 640px;
+}
+
+.inline-form input[type="url"] {
+  flex: 1;
+  padding: 6px 8px;
+  font: inherit;
+  border: 1px solid var(--line);
+}
+
+.notes {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  font-size: 13px;
+  max-width: 760px;
+}
+
+.note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 760px;
+  margin-top: 10px;
+}
+
+.note-form textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+
+.note-form button {
+  align-self: flex-start;
+}
+
+button {
+  font: inherit;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.button-primary {
+  background: var(--orange);
+  border: 1px solid var(--orange-dark);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.button-primary:hover {
+  background: var(--orange-dark);
+}
+
+.button-secondary {
+  background: var(--white);
+  border: 1px solid #bbbbbb;
+  color: var(--text);
+}
+
+@media (max-width: 700px) {
+  main {
+    padding: 16px 12px 48px;
+  }
+  table {
+    font-size: 12px;
+  }
+  .col-status,
+  .col-date {
+    width: auto;
+  }
+}

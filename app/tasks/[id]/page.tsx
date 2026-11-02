@@ -1,0 +1,176 @@
+import Link from "next/link";
+
+import { canAddNote, canUpdateTask, canViewTask, getViewer } from "@/lib/access";
+import { loadAppData } from "@/lib/airtable/load-app-data";
+import { formatDate } from "@/lib/dates";
+import LoadError from "../../_components/load-error";
+import { StatusBadge } from "../../_components/task-table";
+import { addNote, markDone, reopenTask, saveLink } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+// Task page: details, mark done / reopen, notes, link and history.
+export default async function TaskPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const { id } = await params;
+  const { saved, error } = await searchParams;
+
+  let data;
+  try {
+    data = await loadAppData();
+  } catch (loadError) {
+    return <LoadError error={loadError} />;
+  }
+
+  const viewer = await getViewer(data.users);
+  const task = data.tasks.find((t) => t.id === id);
+  const project = data.projects.find((p) => p.id === task?.projectId);
+
+  if (!viewer) {
+    return (
+      <main>
+        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
+      </main>
+    );
+  }
+  if (!task || !canViewTask(viewer, task, data.tasks)) {
+    return (
+      <main>
+        <p>This task was not found, or you don’t have access to it.</p>
+        <p>
+          <Link href="/my-work">Back to My work</Link>
+        </p>
+      </main>
+    );
+  }
+
+  const mayUpdate = canUpdateTask(viewer, task);
+  const mayNote = canAddNote(viewer, task, data.tasks);
+  const isDone = task.status === "done";
+
+  return (
+    <main className="task-page">
+      <p className="small">
+        <Link href="/my-work">← My work</Link>
+      </p>
+
+      {saved && <div className="notice">{saved}</div>}
+      {error && <div className="error">{error}</div>}
+
+      <h2>{task.name}</h2>
+      <p className="muted">
+        {task.projectName} · {task.stepLabel}
+      </p>
+
+      <table className="facts">
+        <tbody>
+          <tr>
+            <th>Status</th>
+            <td>
+              <StatusBadge task={task} today={data.today} />
+            </td>
+          </tr>
+          <tr>
+            <th>Due date</th>
+            <td>{formatDate(task.dueDate)}</td>
+          </tr>
+          <tr>
+            <th>Owner</th>
+            <td>{task.ownerNames.join(", ") || "Unassigned"}</td>
+          </tr>
+          <tr>
+            <th>Default role</th>
+            <td>{task.defaultRoles.join(", ") || "—"}</td>
+          </tr>
+          <tr>
+            <th>Project Day 1</th>
+            <td>
+              {formatDate(project?.startDate || "")}
+              {project?.driveFolder && (
+                <>
+                  {" · "}
+                  <a href={project.driveFolder} target="_blank" rel="noreferrer">
+                    Project Drive folder
+                  </a>
+                </>
+              )}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {mayUpdate && (
+        <form action={isDone ? reopenTask : markDone} className="inline-form">
+          <input type="hidden" name="taskId" value={task.id} />
+          <button type="submit" className={isDone ? "button-secondary" : "button-primary"}>
+            {isDone ? "Reopen task" : "Mark as done"}
+          </button>
+        </form>
+      )}
+
+      {task.longDescription && (
+        <section>
+          <h3>What to do</h3>
+          <p className="prewrap">{task.longDescription}</p>
+        </section>
+      )}
+
+      <section>
+        <h3>Link</h3>
+        {task.link ? (
+          <p>
+            <a href={task.link} target="_blank" rel="noreferrer">
+              {task.link}
+            </a>
+          </p>
+        ) : (
+          <p className="muted">No link yet.</p>
+        )}
+        {mayUpdate && (
+          <form action={saveLink} className="inline-form">
+            <input type="hidden" name="taskId" value={task.id} />
+            <input
+              type="url"
+              name="link"
+              defaultValue={task.link}
+              placeholder="https://drive.google.com/…"
+              aria-label="Link"
+            />
+            <button type="submit" className="button-secondary">
+              Save link
+            </button>
+          </form>
+        )}
+      </section>
+
+      <section>
+        <h3>Notes and history</h3>
+        {isDone && (
+          <p>
+            Completed on {formatDate(task.completedDate)}
+            {task.completedByName && ` by ${task.completedByName}`}.
+          </p>
+        )}
+        {task.notes ? (
+          <div className="notes prewrap">{task.notes}</div>
+        ) : (
+          <p className="muted">No notes yet.</p>
+        )}
+        {mayNote && (
+          <form action={addNote} className="note-form">
+            <input type="hidden" name="taskId" value={task.id} />
+            <textarea name="note" rows={3} maxLength={2000} placeholder="Add a note…" required />
+            <button type="submit" className="button-secondary">
+              Add note
+            </button>
+          </form>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -12,7 +12,14 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000), pick a user from **Viewing as** (top right), then use:
+
+- `/my-work`: My work list
+- `/projects`: All projects (Admin and Leadership)
+- `/tasks/[id]`: task page (mark done, notes, link)
+- `/data-check`: the Stage 1 read-only check
+
+The Airtable token needs read **and write** access (`data.records:read`, `data.records:write`) for marking tasks done and adding notes.
 
 ## Environment variables
 
