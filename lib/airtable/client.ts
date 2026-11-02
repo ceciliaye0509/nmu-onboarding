@@ -1,6 +1,6 @@
 import "server-only";
 
-type AirtableRecord = {
+export type AirtableRecord = {
   id: string;
   fields: Record<string, unknown>;
 };
@@ -65,6 +65,73 @@ export async function listAllRecords(
   } while (offset);
 
   return records;
+}
+
+export async function getRecord(
+  tableId: string,
+  recordId: string,
+): Promise<AirtableRecord> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  const url = new URL(
+    `https://api.airtable.com/v0/${baseId}/${tableId}/${encodeURIComponent(recordId)}`,
+  );
+  url.searchParams.set("returnFieldsByFieldId", "true");
+
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${apiKey}` },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(
+      `Airtable ${tableId}/${recordId} returned ${response.status}: ${detail.slice(0, 300)}`,
+    );
+  }
+  return (await response.json()) as AirtableRecord;
+}
+
+/**
+ * Updates some fields on one record (PATCH: fields you leave out are kept).
+ * Pass field IDs as keys. Use null to clear a field.
+ */
+export async function updateRecord(
+  tableId: string,
+  recordId: string,
+  fields: Record<string, unknown>,
+): Promise<AirtableRecord> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  const url = new URL(
+    `https://api.airtable.com/v0/${baseId}/${tableId}/${encodeURIComponent(recordId)}`,
+  );
+  url.searchParams.set("returnFieldsByFieldId", "true");
+
+  const response = await fetch(url, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ fields }),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(
+      `Airtable update ${tableId}/${recordId} returned ${response.status}: ${detail.slice(0, 300)}`,
+    );
+  }
+  return (await response.json()) as AirtableRecord;
+}
+
+export function fieldIds(
+  fields: Record<string, unknown>,
+  fieldId: string,
+): string[] {
+  const value = fields[fieldId];
+  if (Array.isArray(value)) return value.map((item) => String(item));
+  return [];
 }
 
 export function fieldString(

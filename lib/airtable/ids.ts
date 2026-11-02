@@ -63,4 +63,7 @@ export const FIELDS = {
     rights: "fldScNGNRbY48p8Gk",
     roles: "fldPizlgqXQHp4TB4",
   },
+  roles: {
+    name: "fldNacmc18RWt4NA4",
+  },
 } as const;
