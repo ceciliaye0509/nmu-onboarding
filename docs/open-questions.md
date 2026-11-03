@@ -30,14 +30,21 @@ Each item has a status:
 - User types come from the **Rights** field in the Users table: Staff, Leadership or Admin.
 - Dates are date-only. Pacific time is used for "today" and "overdue".
 - **Views (Nov 1, Zhang Yongyi):**
-  - A task with several Owners appears on each owner's My work list. The data model says one owner per task, but the sample data has some tasks with several.
   - "Due soon" means due today or within the next 7 days, to match the planned 7-day reminder.
   - Staff don't see All projects yet, because the "admin turns it on" switch doesn't exist.
-  - Mark done / reopen and editing the link: the task's owner or an Admin.
-  - Adding notes: Admin and Leadership on any task. Staff on tasks in projects where they own at least one task.
+  - Mark done / reopen and editing the link: anyone the task is assigned to (see Task assignment in CLAUDE.md), or an Admin. *(Updated Nov 3.)*
+  - Adding notes and opening a task page: Admin and Leadership on any task. Staff on tasks assigned to them, and on any task in a project where at least one task is assigned to them. *(Updated Nov 3.)*
   - "Reopen" clears Completed Date and Completed By.
   - Each task has one link, because Links is a single URL field. If NMU needs several, Cecilia would change the field type.
   - The "Viewing as" menu is a temporary stand-in for Google sign-in. Anyone can pick any active user, so it is for demos and testing only.
+
+- **Task assignment in the views (Nov 3, Zhang Yongyi):**
+  - A user's roles are matched by Role record ID: Users → Roles against Work → Assigned Roles.
+  - Leadership can open and add notes to any task, but can mark done only tasks assigned to them. Users → Managed By is not used yet, because CLAUDE.md says what Leadership sees through it is not decided.
+  - "Unassigned" on All projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
+  - "Assigned to" lists people first, then roles, then user types. User types are shown as e.g. "Staff (user type)" so they are not mistaken for roles.
+  - Due date order: Work → Due Date (Saved), then Day 1 − the Step's Days, then the Due Date formula.
+  - The task page no longer shows the Step's default roles. It shows what the task itself is assigned to, because that is what decides who sees it.
 
 ## Team decisions
 

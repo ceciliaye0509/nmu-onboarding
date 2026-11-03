@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { getViewer, isOwner } from "@/lib/access";
+import { getViewer, isAssigned } from "@/lib/access";
 import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import LoadError from "../_components/load-error";
 import TaskTable from "../_components/task-table";
@@ -36,10 +36,10 @@ export default async function MyWorkPage({
     );
   }
 
-  // ASSUMPTION: a task with several owners appears on each owner's list.
-  // (The data model says one owner per task, but the sample data has some
-  // tasks with more than one.)
-  const mine = data.tasks.filter((t) => t.projectActive && isOwner(viewer, t));
+  // CLAUDE.md > Task assignment, rules 2 and 4: a task is on this list if the
+  // viewer is an Owner, holds one of its Assigned Roles, or has one of its
+  // Assigned User Types. Admins only see tasks assigned to them here, not every task.
+  const mine = data.tasks.filter((t) => t.projectActive && isAssigned(viewer, t));
   const open = mine.filter((t) => t.status !== "done");
   const byStatus = (s: Task["status"]) => open.filter((t) => t.status === s);
   const overdue = byStatus("overdue");
@@ -61,7 +61,7 @@ export default async function MyWorkPage({
     <main>
       <h2>My work: {viewer.name}</h2>
       <p className="muted">
-        Open tasks assigned to you across all active projects, earliest first.
+        Open tasks assigned to you (directly, through your role or your user type) across all active projects, earliest first.
       </p>
 
       <div className="summary">
