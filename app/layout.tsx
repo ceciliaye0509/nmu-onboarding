@@ -39,6 +39,7 @@ export default async function RootLayout({
             <nav>
               <Link href="/my-work">My work</Link>
               {viewer && canSeeAllProjects(viewer) && <Link href="/projects">All projects</Link>}
+              {viewer?.userType === "Admin" && <Link href="/projects/new">Create project</Link>}
               <Link href="/data-check" className="nav-minor">
                 Data check
               </Link>
