@@ -125,6 +125,47 @@ export async function updateRecord(
   return (await response.json()) as AirtableRecord;
 }
 
+/**
+ * Creates records, at most 10 per request (Airtable's limit), waiting between
+ * requests to stay under ~5 requests per second. Pass field IDs as keys.
+ * Returns the created records in the same order.
+ */
+export async function createRecords(
+  tableId: string,
+  records: Record<string, unknown>[],
+): Promise<AirtableRecord[]> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  const url = new URL(`https://api.airtable.com/v0/${baseId}/${tableId}`);
+  const created: AirtableRecord[] = [];
+
+  for (let start = 0; start < records.length; start += 10) {
+    if (start > 0) await sleep(220);
+    const batch = records.slice(start, start + 10).map((fields) => ({ fields }));
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      // For POST, returnFieldsByFieldId goes in the body, not the URL.
+      body: JSON.stringify({ records: batch, returnFieldsByFieldId: true }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(
+        `Airtable create in ${tableId} returned ${response.status} after ${created.length} of ${records.length} records were created: ${detail.slice(0, 300)}`,
+      );
+    }
+    const body = (await response.json()) as ListResponse;
+    created.push(...body.records);
+  }
+
+  return created;
+}
+
 export function fieldIds(
   fields: Record<string, unknown>,
   fieldId: string,

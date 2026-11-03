@@ -23,7 +23,7 @@ Every decision below is marked **Decided**, **Proposed** (our recommendation, no
 | Framework | Proposed | Next.js (App Router) with TypeScript. |
 | Login | Proposed | Google sign-in with NMU's Google Workspace accounts. A user can enter only if their email is an active row in the Airtable Users table. |
 | Reminder emails | Open | The options are NMU's Gmail, Airtable Automations or an email service. NMU wants fewer third-party tools, so do not add a service without team approval. |
-| Role → user type mapping | Open | Which of NMU's roles are Admin, Staff or Leadership. |
+| Role → user type mapping | Decided | Admin: Program Manager, Program Assistant. Staff: Grant Writer, Board Member. Leadership: Executive Director, Operations Director, Marketing Director. |
 | Timeline rules | Proposed | Due date = Day 1 − the step's **Days** value (see Timeline rules below). Edge cases are open. |
 
 When a decision is made, update this table in the same pull request.
@@ -83,15 +83,30 @@ There are three user types. Access follows the user type, not the person. Admins
 The instructor reviewed the Staff rules, but NMU has not confirmed them yet.
 
 Two terms that are easy to confuse:
-- **Role** (from the Roles table, e.g. Program Manager, Program Assistant) decides **who a task is assigned to**.
-- **User type** (Admin, Staff, Leadership) decides **what a person can see and do in the app**.
+- **Role** (from the Roles table, e.g. Program Manager, Program Assistant) is one way to say **who a task is assigned to** (see Task assignment below).
+- **User type** (Admin, Staff, Leadership) decides **what a person can see and do in the app**. A task can also be assigned to a user type.
+
+### Task assignment
+
+1. A task can be assigned to any mix of:
+   - one or more people (Work → `Owner`)
+   - one or more roles (Work → `Assigned Roles`)
+   - one or more user types (Work → `Assigned User Type`)
+2. A task appears on a user's **My work list** if any of these is true:
+   - they are an Owner
+   - they hold one of the Assigned Roles
+   - their user type (Users → `Rights`) is one of the Assigned User Types
+3. Everyone the task appears for can view and update it. Each task is one Work record, so they all see the same status after a page refresh.
+4. **Admins** can view and edit any task and reassign it. A task appears on an Admin's own My work list only when it is assigned to them by one of the rules above.
+5. **Generating tasks:** each new task gets all of its Step's roles in `Assigned Roles`. `Owner` stays empty.
+6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage a person. A person can have several. What Leadership can see because of it is not decided yet.
 
 Only NMU staff log in. Host sites, coaches, athletes and families do not get accounts in the MVP.
 
 ## MVP scope
 
 In scope:
-- An admin creates a project from a site-type profile and a Day 1 date. Tasks get due dates and owners automatically.
+- An admin creates a project from a site-type profile and a Day 1 date. Tasks get due dates and assigned roles automatically.
 - Moving Day 1 moves every open task's due date with it.
 - **My work list:** one person's tasks across all active projects, earliest first.
 - **All projects:** every active launch, with its progress and overdue tasks.

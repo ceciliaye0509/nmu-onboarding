@@ -352,3 +352,11 @@ button {
     width: auto;
   }
 }
+
+.project-form select,
+.project-form input[type="date"] {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  min-width: 260px;
+}

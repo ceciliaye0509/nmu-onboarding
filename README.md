@@ -18,8 +18,17 @@ Open [http://localhost:3000](http://localhost:3000), pick a user from **Viewing 
 - `/projects`: All projects (Admin and Leadership)
 - `/tasks/[id]`: task page (mark done, notes, link)
 - `/data-check`: the Stage 1 read-only check
+- `/projects/new`: create a project and its tasks from a profile (Admin only; works in local development only until sign-in is added)
 
-The Airtable token needs read **and write** access (`data.records:read`, `data.records:write`) for marking tasks done and adding notes.
+The Airtable token needs read **and write** access (`data.records:read`, `data.records:write`) for marking tasks done, adding notes and creating projects.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the task generation rules in `lib/task-generation.test.ts` with made-up data. It does not call Airtable.
 
 ## Environment variables
 
