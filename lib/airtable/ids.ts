@@ -31,6 +31,7 @@ export const FIELDS = {
     startDate: "fld9eR0elC2vuvMQd",
     days: "fldhsiTBRFmelPXjO",
     dueDate: "fldKQ10tVD2NnIyBX",
+    dueDateSaved: "fldTxv8123Y5KJJaY",
     completedDate: "fldkrn8hRTAGdJ39r",
     status: "fldsdsinC80r4qK2C",
     assignee: "fldA3tojbvMWDD5zN",
@@ -39,6 +40,8 @@ export const FIELDS = {
     completedBy: "fldHoxthCtxAGEiQi",
     links: "fldmahr3GQ5tdy1i4",
     taskName: "fldIKVD0k1jiAXp8o",
+    assignedRoles: "fldzZaidk4Emf5ljP",
+    assignedUserType: "fldCoOaDYRkSFJLz4",
   },
   steps: {
     unique: "fldYQ9q41fkYs28LR",
@@ -62,8 +65,13 @@ export const FIELDS = {
     status: "fldaa2b8OvaXa7XUg",
     rights: "fldScNGNRbY48p8Gk",
     roles: "fldPizlgqXQHp4TB4",
+    managedBy: "fld7hbuah39GtT1v5",
   },
   roles: {
     name: "fldNacmc18RWt4NA4",
+  },
+  site: {
+    programName: "fldzbm42Bk42ybQbd",
+    programLocation: "fldK1r00OTRxKeSYh",
   },
 } as const;
