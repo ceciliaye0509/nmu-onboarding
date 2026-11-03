@@ -2,21 +2,23 @@ import "server-only";
 
 import { cache } from "react";
 
-import { addDays, dueDateFrom, isIsoDate, todayPacific } from "@/lib/dates";
+import { addDays, chooseDueDate, isIsoDate, todayPacific } from "@/lib/dates";
+import type { UserType } from "@/lib/permissions";
 import { fieldIds, fieldString, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
+
+export type { UserType } from "@/lib/permissions";
 
 // Loads everything the views need and joins it into plain objects.
 // One page load reads 6 tables (about 8 requests with paging). `cache` makes
 // sure the layout and the page share one load instead of reading twice.
-
-export type UserType = "Admin" | "Leadership" | "Staff" | "";
 
 export type AppUser = {
   id: string;
   name: string;
   email: string;
   userType: UserType;
+  roleIds: string[]; // Users → Roles
   active: boolean;
 };
 
@@ -43,9 +45,12 @@ export type Task = {
   dueDate: string;
   completedDate: string;
   completedByName: string;
+  // Task assignment (CLAUDE.md > Task assignment): people, roles and user types.
   ownerIds: string[];
   ownerNames: string[];
-  defaultRoles: string[];
+  assignedRoleIds: string[];
+  assignedRoleNames: string[];
+  assignedUserTypes: string[];
   notes: string;
   link: string;
   status: TaskStatus;
@@ -62,7 +67,7 @@ export type AppData = {
 // This matches the planned reminder email one week before the due date.
 export const DUE_SOON_DAYS = 7;
 
-function toUserType(value: string): UserType {
+export function toUserType(value: string): UserType {
   return value === "Admin" || value === "Leadership" || value === "Staff" ? value : "";
 }
 
@@ -93,6 +98,7 @@ export const loadAppData = cache(async (): Promise<AppData> => {
       "Unnamed user",
     email: fieldString(r.fields, F.users.email),
     userType: toUserType(fieldString(r.fields, F.users.rights)),
+    roleIds: fieldIds(r.fields, F.users.roles),
     active: fieldString(r.fields, F.users.status) === "Active",
   }));
   const userName = new Map(users.map((u) => [u.id, u.name]));
@@ -129,7 +135,6 @@ export const loadAppData = cache(async (): Promise<AppData> => {
         longDescription: fieldString(r.fields, F.steps.longDescription),
         label: fieldString(r.fields, F.steps.unique),
         days: r.fields[F.steps.days],
-        roles: fieldIds(r.fields, F.steps.roles).map((id) => roleName.get(id) || "").filter(Boolean),
       },
     ]),
   );
@@ -139,16 +144,17 @@ export const loadAppData = cache(async (): Promise<AppData> => {
     const project = projectById.get(fieldIds(r.fields, F.work.session)[0] || "");
     const completedDate = fieldString(r.fields, F.work.completedDate);
 
-    // Due date is calculated here (Day 1 − Days), as docs/data-model.md asks,
-    // instead of trusting how Airtable displays the Due Date formula.
-    let dueDate = "";
-    if (project && isIsoDate(project.startDate) && step && typeof step.days === "number") {
-      dueDate = dueDateFrom(project.startDate, step.days);
-    } else {
-      dueDate = fieldString(r.fields, F.work.dueDate).slice(0, 10);
-    }
+    // Due Date (Saved) first, then Day 1 − Days, then the Due Date formula.
+    // See chooseDueDate in lib/dates.ts.
+    const dueDate = chooseDueDate({
+      saved: fieldString(r.fields, F.work.dueDateSaved),
+      startDate: project?.startDate || "",
+      days: step?.days,
+      formula: fieldString(r.fields, F.work.dueDate),
+    });
 
     const ownerIds = fieldIds(r.fields, F.work.owner);
+    const assignedRoleIds = fieldIds(r.fields, F.work.assignedRoles);
     return {
       id: r.id,
       name: step?.name || fieldString(r.fields, F.work.taskName) || "Untitled task",
@@ -164,7 +170,9 @@ export const loadAppData = cache(async (): Promise<AppData> => {
         .join(", "),
       ownerIds,
       ownerNames: ownerIds.map((id) => userName.get(id) || "Unknown user"),
-      defaultRoles: step?.roles || [],
+      assignedRoleIds,
+      assignedRoleNames: assignedRoleIds.map((id) => roleName.get(id) || "Unknown role"),
+      assignedUserTypes: fieldIds(r.fields, F.work.assignedUserType),
       notes: fieldString(r.fields, F.work.notes),
       link: fieldString(r.fields, F.work.links),
       status: taskStatus(dueDate, completedDate, today),

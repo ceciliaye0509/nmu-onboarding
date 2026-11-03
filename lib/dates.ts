@@ -39,6 +39,28 @@ export function dueDateFrom(startDate: string, daysBeforeStart: number): string 
   return addDays(startDate, -daysBeforeStart);
 }
 
+/**
+ * The task's due date, in this order:
+ * 1. Work → Due Date (Saved), if it is a "YYYY-MM-DD" date (set when Stage 2 generates a task)
+ * 2. Day 1 − the Step's Days (tasks created before Stage 2)
+ * 3. The Work → Due Date formula, cut to its date part
+ * Returns "" if none of these gives a date.
+ */
+export function chooseDueDate(input: {
+  saved: string;
+  startDate: string;
+  days: unknown;
+  formula: string;
+}): string {
+  const saved = input.saved.slice(0, 10);
+  if (isIsoDate(saved)) return saved;
+  if (isIsoDate(input.startDate) && typeof input.days === "number") {
+    return dueDateFrom(input.startDate, input.days);
+  }
+  const formula = input.formula.slice(0, 10);
+  return isIsoDate(formula) ? formula : "";
+}
+
 /** "2026-09-17" → "Sep 17, 2026" for display. */
 export function formatDate(date: string): string {
   if (!isIsoDate(date)) return date || "—";

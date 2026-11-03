@@ -3,6 +3,20 @@ import Link from "next/link";
 import type { Task } from "@/lib/airtable/load-app-data";
 import { daysBetween, formatDate } from "@/lib/dates";
 
+/**
+ * Everyone a task is assigned to: people (Owner), then roles (Assigned Roles),
+ * then user types (Assigned User Type). See CLAUDE.md > Task assignment.
+ * User types get "(user type)" after them so they are not mistaken for roles.
+ */
+export function assignedToLabel(task: Task): string {
+  const parts = [
+    ...task.ownerNames,
+    ...task.assignedRoleNames,
+    ...task.assignedUserTypes.map((type) => `${type} (user type)`),
+  ];
+  return parts.join(", ") || "Unassigned";
+}
+
 export function statusLabel(task: Task, today: string): string {
   switch (task.status) {
     case "done":
@@ -29,12 +43,10 @@ export function StatusBadge({ task, today }: { task: Task; today: string }) {
 export default function TaskTable({
   tasks,
   today,
-  showOwner = false,
   showProject = true,
 }: {
   tasks: Task[];
   today: string;
-  showOwner?: boolean;
   showProject?: boolean;
 }) {
   return (
@@ -43,7 +55,7 @@ export default function TaskTable({
         <tr>
           <th>Task</th>
           {showProject && <th>Project</th>}
-          {showOwner && <th>Owner</th>}
+          <th>Assigned to</th>
           <th className="col-date">Due date</th>
           <th className="col-status">Status</th>
         </tr>
@@ -56,7 +68,7 @@ export default function TaskTable({
               <div className="muted small">{task.stepLabel}</div>
             </td>
             {showProject && <td>{task.projectName}</td>}
-            {showOwner && <td>{task.ownerNames.join(", ") || "Unassigned"}</td>}
+            <td>{assignedToLabel(task)}</td>
             <td className="col-date">{formatDate(task.dueDate)}</td>
             <td className="col-status">
               <StatusBadge task={task} today={today} />

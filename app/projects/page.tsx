@@ -1,4 +1,4 @@
-import { canSeeAllProjects, getViewer } from "@/lib/access";
+import { canSeeAllProjects, getViewer, hasAssignment } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
@@ -35,7 +35,9 @@ export default async function ProjectsPage() {
     const done = tasks.filter((t) => t.status === "done").length;
     const overdue = tasks.filter((t) => t.status === "overdue");
     const dueSoon = tasks.filter((t) => t.status === "due-soon").length;
-    const unassigned = tasks.filter((t) => t.status !== "done" && t.ownerIds.length === 0).length;
+    // ASSUMPTION: "Unassigned" means an open task with no Owner, no Assigned
+    // Roles and no Assigned User Type, so nobody sees it on My work.
+    const unassigned = tasks.filter((t) => t.status !== "done" && !hasAssignment(t)).length;
     const next = tasks.find((t) => t.status === "due-soon" || t.status === "upcoming");
     const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
     return { project, tasks, done, overdue, dueSoon, unassigned, next, percent };
@@ -116,7 +118,7 @@ export default async function ProjectsPage() {
             <summary>
               {r.project.name}: {r.overdue.length} overdue task(s)
             </summary>
-            <TaskTable tasks={r.overdue} today={data.today} showOwner showProject={false} />
+            <TaskTable tasks={r.overdue} today={data.today} showProject={false} />
           </details>
         ))}
     </main>

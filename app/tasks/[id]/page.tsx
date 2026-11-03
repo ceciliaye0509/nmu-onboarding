@@ -4,7 +4,7 @@ import { canAddNote, canUpdateTask, canViewTask, getViewer } from "@/lib/access"
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
 import LoadError from "../../_components/load-error";
-import { StatusBadge } from "../../_components/task-table";
+import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -80,12 +80,8 @@ export default async function TaskPage({
             <td>{formatDate(task.dueDate)}</td>
           </tr>
           <tr>
-            <th>Owner</th>
-            <td>{task.ownerNames.join(", ") || "Unassigned"}</td>
-          </tr>
-          <tr>
-            <th>Default role</th>
-            <td>{task.defaultRoles.join(", ") || "—"}</td>
+            <th>Assigned to</th>
+            <td>{assignedToLabel(task)}</td>
           </tr>
           <tr>
             <th>Project Day 1</th>

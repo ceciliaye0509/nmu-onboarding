@@ -6,26 +6,27 @@ import { redirect } from "next/navigation";
 import { canAddNote, canUpdateTask, getViewerId } from "@/lib/access";
 import { fieldIds, fieldString, getRecord, updateRecord } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
-import { loadAppData, type AppUser, type UserType } from "@/lib/airtable/load-app-data";
+import { loadAppData, toUserType, type AppUser } from "@/lib/airtable/load-app-data";
 import { todayPacific } from "@/lib/dates";
 
 const W = FIELDS.work;
 const MAX_NOTE_LENGTH = 2000;
 
 // Every action re-reads the user and the task from Airtable and checks the
-// permission rules on the server before writing anything.
+// permission rules on the server before writing anything. The rules use the
+// task's Owner, Assigned Roles and Assigned User Type (CLAUDE.md > Task assignment).
 
 async function loadContext(taskId: string) {
   const viewerId = await getViewerId();
   if (!viewerId) throw new Error("Choose a user from the “Viewing as” menu first.");
 
   const userRecord = await getRecord(TABLES.users, viewerId);
-  const rights = fieldString(userRecord.fields, FIELDS.users.rights);
   const viewer: AppUser = {
     id: userRecord.id,
     name: `${fieldString(userRecord.fields, FIELDS.users.firstName)} ${fieldString(userRecord.fields, FIELDS.users.lastName)}`.trim(),
     email: fieldString(userRecord.fields, FIELDS.users.email),
-    userType: (["Admin", "Leadership", "Staff"].includes(rights) ? rights : "") as UserType,
+    userType: toUserType(fieldString(userRecord.fields, FIELDS.users.rights)),
+    roleIds: fieldIds(userRecord.fields, FIELDS.users.roles),
     active: fieldString(userRecord.fields, FIELDS.users.status) === "Active",
   };
   if (!viewer.active) throw new Error("This user is not active.");
@@ -33,6 +34,8 @@ async function loadContext(taskId: string) {
   const work = await getRecord(TABLES.work, taskId);
   const task = {
     ownerIds: fieldIds(work.fields, W.owner),
+    assignedRoleIds: fieldIds(work.fields, W.assignedRoles),
+    assignedUserTypes: fieldIds(work.fields, W.assignedUserType),
     projectId: fieldIds(work.fields, W.session)[0] || "",
     notes: fieldString(work.fields, W.notes),
   };
@@ -59,7 +62,7 @@ export async function markDone(formData: FormData) {
   const taskId = readTaskId(formData);
   try {
     const { viewer, task } = await loadContext(taskId);
-    if (!canUpdateTask(viewer, task)) throw new Error("Only the task owner or an admin can do this.");
+    if (!canUpdateTask(viewer, task)) throw new Error("Only people this task is assigned to, or an admin, can do this.");
     await updateRecord(TABLES.work, taskId, {
       [W.completedDate]: todayPacific(),
       [W.completedBy]: [viewer.id],
@@ -74,7 +77,7 @@ export async function reopenTask(formData: FormData) {
   const taskId = readTaskId(formData);
   try {
     const { viewer, task } = await loadContext(taskId);
-    if (!canUpdateTask(viewer, task)) throw new Error("Only the task owner or an admin can do this.");
+    if (!canUpdateTask(viewer, task)) throw new Error("Only people this task is assigned to, or an admin, can do this.");
     await updateRecord(TABLES.work, taskId, {
       [W.completedDate]: null,
       [W.completedBy]: [],
@@ -131,7 +134,7 @@ export async function saveLink(formData: FormData) {
     }
 
     const { viewer, task } = await loadContext(taskId);
-    if (!canUpdateTask(viewer, task)) throw new Error("Only the task owner or an admin can do this.");
+    if (!canUpdateTask(viewer, task)) throw new Error("Only people this task is assigned to, or an admin, can do this.");
     await updateRecord(TABLES.work, taskId, { [W.links]: raw || null });
   } catch (error) {
     fail(taskId, error);
