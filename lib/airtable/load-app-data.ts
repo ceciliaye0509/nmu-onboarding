@@ -38,7 +38,9 @@ export type Task = {
   id: string;
   name: string;
   longDescription: string;
-  stepLabel: string;
+  // Small reference for admins, e.g. "Step 15 · NonYMCA template".
+  // Shown only on the task page, not in task lists.
+  stepReference: string;
   projectId: string;
   projectName: string;
   projectActive: boolean;
@@ -133,7 +135,10 @@ export const loadAppData = cache(async (): Promise<AppData> => {
       {
         name: fieldString(r.fields, F.steps.shortDescription),
         longDescription: fieldString(r.fields, F.steps.longDescription),
-        label: fieldString(r.fields, F.steps.unique),
+        number: fieldString(r.fields, F.steps.id),
+        templateNames: fieldIds(r.fields, F.steps.template)
+          .map((id) => templateName.get(id) || "")
+          .filter(Boolean),
         days: r.fields[F.steps.days],
       },
     ]),
@@ -159,7 +164,14 @@ export const loadAppData = cache(async (): Promise<AppData> => {
       id: r.id,
       name: step?.name || fieldString(r.fields, F.work.taskName) || "Untitled task",
       longDescription: step?.longDescription || "",
-      stepLabel: step?.label || "One-off task",
+      stepReference: step
+        ? [
+            step.number ? `Step ${step.number}` : "Step",
+            step.templateNames.length ? `${step.templateNames.join(", ")} template` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : "One-off task",
       projectId: project?.id || "",
       projectName: project?.name || "No project",
       projectActive: project?.active ?? false,

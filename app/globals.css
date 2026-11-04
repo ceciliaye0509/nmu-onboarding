@@ -360,3 +360,10 @@ button {
   border: 1px solid var(--line);
   min-width: 260px;
 }
+
+/* Step reference at the bottom of the task page (for admins). */
+.step-reference {
+  margin-top: 32px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}

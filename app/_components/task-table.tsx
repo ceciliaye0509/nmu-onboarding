@@ -65,7 +65,6 @@ export default function TaskTable({
           <tr key={task.id} className={task.status === "overdue" ? "row-overdue" : ""}>
             <td>
               <Link href={`/tasks/${task.id}`}>{task.name}</Link>
-              <div className="muted small">{task.stepLabel}</div>
             </td>
             {showProject && <td>{task.projectName}</td>}
             <td>{assignedToLabel(task)}</td>

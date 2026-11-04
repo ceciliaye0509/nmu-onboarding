@@ -63,9 +63,7 @@ export default async function TaskPage({
       {error && <div className="error">{error}</div>}
 
       <h2>{task.name}</h2>
-      <p className="muted">
-        {task.projectName} · {task.stepLabel}
-      </p>
+      <p className="muted">{task.projectName}</p>
 
       <table className="facts">
         <tbody>
@@ -167,6 +165,9 @@ export default async function TaskPage({
           </form>
         )}
       </section>
+
+      {/* For admins matching a task to its Airtable Step. Kept small on purpose. */}
+      <p className="muted small step-reference">{task.stepReference}</p>
     </main>
   );
 }
