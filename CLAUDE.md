@@ -142,7 +142,7 @@ Out of scope for now: partner or family logins, family registration, text messag
   - Fonts: Montserrat for headings, navigation and buttons (uppercase, letter-spaced); Lato for body text. Both are loaded with `next/font/google`.
   - Buttons are rounded "pill" buttons, like the NMU site.
   - Use red only for overdue tasks.
-  - Do not copy NMU's logo file into the app unless NMU provides it for this use. The header uses a text wordmark.
+  - The header shows NMU's logo (`public/nmu-logo.png`, taken from nomoreunder.org on Nov 4). Confirm with NMU that we may use it, and ask for a high-resolution or SVG version. Do not add other NMU images without asking.
 - Keep the look plain and clean, like an admin tool. Use tables and lists. Avoid heavy card grids, gradients and decorative icons.
 - Build for laptop browsers first. The app only needs to be usable on a phone.
 

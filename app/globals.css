@@ -56,13 +56,10 @@ header {
   text-decoration: none;
 }
 
-.brand-mark {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 17px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.brand-logo {
+  display: block;
+  height: 46px;
+  width: auto;
 }
 
 .brand-name {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Lato, Montserrat } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 
 import { canSeeAllProjects, getViewer } from "@/lib/access";
@@ -47,11 +48,15 @@ export default async function RootLayout({
         <header>
           <div className="header-row">
             <Link href="/my-work" className="brand">
-              <span className="brand-mark">
-                No More
-                <br />
-                Under
-              </span>
+              {/* NMU's logo from nomoreunder.org (added Nov 4; confirm use with NMU). */}
+              <Image
+                src="/nmu-logo.png"
+                alt="No More Under"
+                width={371}
+                height={153}
+                className="brand-logo"
+                priority
+              />
               <span className="brand-name">
                 Onboarding
                 <span className="brand-note">Development copy</span>
