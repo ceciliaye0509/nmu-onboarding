@@ -103,7 +103,7 @@ Today, every Swim Safely launch depends on one person: 141 tasks live in a Googl
 ---
 
 ## 4. Design inputs
-- **Colors:** orange and white. Primary orange `#E8731A`, darker orange `#D9601A`, text `#222222`, light gray backgrounds. Use red only for overdue tasks.
+- **Colors:** *(updated Nov 4)* match NMU's website: navy `#2C3185`, sky blue `#3EBFEF`, text `#181D26`, light blue-gray backgrounds. Fonts: Montserrat (headings) and Lato (body). Use red only for overdue tasks. See CLAUDE.md > Design.
 - **Look:** simple and plain, like a clean admin tool. Avoid heavy card grids, gradients or decorative icons. Use tables and lists where they fit.
 - **Font:** a system sans-serif, such as Inter or Arial.
 - **Screens to start with:** My work list, All projects, Project page, Task detail, and Admin (profiles and steps, users). These match the sketches in our mid-term deck.

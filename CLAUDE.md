@@ -137,7 +137,12 @@ Out of scope for now: partner or family logins, family registration, text messag
 
 ## Design
 
-- Use orange and white: primary `#E8731A`, dark `#D9601A`, text `#222222`, and light gray backgrounds. Use red only for overdue tasks.
+- Match NMU's own website (nomoreunder.org) so the app feels familiar to staff. Decided Nov 4 by Team 5, on the instructor's suggestion.
+  - Colors: navy `#2C3185` for headings, links and primary buttons; sky blue `#3EBFEF` for accents (header line, progress, hover); text `#181D26`; light blue-gray backgrounds. The tokens are in `app/globals.css`.
+  - Fonts: Montserrat for headings, navigation and buttons (uppercase, letter-spaced); Lato for body text. Both are loaded with `next/font/google`.
+  - Buttons are rounded "pill" buttons, like the NMU site.
+  - Use red only for overdue tasks.
+  - Do not copy NMU's logo file into the app unless NMU provides it for this use. The header uses a text wordmark.
 - Keep the look plain and clean, like an admin tool. Use tables and lists. Avoid heavy card grids, gradients and decorative icons.
 - Build for laptop browsers first. The app only needs to be usable on a phone.
 

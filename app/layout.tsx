@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
+import { Lato, Montserrat } from "next/font/google";
 import Link from "next/link";
 
 import { canSeeAllProjects, getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
 import ViewAsSelect from "./view-as-select";
 import "./globals.css";
+
+// The same fonts as nomoreunder.org: Montserrat for headings, Lato for text.
+// next/font downloads them at build time and serves them from our own site.
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-montserrat",
+});
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-lato",
+});
 
 export const metadata: Metadata = {
   title: "NMU Onboarding",
@@ -28,14 +42,21 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${montserrat.variable} ${lato.variable}`}>
       <body>
         <header>
           <div className="header-row">
-            <div>
-              <h1>NMU Onboarding</h1>
-              <p>Development copy only.</p>
-            </div>
+            <Link href="/my-work" className="brand">
+              <span className="brand-mark">
+                No More
+                <br />
+                Under
+              </span>
+              <span className="brand-name">
+                Onboarding
+                <span className="brand-note">Development copy</span>
+              </span>
+            </Link>
             <nav>
               <Link href="/my-work">My work</Link>
               {viewer && canSeeAllProjects(viewer) && <Link href="/projects">All projects</Link>}
