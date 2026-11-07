@@ -454,7 +454,7 @@ button {
 }
 
 .project-form select,
-.project-form input[type="date"] {
+.project-form input[type="text"] {
   font: inherit;
   padding: 7px 10px;
   border: 1px solid var(--line);
@@ -484,3 +484,30 @@ button {
     display: none;
   }
 }
+
+/* Template management and in-page task filters use the existing NMU theme. */
+.task-filters, .template-editor { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin: 20px 0; }
+.task-filter-fields, .template-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.task-filters label, .template-editor label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.task-filters input, .task-filters select, .template-editor input:not([type="checkbox"]), .template-editor select, .template-editor textarea { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); background: var(--white); }
+.task-filter-footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.template-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
+.template-step-list { list-style: none; padding: 0; }
+.template-step-list > li { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; }
+.template-step-heading { padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.template-step-heading .step-title { border: 0; border-radius: 3px; text-align: left; flex: 1; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.template-step-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.template-step-tools button, .task-done-toggle { font-size: 10px; padding: 6px 10px; }
+.template-step-body { padding: 14px; border-top: 1px solid var(--line); }
+.template-step-body > label { margin-top: 12px; }
+.template-roles { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; border: 1px solid var(--line); padding: 12px; }
+.template-roles label { flex-direction: row; align-items: center; }
+.template-table-wrap { overflow-x: auto; }
+.template-editor button:disabled { opacity: .5; cursor: not-allowed; }
+.project-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.project-actions a { display: inline-block; padding: 9px 20px; border-radius: 999px; font-family: var(--font-heading); font-size: 12px; font-weight: 700; text-decoration: none; }
+.duplicate-project-choice { margin: 18px 0; padding: 16px; border: 1px solid var(--line); background: var(--white); border-radius: 6px; }
+.team-members { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+.team-members label { flex-direction: row; align-items: center; gap: 8px; }
+.task-filters input:focus-visible, .task-filters select:focus-visible, .template-editor input:focus-visible, .template-editor select:focus-visible, .template-editor textarea:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+@media (max-width: 700px) { .task-filter-fields, .template-fields { grid-template-columns: 1fr; } .template-step-heading { flex-wrap: wrap; } .template-step-heading .step-title { flex-basis: 100%; } }

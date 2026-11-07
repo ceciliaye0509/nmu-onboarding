@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { canAddNote, canUpdateTask, getViewerId } from "@/lib/access";
-import { fieldIds, fieldString, getRecord, updateRecord } from "@/lib/airtable/client";
+import { canAddNote, canEditTaskContent, canManageTask, canUpdateTask, isManagedStaff } from "@/lib/access";
+import { freshTaskContext, requireLocalManagement } from "@/lib/airtable/authorization";
+import { updateRecord } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
-import { loadAppData, toUserType, type AppUser } from "@/lib/airtable/load-app-data";
 import { todayPacific } from "@/lib/dates";
+import { validateTaskEdit } from "@/lib/task-editing";
 
 const W = FIELDS.work;
 const MAX_NOTE_LENGTH = 2000;
@@ -16,30 +17,9 @@ const MAX_NOTE_LENGTH = 2000;
 // permission rules on the server before writing anything. The rules use the
 // task's Owner, Assigned Roles and Assigned User Type (CLAUDE.md > Task assignment).
 
-async function loadContext(taskId: string) {
-  const viewerId = await getViewerId();
-  if (!viewerId) throw new Error("Choose a user from the “Viewing as” menu first.");
-
-  const userRecord = await getRecord(TABLES.users, viewerId);
-  const viewer: AppUser = {
-    id: userRecord.id,
-    name: `${fieldString(userRecord.fields, FIELDS.users.firstName)} ${fieldString(userRecord.fields, FIELDS.users.lastName)}`.trim(),
-    email: fieldString(userRecord.fields, FIELDS.users.email),
-    userType: toUserType(fieldString(userRecord.fields, FIELDS.users.rights)),
-    roleIds: fieldIds(userRecord.fields, FIELDS.users.roles),
-    active: fieldString(userRecord.fields, FIELDS.users.status) === "Active",
-  };
-  if (!viewer.active) throw new Error("This user is not active.");
-
-  const work = await getRecord(TABLES.work, taskId);
-  const task = {
-    ownerIds: fieldIds(work.fields, W.owner),
-    assignedRoleIds: fieldIds(work.fields, W.assignedRoles),
-    assignedUserTypes: fieldIds(work.fields, W.assignedUserType),
-    projectId: fieldIds(work.fields, W.session)[0] || "",
-    notes: fieldString(work.fields, W.notes),
-  };
-  return { viewer, task };
+function history(notes: string, name: string, text: string) {
+  const line = `${todayPacific()} · ${name}: ${text}`;
+  return notes ? `${notes.trimEnd()}\n\n${line}` : line;
 }
 
 function done(taskId: string, message: string): never {
@@ -61,11 +41,12 @@ function readTaskId(formData: FormData): string {
 export async function markDone(formData: FormData) {
   const taskId = readTaskId(formData);
   try {
-    const { viewer, task } = await loadContext(taskId);
-    if (!canUpdateTask(viewer, task)) throw new Error("Only people this task is assigned to, or an admin, can do this.");
+    const { viewer, task, managementUsers } = await freshTaskContext(taskId);
+    if (!canUpdateTask(viewer, task, managementUsers)) throw new Error("You do not have permission to complete this task.");
     await updateRecord(TABLES.work, taskId, {
       [W.completedDate]: todayPacific(),
       [W.completedBy]: [viewer.id],
+      [W.notes]: history(task.notes, viewer.name, "Marked task as done."),
     });
   } catch (error) {
     fail(taskId, error);
@@ -76,11 +57,12 @@ export async function markDone(formData: FormData) {
 export async function reopenTask(formData: FormData) {
   const taskId = readTaskId(formData);
   try {
-    const { viewer, task } = await loadContext(taskId);
-    if (!canUpdateTask(viewer, task)) throw new Error("Only people this task is assigned to, or an admin, can do this.");
+    const { viewer, task, managementUsers } = await freshTaskContext(taskId);
+    if (!canUpdateTask(viewer, task, managementUsers)) throw new Error("You do not have permission to reopen this task.");
     await updateRecord(TABLES.work, taskId, {
       [W.completedDate]: null,
       [W.completedBy]: [],
+      [W.notes]: history(task.notes, viewer.name, "Reopened task."),
     });
   } catch (error) {
     fail(taskId, error);
@@ -97,19 +79,12 @@ export async function addNote(formData: FormData) {
       throw new Error(`Notes can be at most ${MAX_NOTE_LENGTH} characters.`);
     }
 
-    const { viewer, task } = await loadContext(taskId);
-    let allowed = canAddNote(viewer, task, []);
-    if (!allowed && viewer.userType === "Staff") {
-      // Staff may add notes in projects they work on, so check their other tasks.
-      const data = await loadAppData();
-      allowed = canAddNote(viewer, task, data.tasks);
-    }
-    if (!allowed) throw new Error("You can only add notes in projects you work on.");
+    const { viewer, task, managementUsers } = await freshTaskContext(taskId);
+    if (!canAddNote(viewer, task, [], managementUsers)) throw new Error("You can only add notes to tasks you are allowed to edit.");
 
     // Decided (Nov 1, Team 5): notes are appended, never overwritten, so the
     // Notes field doubles as a simple history.
-    const line = `${todayPacific()} · ${viewer.name}: ${text}`;
-    const notes = task.notes ? `${task.notes.trimEnd()}\n\n${line}` : line;
+    const notes = history(task.notes, viewer.name, text);
     await updateRecord(TABLES.work, taskId, { [W.notes]: notes });
   } catch (error) {
     fail(taskId, error);
@@ -133,11 +108,35 @@ export async function saveLink(formData: FormData) {
       }
     }
 
-    const { viewer, task } = await loadContext(taskId);
-    if (!canUpdateTask(viewer, task)) throw new Error("Only people this task is assigned to, or an admin, can do this.");
+    const { viewer, task, managementUsers } = await freshTaskContext(taskId);
+    if (!canEditTaskContent(viewer, task, managementUsers)) throw new Error("You do not have permission to change this task's link.");
     await updateRecord(TABLES.work, taskId, { [W.links]: raw || null });
   } catch (error) {
     fail(taskId, error);
   }
   done(taskId, "Link saved.");
+}
+
+export type TaskEditState = { error?: string };
+export async function saveTaskDetails(_previous: TaskEditState, form: FormData): Promise<TaskEditState> {
+  let taskId = "";
+  try {
+    requireLocalManagement();
+    taskId = readTaskId(form);
+    const { viewer, task, users, managementUsers } = await freshTaskContext(taskId);
+    if (!canManageTask(viewer, task, managementUsers)) throw new Error("Only an Admin or a leader managing this task's Staff can edit its details.");
+    const draft = validateTaskEdit({ name: String(form.get("name") || ""), dueDate: String(form.get("dueDate") || ""), category: String(form.get("category") || ""), replaceAssignments: form.get("replaceAssignments") === "on", ownerIds: form.getAll("ownerIds").map(String) });
+    if (draft.replaceAssignments && draft.ownerIds.some(id => !users.some(u => u.id === id && u.active && (viewer.userType === "Admin" || isManagedStaff(viewer, u))))) throw new Error("Choose active owners from the staff you manage. Admins can choose any active user.");
+    await updateRecord(TABLES.work, taskId, {
+      [W.taskName]: draft.name,
+      ...(draft.dueDate ? { [W.dueDateSaved]: draft.dueDate } : {}),
+      ...(draft.category ? { [W.category]: draft.category } : {}),
+      ...(draft.replaceAssignments ? { [W.owner]: draft.ownerIds, [W.assignedRoles]: [], [W.assignedUserType]: [] } : {}),
+      [W.notes]: history(task.notes, viewer.name, `Updated task details${draft.replaceAssignments ? " and replaced its assignments" : ""}.`),
+    });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not update this task." };
+  }
+  revalidatePath("/", "layout");
+  redirect(`/tasks/${taskId}?saved=${encodeURIComponent("Task details saved. The project template was kept.")}`);
 }

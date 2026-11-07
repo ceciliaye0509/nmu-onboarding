@@ -14,8 +14,8 @@ Each item has a status:
 | 1 | YMCA profile: should Steps 40, 43, 44, 74, 85 and 116 be removed? These are registration steps the Y handles. | Open | They are removed in our draft YMCA import |
 | 2 | At YMCA sites, does NMU still contact families? This affects Steps 77, 78, 79, 83, 84, 91, 95, 98, 100, 103, 111, 121 and 130. | Open | Kept |
 | 3 | Step 75: how is the family or athlete list handled at YMCA sites? | Open | Kept as is |
-| 4 | Does Days = −1 mean Day 1 of the program or Day 2? | Open | Due date = start date − Days, so −1 is the day after the start date |
-| 5 | Who owns a step that lists more than one role? | Open | The first role listed. An admin can reassign the task. |
+| 4 | Does Days = −1 mean Day 1 of the program or Day 2? | Assumed | Due date = start date − Days, so −1 is the day after the start date, which is program day 2. The original Program Raw Data (Nov 6) agrees: "Program day 1" = 0 and "Program day 2" = −1. NMU should still confirm. |
+| 5 | Who owns a step that lists more than one role? | Decided (existing Task assignment rules; reconciled Nov 6) | Copy every Step role into Work.Assigned Roles. Anyone assigned through a listed role can complete/reopen the shared task. |
 | 6 | Which steps must finish before others can start (dependencies)? | Open | Display only. The MVP doesn't block anything. |
 | 7 | Should partner-site staff ever log in? | Open | No. Only NMU staff log in. |
 | 8 | Which staff person covers which role? | Open | An admin assigns roles in the Users table |
@@ -29,19 +29,20 @@ Each item has a status:
 - Changing a profile affects only new projects. Existing projects keep their tasks.
 - User types come from the **Rights** field in the Users table: Staff, Leadership or Admin.
 - Dates are date-only. Pacific time is used for "today" and "overdue".
+- A project lasts 5 days (Duration (Days) = 5). The original data's "post" offsets assume this, for example 3 days post = −8. Tasks keep their fixed Days even if a program is shorter or longer.
 - **Views (Nov 1, Zhang Yongyi):**
   - "Due soon" means due today or within the next 7 days, to match the planned 7-day reminder.
-  - Staff don't see All projects yet, because the "admin turns it on" switch doesn't exist.
+  - Staff don't see the Projects page yet, because the "admin turns it on" switch doesn't exist.
   - Mark done / reopen and editing the link: anyone the task is assigned to (see Task assignment in CLAUDE.md), or an Admin. *(Updated Nov 3.)*
-  - Adding notes and opening a task page: Admin and Leadership on any task. Staff on tasks assigned to them, and on any task in a project where at least one task is assigned to them. *(Updated Nov 3.)*
+  - Opening a task page: Admin and the Executive Director on any task; other Leadership and Staff on tasks in projects they can see (Leadership: projects with a task for them or their managed Staff). Staff can edit notes/links only on their own tasks. Leadership edits notes/links only on managed Staff tasks. *(Updated Nov 6, Carmen; project scope for Leadership Nov 6.)*
   - "Reopen" clears Completed Date and Completed By.
   - Each task has one link, because Links is a single URL field. If NMU needs several, Cecilia would change the field type.
   - The "Viewing as" menu is a temporary stand-in for Google sign-in. Anyone can pick any active user, so it is for demos and testing only.
 
 - **Task assignment in the views (Nov 3, Zhang Yongyi):**
   - A user's roles are matched by Role record ID: Users → Roles against Work → Assigned Roles.
-  - Leadership can open and add notes to any task, but can mark done only tasks assigned to them. Users → Managed By is not used yet, because CLAUDE.md says what Leadership sees through it is not decided.
-  - "Unassigned" on All projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
+  - Leadership can view the project overview. They can complete/reopen their own tasks and fully manage tasks assigned to active Staff in their Managed By list. Membership changes apply to tasks through Owner, Assigned Roles and Assigned User Type. *(Decided Nov 6, Carmen.)*
+  - "Unassigned" on Projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
   - "Assigned to" lists people first, then roles, then user types. User types are shown as e.g. "Staff (user type)" so they are not mistaken for roles.
   - Due date order: Work → Due Date (Saved), then Day 1 − the Step's Days, then the Due Date formula.
   - The task page no longer shows the Step's default roles. It shows what the task itself is assigned to, because that is what decides who sees it.
@@ -57,3 +58,12 @@ Each item has a status:
 | Who owns the GitHub, Netlify and Airtable accounts at handoff | Open. Plan to transfer them to NMU. |
 | Notes are appended as "YYYY-MM-DD · Name: text" and never overwritten, so the Notes field doubles as a simple history until there is an Activity Log table | Decided (Nov 1, Zhang Yongyi) |
 | Until sign-in exists, a "Viewing as" menu picks the current user (stored in a cookie) | Decided for the demo (Nov 1, Zhang Yongyi) |
+| Leadership controls apply to individual tasks, not every task in a project merely because one Staff member participates. Shared template editing stays Admin-only; leaders can use template steps to create Staff tasks. | Decided Nov 6, Carmen |
+| Staff can read other tasks in a project they participate in, but only edit their own tasks. | Decided Nov 6, Carmen |
+| Use existing Managed By links for explicit teams; initialize the current teams with all Staff once, then preserve saved selections including an empty list. Do not add Team Configured. | Decided Nov 6, Carmen |
+| Top navigation: Carmen's Nov 6 screenshot of the header flagged one item as wrong ("how come this exists"). It is **not** Data check (she chose to keep it). Which item did she mean? Candidates: the "Development copy" label, the "Viewing as" menu, the Templates link, or the nav wrapping onto two lines. | Open. Waiting for Carmen. Nothing changed. |
+| Sign-in: should the Login row in CLAUDE.md change from Proposed to Decided? At the Nov 6 demo the sponsor said Google email works ("Google email works"), but she was answering a quick question and the team has not confirmed. | Open. Waiting for the team. CLAUDE.md still says Proposed. |
+| Project location is typed in (City, State, Venue) with suggestions from existing Sites, plus an Edit location action. | Decided Nov 6, Carmen. **Built.** It reuses the Site table and adds Site and Region records, so no new Session fields were needed. The app writes the Region field by name (`Name` in Region, `Region` in Site) because those field IDs are not in `ids.ts`; **not yet tried against Airtable.** If the Region or Site primary field turns out to be something other than plain text/a formula, creating a new site will show an error. |
+| Admins can delete a project and all of its tasks from the app (typing the project name to confirm). Notes and completion history are deleted with the tasks. Local development only until sign-in. | Decided Nov 6, Carmen. Built. Note: deleting loses the notes history that the sponsor wanted to reuse later. |
+| Steps > Category was filled on Nov 6 for all 141 steps with 7 values: Outreach & Partnerships, Fundraising & Sponsorship, Volunteers & Instructors, Families & Registration, Logistics & Supplies, Communications & Marketing, Reporting & Admin. | Assumed. The names and the assignments were drafted by AI and need team confirmation. Judgment calls include the insurance paperwork (Outreach), the program outline (Logistics), the survey incentive steps (Families) and the follow-up meeting (Outreach, though it may be a lead instructor meeting). Existing Work records are not updated; only new projects copy the Category. |
+| Save as template turns each task Owner into that person's role(s) (Users → Roles), added to the task's Assigned Roles. Decided Nov 6, Carmen. Still open: if an owner holds several roles, the step currently gets all of them; an owner with no role adds nothing, so such a task can still end up unassigned. Assigned User Type is not copied (Steps has no such field). | Assumed (marked `// ASSUMPTION:` in lib/templates/from-project.ts) |

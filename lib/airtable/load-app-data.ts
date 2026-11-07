@@ -4,13 +4,13 @@ import { cache } from "react";
 
 import { addDays, chooseDueDate, isIsoDate, todayPacific } from "@/lib/dates";
 import type { UserType } from "@/lib/permissions";
-import { fieldIds, fieldString, listAllRecords } from "./client";
+import { fieldIds, fieldString, listPageRecords, type AirtableRecord } from "./client";
 import { FIELDS, TABLES } from "./ids";
 
 export type { UserType } from "@/lib/permissions";
 
 // Loads everything the views need and joins it into plain objects.
-// One page load reads 6 tables (about 8 requests with paging). `cache` makes
+// One page load reads 7 tables (plus paging). `cache` makes
 // sure the layout and the page share one load instead of reading twice.
 
 export type AppUser = {
@@ -20,6 +20,8 @@ export type AppUser = {
   userType: UserType;
   roleIds: string[]; // Users → Roles
   active: boolean;
+  managedByIds: string[];
+  isExecutiveDirector?: boolean; // set by loadAppData from the Roles table
 };
 
 export type Project = {
@@ -30,6 +32,9 @@ export type Project = {
   templateName: string;
   driveFolder: string;
   active: boolean;
+  program: string;
+  state: string;
+  city: string;
 };
 
 export type TaskStatus = "done" | "overdue" | "due-soon" | "upcoming" | "no-date";
@@ -53,6 +58,10 @@ export type Task = {
   assignedRoleIds: string[];
   assignedRoleNames: string[];
   assignedUserTypes: string[];
+  program: string;
+  state: string;
+  city: string;
+  category: string;
   notes: string;
   link: string;
   status: TaskStatus;
@@ -73,6 +82,19 @@ export function toUserType(value: string): UserType {
   return value === "Admin" || value === "Leadership" || value === "Staff" ? value : "";
 }
 
+export function toAppUser(r: AirtableRecord): AppUser {
+  const U = FIELDS.users;
+  return {
+    id: r.id,
+    name: `${fieldString(r.fields, U.firstName)} ${fieldString(r.fields, U.lastName)}`.trim() || "Unnamed user",
+    email: fieldString(r.fields, U.email),
+    userType: toUserType(fieldString(r.fields, U.rights)),
+    roleIds: fieldIds(r.fields, U.roles),
+    active: fieldString(r.fields, U.status) === "Active",
+    managedByIds: fieldIds(r.fields, U.managedBy),
+  };
+}
+
 function taskStatus(dueDate: string, completedDate: string, today: string): TaskStatus {
   if (completedDate) return "done";
   if (!isIsoDate(dueDate)) return "no-date";
@@ -83,35 +105,33 @@ function taskStatus(dueDate: string, completedDate: string, today: string): Task
 
 export const loadAppData = cache(async (): Promise<AppData> => {
   // Sequential to stay under Airtable's ~5 requests/second limit.
-  const userRecords = await listAllRecords(TABLES.users);
-  const roleRecords = await listAllRecords(TABLES.roles);
-  const templateRecords = await listAllRecords(TABLES.templates);
-  const sessionRecords = await listAllRecords(TABLES.session);
-  const stepRecords = await listAllRecords(TABLES.steps);
-  const workRecords = await listAllRecords(TABLES.work);
+  const userRecords = await listPageRecords(TABLES.users);
+  const roleRecords = await listPageRecords(TABLES.roles);
+  const templateRecords = await listPageRecords(TABLES.templates);
+  const sessionRecords = await listPageRecords(TABLES.session);
+  const stepRecords = await listPageRecords(TABLES.steps);
+  const workRecords = await listPageRecords(TABLES.work);
 
+  const siteRecords = await listPageRecords(TABLES.site);
+  const siteById = new Map(siteRecords.map(r => [r.id, r]));
   const today = todayPacific();
   const F = FIELDS;
 
-  const users: AppUser[] = userRecords.map((r) => ({
-    id: r.id,
-    name:
-      `${fieldString(r.fields, F.users.firstName)} ${fieldString(r.fields, F.users.lastName)}`.trim() ||
-      "Unnamed user",
-    email: fieldString(r.fields, F.users.email),
-    userType: toUserType(fieldString(r.fields, F.users.rights)),
-    roleIds: fieldIds(r.fields, F.users.roles),
-    active: fieldString(r.fields, F.users.status) === "Active",
+  const roleName = new Map(roleRecords.map((r) => [r.id, fieldString(r.fields, F.roles.name)]));
+  // Decided Nov 6 (Carmen): the Executive Director sees every project. The role
+  // is found by its name in the Roles table, so do not rename it in Airtable.
+  const users: AppUser[] = userRecords.map(toAppUser).map((u) => ({
+    ...u,
+    isExecutiveDirector: u.roleIds.some((id) => roleName.get(id) === "Executive Director"),
   }));
   const userName = new Map(users.map((u) => [u.id, u.name]));
-
-  const roleName = new Map(roleRecords.map((r) => [r.id, fieldString(r.fields, F.roles.name)]));
   const templateName = new Map(
     templateRecords.map((r) => [r.id, fieldString(r.fields, F.templates.name)]),
   );
 
   const projects: Project[] = sessionRecords.map((r) => {
     const status = fieldString(r.fields, F.session.status);
+    const site = siteById.get(fieldIds(r.fields, F.session.site)[0] || "");
     return {
       id: r.id,
       name: fieldString(r.fields, F.session.name) || "Unnamed project",
@@ -125,6 +145,9 @@ export const loadAppData = cache(async (): Promise<AppData> => {
       // ASSUMPTION (open-questions #11): a project stays active until an admin
       // sets the Session status to Complete.
       active: status !== "Complete",
+      program: site ? fieldString(site.fields, F.site.programName) : "",
+      state: site ? fieldString(site.fields, F.site.state) : "",
+      city: site ? fieldString(site.fields, F.site.city) : "",
     };
   });
   const projectById = new Map(projects.map((p) => [p.id, p]));
@@ -140,6 +163,7 @@ export const loadAppData = cache(async (): Promise<AppData> => {
           .map((id) => templateName.get(id) || "")
           .filter(Boolean),
         days: r.fields[F.steps.days],
+        category: fieldString(r.fields, F.steps.category),
       },
     ]),
   );
@@ -162,12 +186,12 @@ export const loadAppData = cache(async (): Promise<AppData> => {
     const assignedRoleIds = fieldIds(r.fields, F.work.assignedRoles);
     return {
       id: r.id,
-      name: step?.name || fieldString(r.fields, F.work.taskName) || "Untitled task",
+      name: fieldString(r.fields, F.work.taskName) || step?.name || "Untitled task",
       longDescription: step?.longDescription || "",
       stepReference: step
         ? [
             step.number ? `Step ${step.number}` : "Step",
-            step.templateNames.length ? `${step.templateNames.join(", ")} template` : "",
+            step.templateNames.length ? `${step.templateNames.join(", ")} template` : project?.templateName ? `${project.templateName} template` : "",
           ]
             .filter(Boolean)
             .join(" · ")
@@ -185,6 +209,10 @@ export const loadAppData = cache(async (): Promise<AppData> => {
       assignedRoleIds,
       assignedRoleNames: assignedRoleIds.map((id) => roleName.get(id) || "Unknown role"),
       assignedUserTypes: fieldIds(r.fields, F.work.assignedUserType),
+      program: project?.program || "",
+      state: project?.state || "",
+      city: project?.city || "",
+      category: fieldString(r.fields, F.work.category) || step?.category || "",
       notes: fieldString(r.fields, F.work.notes),
       link: fieldString(r.fields, F.work.links),
       status: taskStatus(dueDate, completedDate, today),

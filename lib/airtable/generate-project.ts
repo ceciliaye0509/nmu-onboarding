@@ -5,6 +5,7 @@ import {
   NEW_SESSION_STATUS,
   findSameProject,
   isRealDate,
+  pickSteps,
   planMissingTasks,
   stepsWithoutDays,
   type PlannedTask,
@@ -30,7 +31,8 @@ export function creationBlockedReason(): string {
 }
 
 export type SiteOption = { id: string; label: string };
-export type TemplateOption = { id: string; name: string; stepCount: number };
+export type TemplateStepOption = { id: string; name: string; days: number | null; category: string };
+export type TemplateOption = { id: string; name: string; stepCount: number; steps: TemplateStepOption[] };
 
 /** Sites and active Templates (with at least one Step) for the project form. */
 export async function loadProjectOptions(): Promise<{
@@ -39,6 +41,8 @@ export async function loadProjectOptions(): Promise<{
 }> {
   const siteRecords = await listAllRecords(TABLES.site);
   const templateRecords = await listAllRecords(TABLES.templates);
+  const stepRecords = await listAllRecords(TABLES.steps);
+  const stepById = new Map(stepRecords.map((r) => [r.id, r]));
 
   const sites = siteRecords
     .map((r) => {
@@ -54,10 +58,26 @@ export async function loadProjectOptions(): Promise<{
       id: r.id,
       name: fieldString(r.fields, FIELDS.templates.name),
       status: fieldString(r.fields, FIELDS.templates.status),
+      stepIds: fieldIds(r.fields, FIELDS.templates.steps),
       stepCount: fieldIds(r.fields, FIELDS.templates.steps).length,
     }))
     .filter((t) => t.status === "Active" && t.stepCount > 0)
-    .map(({ id, name, stepCount }) => ({ id, name, stepCount }))
+    .map(({ id, name, stepCount, stepIds }) => ({
+      id,
+      name,
+      stepCount,
+      steps: stepIds.flatMap((stepId) => {
+        const step = stepById.get(stepId);
+        if (!step) return [];
+        const days = step.fields[FIELDS.steps.days];
+        return [{
+          id: stepId,
+          name: fieldString(step.fields, FIELDS.steps.shortDescription),
+          days: typeof days === "number" ? days : null,
+          category: fieldString(step.fields, FIELDS.steps.category),
+        }];
+      }),
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return { sites, templates };
@@ -82,39 +102,15 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   // Sequential to stay under Airtable's ~5 requests/second limit.
   const siteRecords = await listAllRecords(TABLES.site);
   const templateRecords = await listAllRecords(TABLES.templates);
-  const stepRecords = await listAllRecords(TABLES.steps);
   const sessionRecords = await listAllRecords(TABLES.session);
   const workRecords = await listAllRecords(TABLES.work);
 
   if (!siteRecords.some((r) => r.id === request.siteId)) {
     throw new Error("That site was not found. Refresh the page and try again.");
   }
-  const template = templateRecords.find((r) => r.id === request.templateId);
-  if (!template || fieldString(template.fields, FIELDS.templates.status) !== "Active") {
+  const template = request.templateId ? templateRecords.find((r) => r.id === request.templateId) : null;
+  if (request.templateId && (!template || fieldString(template.fields, FIELDS.templates.status) !== "Active")) {
     throw new Error("That profile was not found or is not active.");
-  }
-
-  const stepById = new Map(stepRecords.map((r) => [r.id, r]));
-  const steps: StepInfo[] = [];
-  for (const stepId of fieldIds(template.fields, FIELDS.templates.steps)) {
-    const r = stepById.get(stepId);
-    if (!r) throw new Error("The profile links to a Step that no longer exists. Nothing was created.");
-    const days = r.fields[FIELDS.steps.days];
-    steps.push({
-      id: r.id,
-      name: fieldString(r.fields, FIELDS.steps.shortDescription),
-      days: typeof days === "number" ? days : null,
-      roleIds: fieldIds(r.fields, FIELDS.steps.roles),
-    });
-  }
-  if (steps.length === 0) {
-    throw new Error("That profile has no steps yet.");
-  }
-  const noDays = stepsWithoutDays(steps);
-  if (noDays.length > 0) {
-    throw new Error(
-      `These steps have no Days value, so no due date can be set. Nothing was created: ${noDays.map((s) => s.name || s.id).join("; ")}`,
-    );
   }
 
   const sessions: SessionInfo[] = sessionRecords.map((r) => ({
@@ -125,11 +121,49 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   }));
   const sameProject = findSameProject(sessions, request);
   if (sameProject.length > 1) {
+    throw new Error("More than one project already has this site, profile and Day 1. An admin needs to check Airtable first. Nothing was created.");
+  }
+  if (sameProject.length === 1) {
+    // Decided Nov 6 by Carmen: preserve all existing tasks, including when
+    // the template has new steps. The UI offers project details or Skip.
+    return {
+      existingSessionId: sameProject[0].id,
+      totalSteps: template ? fieldIds(template.fields, FIELDS.templates.steps).length : 0,
+      alreadyPresent: workRecords.filter(r => fieldIds(r.fields, FIELDS.work.session).includes(sameProject[0].id)).length,
+      toCreate: [],
+    };
+  }
+
+  // No profile: an empty project. Tasks are added by hand afterwards.
+  if (!template) {
+    return { existingSessionId: null, totalSteps: 0, alreadyPresent: 0, toCreate: [] };
+  }
+
+  const stepRecords = await listAllRecords(TABLES.steps);
+  const stepById = new Map(stepRecords.map((r) => [r.id, r]));
+  let steps: StepInfo[] = [];
+  for (const stepId of fieldIds(template.fields, FIELDS.templates.steps)) {
+    const r = stepById.get(stepId);
+    if (!r) throw new Error("The profile links to a Step that no longer exists. Nothing was created.");
+    const days = r.fields[FIELDS.steps.days];
+    steps.push({
+      id: r.id,
+      name: fieldString(r.fields, FIELDS.steps.shortDescription),
+      days: typeof days === "number" ? days : null,
+      roleIds: fieldIds(r.fields, FIELDS.steps.roles),
+      category: fieldString(r.fields, FIELDS.steps.category),
+    });
+  }
+  if (steps.length === 0) {
+    throw new Error("That profile has no steps yet.");
+  }
+  if (request.stepIds) steps = pickSteps(steps, request.stepIds);
+  const noDays = stepsWithoutDays(steps);
+  if (noDays.length > 0) {
     throw new Error(
-      "More than one Session already has this site, profile and Day 1. An admin needs to fix that in Airtable first. Nothing was created.",
+      `These steps have no Days value, so no due date can be set. Nothing was created: ${noDays.map((s) => s.name || s.id).join("; ")}`,
     );
   }
-  const existingSessionId = sameProject[0]?.id ?? null;
 
   const works = workRecords.map((r) => ({
     id: r.id,
@@ -137,7 +171,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
     stepIds: fieldIds(r.fields, FIELDS.work.steps),
   }));
   // A new Session has no tasks yet, so plan against a placeholder id.
-  const plan = planMissingTasks(existingSessionId ?? "(new)", request.startDate, steps, works);
+  const plan = planMissingTasks("(new)", request.startDate, steps, works);
   if (plan.duplicateStepIds.length > 0) {
     throw new Error(
       `This project already has ${plan.duplicateStepIds.length} step(s) with more than one task. An admin needs to fix that in Airtable first. Nothing was created.`,
@@ -145,7 +179,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   }
 
   return {
-    existingSessionId,
+    existingSessionId: null,
     totalSteps: steps.length,
     alreadyPresent: plan.alreadyPresent,
     toCreate: plan.toCreate,
@@ -162,11 +196,15 @@ export type ProjectResult = {
 
 /**
  * Creates the project and its missing tasks.
- * Same Site + Template + Day 1 reuses the existing Session and only adds the
- * tasks it is missing, so submitting twice never creates duplicates.
+ * Same Site + Template + Day 1 keeps the existing Session and its tasks intact.
  */
 export async function generateProject(request: ProjectRequest): Promise<ProjectResult> {
   const plan = await planProject(request);
+
+  if (plan.existingSessionId) return {
+    sessionId: plan.existingSessionId, sessionCreated: false,
+    totalSteps: plan.totalSteps, tasksCreated: 0, alreadyPresent: plan.alreadyPresent,
+  };
 
   let sessionId = plan.existingSessionId;
   const sessionCreated = !sessionId;
@@ -175,7 +213,7 @@ export async function generateProject(request: ProjectRequest): Promise<ProjectR
       {
         [FIELDS.session.startDate]: request.startDate,
         [FIELDS.session.site]: [request.siteId],
-        [FIELDS.session.template]: [request.templateId],
+        ...(request.templateId ? { [FIELDS.session.template]: [request.templateId] } : {}),
         [FIELDS.session.durationDays]: NEW_SESSION_DURATION_DAYS,
         [FIELDS.session.status]: NEW_SESSION_STATUS,
       },
@@ -190,6 +228,7 @@ export async function generateProject(request: ProjectRequest): Promise<ProjectR
       [FIELDS.work.session]: [sessionId],
       [FIELDS.work.assignedRoles]: task.roleIds,
       [FIELDS.work.dueDateSaved]: task.dueDate,
+      [FIELDS.work.category]: task.category || "",
     })),
   );
 

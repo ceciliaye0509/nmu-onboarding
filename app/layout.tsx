@@ -3,7 +3,7 @@ import { Lato, Montserrat } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 
-import { canSeeAllProjects, getViewer } from "@/lib/access";
+import { canOpenProjectsPage, getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
 import ViewAsSelect from "./view-as-select";
 import "./globals.css";
@@ -64,8 +64,12 @@ export default async function RootLayout({
             </Link>
             <nav>
               <Link href="/my-work">My work</Link>
-              {viewer && canSeeAllProjects(viewer) && <Link href="/projects">All projects</Link>}
-              {viewer?.userType === "Admin" && <Link href="/projects/new">Create project</Link>}
+              {viewer && canOpenProjectsPage(viewer) && <Link href="/projects">Projects</Link>}
+              {viewer && (viewer.userType === "Admin" || viewer.userType === "Leadership") && <Link href="/team">{viewer.userType === "Admin" ? "Staff teams" : "My team"}</Link>}
+              {viewer?.userType === "Admin" && <>
+                <Link href="/projects/new">Create project</Link>
+                <Link href="/templates">Templates</Link>
+              </>}
               <Link href="/data-check" className="nav-minor">
                 Data check
               </Link>

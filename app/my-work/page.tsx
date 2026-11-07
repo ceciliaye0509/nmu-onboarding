@@ -1,9 +1,8 @@
-import Link from "next/link";
 
 import { getViewer, isAssigned } from "@/lib/access";
 import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import LoadError from "../_components/load-error";
-import TaskTable from "../_components/task-table";
+import FilteredTasks from "../_components/filtered-tasks";
 
 export const dynamic = "force-dynamic";
 
@@ -44,18 +43,10 @@ export default async function MyWorkPage({
   const byStatus = (s: Task["status"]) => open.filter((t) => t.status === s);
   const overdue = byStatus("overdue");
   const dueSoon = byStatus("due-soon");
-  const upcoming = byStatus("upcoming");
-  const noDate = byStatus("no-date");
   const completed = mine
     .filter((t) => t.status === "done")
     .sort((a, b) => b.completedDate.localeCompare(a.completedDate));
 
-  const sections: { title: string; tasks: Task[]; className?: string }[] = [
-    { title: "Overdue", tasks: overdue, className: "section-overdue" },
-    { title: `Due in the next ${DUE_SOON_DAYS} days`, tasks: dueSoon },
-    { title: "Later", tasks: upcoming },
-    { title: "No due date", tasks: noDate },
-  ];
 
   return (
     <main>
@@ -83,32 +74,7 @@ export default async function MyWorkPage({
         </div>
       </div>
 
-      {open.length === 0 && (
-        <p className="empty">You have no open tasks in active projects.</p>
-      )}
-
-      {sections
-        .filter((s) => s.tasks.length > 0)
-        .map((s) => (
-          <section key={s.title} className={s.className}>
-            <h3>
-              {s.title} ({s.tasks.length})
-            </h3>
-            <TaskTable tasks={s.tasks} today={data.today} />
-          </section>
-        ))}
-
-      <section>
-        <h3>
-          Done ({completed.length}){" "}
-          <Link className="small" href={showDone ? "/my-work" : "/my-work?done=1"}>
-            {showDone ? "Hide" : "Show"}
-          </Link>
-        </h3>
-        {showDone && completed.length > 0 && (
-          <TaskTable tasks={completed} today={data.today} />
-        )}
-      </section>
+      <FilteredTasks key={viewer.id} tasks={mine} today={data.today} showCompleted={showDone} />
     </main>
   );
 }
