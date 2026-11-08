@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 export type AirtableRecord = {
   id: string;
@@ -64,6 +65,29 @@ export async function listAllRecords(
     offset = body.offset;
   } while (offset);
 
+  return records;
+}
+
+/**
+ * Reads every record with fields keyed by field NAME (not ID). Only for tables
+ * whose field IDs are not in ids.ts yet (Region). Prefer listAllRecords.
+ */
+export async function listRecordsByName(tableId: string): Promise<AirtableRecord[]> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  const records: AirtableRecord[] = [];
+  let offset: string | undefined;
+  do {
+    if (offset) await sleep(220);
+    const url = new URL(`https://api.airtable.com/v0/${baseId}/${tableId}`);
+    url.searchParams.set("pageSize", "100");
+    if (offset) url.searchParams.set("offset", offset);
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${apiKey}` }, cache: "no-store" });
+    if (!response.ok) throw new Error(`Airtable ${tableId} returned ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    const body = (await response.json()) as ListResponse;
+    records.push(...body.records);
+    offset = body.offset;
+  } while (offset);
   return records;
 }
 
@@ -197,4 +221,36 @@ export function fieldCount(
   const value = fields[fieldId];
   if (Array.isArray(value)) return value.length;
   return 0;
+}
+
+
+// Share identical table reads between a page and its layout in the same request.
+// Writes and validation still call the uncached functions above.
+export const listPageRecords = cache(listAllRecords);
+
+/** Batch updates, at most 10 per request. Callers authorize their target records first. */
+export async function updateRecords(tableId: string, records: AirtableRecord[]): Promise<void> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  for (let start = 0; start < records.length; start += 10) {
+    if (start) await sleep(220);
+    const response = await fetch(`https://api.airtable.com/v0/${baseId}/${tableId}`, {
+      method: "PATCH", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ records: records.slice(start, start + 10) }), cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Airtable batch update failed (${response.status}). Reload before retrying; earlier batches may have saved.`);
+  }
+}
+
+/** Permanently deletes records, at most 10 per request. Callers authorize and confirm first. */
+export async function deleteRecords(tableId: string, ids: string[]): Promise<void> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  for (let start = 0; start < ids.length; start += 10) {
+    if (start) await sleep(220);
+    const url = new URL(`https://api.airtable.com/v0/${baseId}/${tableId}`);
+    for (const id of ids.slice(start, start + 10)) url.searchParams.append("records[]", id);
+    const response = await fetch(url, { method: "DELETE", headers: { Authorization: `Bearer ${apiKey}` }, cache: "no-store" });
+    if (!response.ok) throw new Error(`Airtable delete in ${tableId} failed (${response.status}) after ${start} of ${ids.length} records were deleted. Reload the project and try again.`);
+  }
 }

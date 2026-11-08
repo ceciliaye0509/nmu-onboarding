@@ -1,13 +1,18 @@
-import { canSeeAllProjects, getViewer, hasAssignment } from "@/lib/access";
+import Link from "next/link";
+import { canOpenProjectsPage, canViewProject, getViewer, hasAssignment } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
 import TaskTable from "../_components/task-table";
+import FilteredTasks from "../_components/filtered-tasks";
 
 export const dynamic = "force-dynamic";
 
-// All projects: every active launch at a glance, with progress and overdue tasks.
-export default async function ProjectsPage() {
+// Projects: active launches at a glance, with progress and overdue tasks.
+// Every active user (Admin, Leadership, Staff) sees every project, read-only
+// outside what they may edit (Decided Nov 6, Carmen).
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const { deleted } = await searchParams;
   let data;
   try {
     data = await loadAppData();
@@ -16,19 +21,21 @@ export default async function ProjectsPage() {
   }
 
   const viewer = await getViewer(data.users);
-  if (!viewer || !canSeeAllProjects(viewer)) {
+  if (!viewer || !canOpenProjectsPage(viewer)) {
     return (
       <main>
-        <h2>All projects</h2>
-        <p>Only Admin and Leadership users can see all projects.</p>
+        <h2>Projects</h2>
+        <p>Choose an active user from the “Viewing as” menu to open the Projects page.</p>
       </main>
     );
   }
 
-  const active = data.projects
+  const visible = data.projects.filter((p) => canViewProject(viewer, p.id, data.tasks, data.users));
+  const visibleIds = new Set(visible.map((p) => p.id));
+  const active = visible
     .filter((p) => p.active)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const closedCount = data.projects.length - active.length;
+  const closedCount = visible.length - active.length;
 
   const rows = active.map((project) => {
     const tasks = data.tasks.filter((t) => t.projectId === project.id);
@@ -45,9 +52,11 @@ export default async function ProjectsPage() {
 
   return (
     <main>
-      <h2>All projects</h2>
+      <h2>Projects</h2>
+      {deleted === "1" && <p className="notice" role="status">Project and its tasks deleted.</p>}
       <p className="muted">
         Every active project, earliest Day 1 first.
+        {viewer.userType !== "Admin" && " You can read everything here, but you can only change tasks you are allowed to edit."}
         {closedCount > 0 && ` ${closedCount} completed project(s) are hidden.`}
       </p>
 
@@ -71,7 +80,7 @@ export default async function ProjectsPage() {
             {rows.map((r) => (
               <tr key={r.project.id}>
                 <td>
-                  {r.project.name}
+                  <Link href={`/projects/${r.project.id}`}>{r.project.name}</Link>
                   {r.project.driveFolder && (
                     <div className="small">
                       <a href={r.project.driveFolder} target="_blank" rel="noreferrer">
@@ -111,6 +120,10 @@ export default async function ProjectsPage() {
         </table>
       )}
 
+      {rows.length > 0 && <details className="overdue-details">
+        <summary>Browse and filter project tasks</summary>
+        <FilteredTasks key={viewer.id} tasks={data.tasks.filter(t => t.projectActive && visibleIds.has(t.projectId))} today={data.today} scope="tasks across your active projects" />
+      </details>}
       {rows
         .filter((r) => r.overdue.length > 0)
         .map((r) => (

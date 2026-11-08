@@ -42,6 +42,7 @@ export const FIELDS = {
     taskName: "fldIKVD0k1jiAXp8o",
     assignedRoles: "fldzZaidk4Emf5ljP",
     assignedUserType: "fldCoOaDYRkSFJLz4",
+    category: "fldtFPi45BFLg56wP",
   },
   steps: {
     unique: "fldYQ9q41fkYs28LR",
@@ -52,6 +53,7 @@ export const FIELDS = {
     roles: "fldWasJaxOcvQRtBy",
     dependancies: "fldSObcIfTgNubHkV",
     id: "fldGIvUvKWcTV1wSt",
+    category: "fldd8ysEzXyTvohTn",
   },
   templates: {
     name: "fldHh4EUnhHvYP3e3",
@@ -73,5 +75,7 @@ export const FIELDS = {
   site: {
     programName: "fldzbm42Bk42ybQbd",
     programLocation: "fldK1r00OTRxKeSYh",
+    state: "fldj1dZkitpQG7AhI",
+    city: "fldNJOn8oS7O9gBkp",
   },
 } as const;

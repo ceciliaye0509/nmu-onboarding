@@ -9,6 +9,7 @@ import {
   NEW_SESSION_STATUS,
   findSameProject,
   isRealDate,
+  pickSteps,
   planMissingTasks,
   stepsWithoutDays,
   type SessionInfo,
@@ -86,6 +87,13 @@ test("all of a Step's roles are copied, and changing the Step later does not cha
   assert.deepEqual(plan.toCreate[0].roleIds, ["r1", "r2"]);
 });
 
+test("new tasks copy the template task type independently of later step edits", () => {
+  const step: StepInfo = { id: "s1", name: "Ship supplies", days: 7, roleIds: [], category: "Shipping" };
+  const plan = planMissingTasks("s", "2026-11-20", [step], []);
+  step.category = "Materials";
+  assert.equal(plan.toCreate[0].category, "Shipping");
+});
+
 test("submitting the same project again creates nothing", () => {
   const plan = planMissingTasks("sessionTest", "2027-02-26", steps, fullSetOfWork("sessionTest"));
   assert.equal(plan.toCreate.length, 0);
@@ -119,4 +127,22 @@ test("Steps without a Days value are found before anything is planned", () => {
   ];
   assert.deepEqual(stepsWithoutDays(broken).map((s) => s.id), ["missing"]);
   assert.deepEqual(stepsWithoutDays(steps), []);
+});
+
+test("pickSteps keeps the profile order and only the chosen steps", () => {
+  assert.deepEqual(pickSteps(steps, ["stepC", "stepA"]).map((s) => s.id), ["stepA", "stepC"]);
+  assert.deepEqual(pickSteps(steps, []), []);
+});
+
+test("pickSteps rejects a step that is not in the profile", () => {
+  assert.throws(() => pickSteps(steps, ["stepA", "stepZ"]), /not part of this profile/);
+});
+
+test("a project without a profile only matches projects without a profile", () => {
+  const withNone: SessionInfo[] = [
+    { id: "s1", startDate: "2027-03-01", siteIds: ["siteSU"], templateIds: [] },
+    { id: "s2", startDate: "2027-03-01", siteIds: ["siteSU"], templateIds: ["tplNon"] },
+  ];
+  const found = findSameProject(withNone, { siteId: "siteSU", templateId: "", startDate: "2027-03-01" });
+  assert.deepEqual(found.map((s) => s.id), ["s1"]);
 });

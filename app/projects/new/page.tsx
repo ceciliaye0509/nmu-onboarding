@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { getViewer } from "@/lib/access";
 import { creationBlockedReason, loadProjectOptions } from "@/lib/airtable/generate-project";
 import { loadAppData } from "@/lib/airtable/load-app-data";
+import { loadSites } from "@/lib/airtable/sites";
 import LoadError from "../../_components/load-error";
+import LocationFields from "../../_components/location-fields";
+import ProfileSteps from "../../_components/profile-steps";
 import { createProject } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -11,9 +15,9 @@ export const dynamic = "force-dynamic";
 export default async function NewProjectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; existing?: string; created?: string; city?: string; state?: string; venue?: string; templateId?: string; startDate?: string }>;
 }) {
-  const { saved, error } = await searchParams;
+  const { saved, error, existing, created, city = "", state = "", venue = "", templateId = "", startDate = "" } = await searchParams;
 
   const blocked = creationBlockedReason();
   if (blocked) {
@@ -27,9 +31,11 @@ export default async function NewProjectPage({
 
   let data;
   let options;
+  let sites;
   try {
     data = await loadAppData();
     options = await loadProjectOptions();
+    sites = await loadSites();
   } catch (loadError) {
     return <LoadError error={loadError} />;
   }
@@ -48,35 +54,30 @@ export default async function NewProjectPage({
     <main>
       <h2>Create a project</h2>
       <p className="muted">
-        Pick a site, a profile and the program&apos;s Day 1. The app creates the project and one
-        task for every step in the profile, with its due date and roles. This writes to the
+        Type the location (city, state and venue), pick a profile (or no profile for an empty project) and enter the program&apos;s Day 1. The app creates the project and one
+        task for every step you keep in the profile, with its due date and roles. This writes to the
         development Airtable base.
       </p>
 
       {saved && <div className="notice">{saved}</div>}
+      {created && data.projects.some(p => p.id === created) && <div className="project-actions">
+        <Link className="button-primary" href={`/projects/${created}`}>View the new project</Link>
+      </div>}
+      {existing && data.projects.some(p => p.id === existing) && <div className="duplicate-project-choice">
+        <p>View the existing project to review its tasks and add any extra tasks you need, or skip without making changes.</p>
+        <div className="project-actions"><Link className="button-primary" href={`/projects/${existing}`}>View project details</Link><Link className="button-secondary" href="/my-work">Skip</Link></div>
+      </div>}
       {error && <div className="error">{error}</div>}
 
-      {options.templates.length === 0 ? (
-        <p className="empty">No active profile has steps yet.</p>
-      ) : (
+      {(
         <form action={createProject} className="project-form">
           <table className="facts">
             <tbody>
               <tr>
-                <th>
-                  <label htmlFor="siteId">Site</label>
-                </th>
+                <th>Location</th>
                 <td>
-                  <select id="siteId" name="siteId" required defaultValue="">
-                    <option value="" disabled>
-                      Choose a site…
-                    </option>
-                    {options.sites.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
+                  <LocationFields sites={sites} defaults={{ city, state, venue }} askConfirm={Boolean(error?.startsWith("Did you mean"))} />
+                  <p className="muted small">Type a new place, or click an existing site. New sites are added automatically.</p>
                 </td>
               </tr>
               <tr>
@@ -84,16 +85,7 @@ export default async function NewProjectPage({
                   <label htmlFor="templateId">Profile</label>
                 </th>
                 <td>
-                  <select id="templateId" name="templateId" required defaultValue="">
-                    <option value="" disabled>
-                      Choose a profile…
-                    </option>
-                    {options.templates.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name} ({t.stepCount} steps)
-                      </option>
-                    ))}
-                  </select>
+                  <ProfileSteps templates={options.templates} defaultTemplateId={templateId} />
                 </td>
               </tr>
               <tr>
@@ -101,7 +93,7 @@ export default async function NewProjectPage({
                   <label htmlFor="startDate">Day 1</label>
                 </th>
                 <td>
-                  <input id="startDate" name="startDate" type="date" required />
+                  <input id="startDate" name="startDate" type="text" inputMode="numeric" placeholder="MM/DD/YYYY" required defaultValue={startDate} />
                 </td>
               </tr>
             </tbody>
@@ -110,8 +102,7 @@ export default async function NewProjectPage({
             Create project and tasks
           </button>
           <p className="muted small">
-            Submitting the same site, profile and Day 1 again does not create duplicates. It only
-            adds tasks that are missing.
+            Submitting the same location, profile and Day 1 again keeps the existing project and its tasks unchanged.
           </p>
         </form>
       )}
