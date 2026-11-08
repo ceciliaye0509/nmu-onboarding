@@ -6,7 +6,7 @@ Read this file before every task. It tells you what we are building, which decis
 
 No More Under (NMU) is a Seattle nonprofit that teaches children water safety. Each new Swim Safely site needs about 141 onboarding tasks. Today those tasks live in one Google Sheet, and the reminders live on one Program Manager's calendar. NMU is growing from 6 sites to 13 by the end of 2027.
 
-We are building a web app on top of NMU's Airtable base. An admin picks a site-type profile and enters the program's Day 1 date, and the app creates every task with a due date and an owner. Staff see their own work list, and leaders see every launch at a glance. NMU staff do not need their own Airtable seats.
+We are building a web app on top of NMU's Airtable base. An admin picks a site-type profile and enters the program's Day 1 date, and the app creates every task with a due date and an owner. Staff see their own work list, and everyone can see every launch at a glance. NMU staff do not need their own Airtable seats.
 
 The app is built by UW iSchool INFO 492, Team 5 (Bonnie Zhang, Cecilia Ye, Yurun Wang, Carmen Liu), in autumn 2026. NMU will maintain it after handoff, without a developer.
 
@@ -23,7 +23,9 @@ Every decision below is marked **Decided**, **Proposed** (our recommendation, no
 | Framework | Proposed | Next.js (App Router) with TypeScript. |
 | Login | Proposed | Google sign-in with NMU's Google Workspace accounts. A user can enter only if their email is an active row in the Airtable Users table. |
 | Reminder emails | Open | The options are NMU's Gmail, Airtable Automations or an email service. NMU wants fewer third-party tools, so do not add a service without team approval. |
-| Role → user type mapping | Decided | Admin: Program Manager, Program Assistant. Staff: Grant Writer, Board Member. Leadership: Executive Director, Operations Director, Marketing Director. |
+| Role → user type mapping | Decided (confirmed by NMU, Nov 6 demo) | Admin: Program Manager, Program Assistant. Staff: Grant Writer, Board Member. Leadership: Executive Director, Operations Director, Marketing Director. An Admin can change a person's user type in Users → `Rights` later (for example, give a Grant Writer Admin access). |
+| Project visibility and editing | Decided (NMU, Nov 6 demo) | Everyone can see every project and every task, read-only. People can edit only their own tasks (tasks assigned to them; see Task assignment). Admins can edit everything. See Users and permissions. |
+| Templates | Decided (NMU, Nov 6 demo) | NMU needs at least three reusable templates: **YMCA**, **Swim Safely Series** and **LTS**. Admins must be able to add and remove steps themselves; the current 141 NonYMCA steps will change. See MVP scope. |
 | Timeline rules | Proposed | Due date = Day 1 − the step's **Days** value (see Timeline rules below). Edge cases are open. |
 
 When a decision is made, update this table in the same pull request.
@@ -51,7 +53,8 @@ When a decision is made, update this table in the same pull request.
   - A negative value means after Day 1. For example, −14 is 2 weeks after.
 - Treat dates as date-only (`YYYY-MM-DD`), and use Pacific time for "today" and "overdue". Do not pass dates through UTC timestamps; that shifts them by a day.
 - If an admin moves Day 1, every **open** task's due date moves with it. Completed tasks keep their dates.
-- Open questions: does −1 mean Day 1 or Day 2? Do weekends matter? Who owns a step that lists more than one role? Ask before you choose. Do not decide these yourself.
+- Open questions: does −1 mean Day 1 or Day 2? Do weekends matter? Ask before you choose. Do not decide these yourself.
+- A step that lists more than one role is shared by all of them (Task assignment rule 5). NMU confirmed on Nov 6 that anyone sharing a task may mark it done.
 
 ## Secrets and security
 
@@ -71,16 +74,16 @@ There are three user types. Access follows the user type, not the person. Admins
 
 | Action | Admin | Staff | Leadership |
 |---|---|---|---|
-| See own work list and update own tasks | Yes | Yes | Yes |
-| Add notes and new tasks | Any project | Only projects they work on | Notes on any task |
-| See the all-projects view | Yes | Only if an admin turns it on | Yes |
-| See project history | Yes | Projects they work on | Yes |
+| See own work list | Yes | Yes | Yes |
+| See every project and every task (read-only), including the all-projects view and project history | Yes | Yes | Yes |
+| Edit a task: mark done or reopen, add notes, edit links | Any task | Own tasks only | Own tasks only |
+| Add new tasks | Any project | Only projects they work on | No |
 | Create projects from a profile | Yes | No | No |
 | Reassign tasks, change dates | Yes | No | No |
 | Manage users, roles, profiles and steps | Yes | No | No |
 | Deactivate users | Yes | No | No |
 
-The instructor reviewed the Staff rules, but NMU has not confirmed them yet.
+NMU confirmed the rule on Nov 6: **everyone can see everything, but only edit their own tasks. Admins can edit everything.** "Own tasks" means tasks assigned to the person by any rule under Task assignment. The Program Manager and Program Assistant are Admins. Rows that NMU did not discuss (adding new tasks, project creation, user management) are unchanged.
 
 Two terms that are easy to confuse:
 - **Role** (from the Roles table, e.g. Program Manager, Program Assistant) is one way to say **who a task is assigned to** (see Task assignment below).
@@ -96,10 +99,10 @@ Two terms that are easy to confuse:
    - they are an Owner
    - they hold one of the Assigned Roles
    - their user type (Users → `Rights`) is one of the Assigned User Types
-3. Everyone the task appears for can view and update it. Each task is one Work record, so they all see the same status after a page refresh.
+3. Everyone can view every task. Everyone the task is assigned to can update it (mark done or reopen, notes, links). Each task is one Work record, so they all see the same status after a page refresh. NMU confirmed on Nov 6 that when two people share a task, either may mark it done, and either may reopen it if it was marked by mistake.
 4. **Admins** can view and edit any task and reassign it. A task appears on an Admin's own My work list only when it is assigned to them by one of the rules above.
 5. **Generating tasks:** each new task gets all of its Step's roles in `Assigned Roles`. `Owner` stays empty.
-6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage a person. A person can have several. What Leadership can see because of it is not decided yet.
+6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage a person. A person can have several. Leadership already sees everything (rule above), so `Managed By` does not change what anyone sees. On Nov 6 NMU asked us to build views by role (Program Manager, Program Assistant, Executive Director) rather than by who manages whom. Whether Leadership may *edit* their staff's tasks is not decided; until it is, Leadership edits only their own tasks.
 
 Only NMU staff log in. Host sites, coaches, athletes and families do not get accounts in the MVP.
 
@@ -109,11 +112,13 @@ In scope:
 - An admin creates a project from a site-type profile and a Day 1 date. Tasks get due dates and assigned roles automatically.
 - Moving Day 1 moves every open task's due date with it.
 - **My work list:** one person's tasks across all active projects, earliest first.
-- **All projects:** every active launch, with its progress and overdue tasks.
+- **All projects:** every active launch, with its progress and overdue tasks. Every user can see it (read-only).
 - **Task page:** status, notes, Google Drive links and history.
 - Email reminders to the task owner one week before and on the due date.
 - Admin tools: edit site-type profiles, steps and users in the app.
-- At least 2–3 working site-type profiles (an NMU success metric). Start with `NonYMCA` and `YMCA`.
+- At least 2–3 working site-type profiles (an NMU success metric). NMU needs **YMCA**, **Swim Safely Series** and **LTS** (Nov 6). The base has `NonYMCA` (141 steps) and an empty `YMCA` today.
+  - Templates are reused for every new site of that type.
+  - Admins add, remove and edit steps in the app, without a developer. NMU will maintain the step lists themselves, so we do not need to finalize each template's steps (for example, which steps YMCA sites skip) before handoff.
 
 Should have: task dependencies ("waiting on"), shown on the task for display only. They do not block other tasks.
 
