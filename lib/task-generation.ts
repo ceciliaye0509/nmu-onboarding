@@ -11,8 +11,11 @@ export const NEW_SESSION_STATUS = "Not started";
 
 export type ProjectRequest = {
   siteId: string;
-  templateId: string;
+  templateId: string; // "" = an empty project with no profile
   startDate: string; // Day 1, "YYYY-MM-DD"
+  // If set, only these steps of the profile become tasks (an empty list = no tasks).
+  // If not set, every step of the profile becomes a task.
+  stepIds?: string[];
 };
 
 export type StepInfo = {
@@ -20,6 +23,7 @@ export type StepInfo = {
   name: string;
   days: number | null; // null if the Step has no Days value
   roleIds: string[];
+  category?: string;
 };
 
 export type SessionInfo = {
@@ -39,6 +43,7 @@ export type PlannedTask = {
   stepId: string;
   roleIds: string[]; // goes into Work > Assigned Roles
   dueDate: string; // goes into Work > Due Date (Saved)
+  category?: string;
 };
 
 /** True only for a real calendar date written as "YYYY-MM-DD" (so not 2026-02-30). */
@@ -58,8 +63,21 @@ export function findSameProject(sessions: SessionInfo[], request: ProjectRequest
     (s) =>
       s.startDate === request.startDate &&
       s.siteIds.includes(request.siteId) &&
-      s.templateIds.includes(request.templateId),
+      (request.templateId ? s.templateIds.includes(request.templateId) : s.templateIds.length === 0),
   );
+}
+
+/**
+ * Keeps only the chosen steps, in the profile's own order.
+ * Throws if a chosen step is not part of the profile.
+ */
+export function pickSteps(steps: StepInfo[], chosenIds: string[]): StepInfo[] {
+  const known = new Set(steps.map((s) => s.id));
+  if (chosenIds.some((id) => !known.has(id))) {
+    throw new Error("A chosen step is not part of this profile. Reload the page and try again. Nothing was created.");
+  }
+  const chosen = new Set(chosenIds);
+  return steps.filter((s) => chosen.has(s.id));
 }
 
 /** Steps whose Days value is missing, so no due date can be calculated. */
@@ -110,6 +128,7 @@ export function planMissingTasks(
       stepId: step.id,
       roleIds: [...step.roleIds],
       dueDate: dueDateFrom(startDate, step.days as number),
+      ...(step.category ? { category: step.category } : {}),
     });
   }
 

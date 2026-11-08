@@ -1,11 +1,12 @@
 import Link from "next/link";
 
-import { canAddNote, canUpdateTask, canViewTask, getViewer } from "@/lib/access";
+import { canAddNote, canEditTaskContent, canManageTask, canUpdateTask, canViewTask, getViewer, isManagedStaff } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
 import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
+import TaskEditForm from "./edit-form";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function TaskPage({
       </main>
     );
   }
-  if (!task || !canViewTask(viewer, task, data.tasks)) {
+  if (!task || !canViewTask(viewer, task, data.tasks, data.users)) {
     return (
       <main>
         <p>This task was not found, or you don’t have access to it.</p>
@@ -49,8 +50,11 @@ export default async function TaskPage({
     );
   }
 
-  const mayUpdate = canUpdateTask(viewer, task);
-  const mayNote = canAddNote(viewer, task, data.tasks);
+  const managementUsers = process.env.NODE_ENV === "development" ? data.users : [];
+  const mayUpdate = canUpdateTask(viewer, task, managementUsers);
+  const mayEditContent = canEditTaskContent(viewer, task, managementUsers);
+  const mayManage = canManageTask(viewer, task, managementUsers);
+  const mayNote = canAddNote(viewer, task, data.tasks, managementUsers);
   const isDone = task.status === "done";
 
   return (
@@ -63,7 +67,7 @@ export default async function TaskPage({
       {error && <div className="error">{error}</div>}
 
       <h2>{task.name}</h2>
-      <p className="muted">{task.projectName}</p>
+      <p className="muted"><Link href={`/projects/${task.projectId}`}>{task.projectName}</Link></p>
 
       <table className="facts">
         <tbody>
@@ -107,6 +111,8 @@ export default async function TaskPage({
         </form>
       )}
 
+      {mayManage && process.env.NODE_ENV === "development" && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active && (viewer.userType === "Admin" || isManagedStaff(viewer, u))).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
+
       {task.longDescription && (
         <section>
           <h3>What to do</h3>
@@ -125,7 +131,7 @@ export default async function TaskPage({
         ) : (
           <p className="muted">No link yet.</p>
         )}
-        {mayUpdate && (
+        {mayEditContent && (
           <form action={saveLink} className="inline-form">
             <input type="hidden" name="taskId" value={task.id} />
             <input

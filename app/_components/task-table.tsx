@@ -56,6 +56,7 @@ export default function TaskTable({
           <th>Task</th>
           {showProject && <th>Project</th>}
           <th>Assigned to</th>
+          <th>Task type</th>
           <th className="col-date">Due date</th>
           <th className="col-status">Status</th>
         </tr>
@@ -66,8 +67,9 @@ export default function TaskTable({
             <td>
               <Link href={`/tasks/${task.id}`}>{task.name}</Link>
             </td>
-            {showProject && <td>{task.projectName}</td>}
+            {showProject && <td>{task.projectId ? <Link href={`/projects/${task.projectId}`}>{task.projectName}</Link> : task.projectName}</td>}
             <td>{assignedToLabel(task)}</td>
+            <td>{task.category || "Uncategorized"}</td>
             <td className="col-date">{formatDate(task.dueDate)}</td>
             <td className="col-status">
               <StatusBadge task={task} today={today} />

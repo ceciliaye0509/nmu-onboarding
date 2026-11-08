@@ -1,0 +1,106 @@
+"use client";
+import { useActionState, useRef, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
+import type { EditableTemplate, TemplateRole } from "@/lib/templates/data";
+import { DEFAULT_CATEGORIES, type TemplateStep } from "@/lib/templates/rules";
+import { saveTemplate } from "./actions";
+
+function Controls({ blocked, children }: { blocked: boolean; children: ReactNode }) {
+  const { pending } = useFormStatus();
+  return <fieldset disabled={blocked || pending} className="template-controls">
+    {children}
+    <button className="button-primary" type="submit">{pending ? "Saving template…" : "Save template"}</button>
+  </fieldset>;
+}
+export default function TemplateEditor({ template, initial, roles, categories, blocked }: { template?: EditableTemplate; initial?: { name: string; steps: TemplateStep[] }; roles: TemplateRole[]; categories: string[]; blocked: boolean }) {
+  const [name, setName] = useState(template?.name || initial?.name || "");
+  const [status, setStatus] = useState(template?.status || "Active");
+  const [steps, setSteps] = useState<TemplateStep[]>(template?.steps || initial?.steps || []);
+  const [expanded, setExpanded] = useState<string | null>((template?.steps || initial?.steps)?.[0]?.key || null);
+  const [state, action] = useActionState(saveTemplate, {});
+  // Long-press a step title (about 0.4 s) to pick it up, then drag it to a new place.
+  const [armed, setArmed] = useState<string | null>(null);
+  const [overKey, setOverKey] = useState<string | null>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragKey = useRef<string | null>(null);
+  function startHold(key: string) { cancelHold(); holdTimer.current = setTimeout(() => setArmed(key), 400); }
+  function cancelHold() { if (holdTimer.current) clearTimeout(holdTimer.current); holdTimer.current = null; }
+  function endDrag() { cancelHold(); dragKey.current = null; setArmed(null); setOverKey(null); }
+  function moveTo(fromKey: string, toKey: string) {
+    if (fromKey === toKey) return;
+    setSteps(items => {
+      const from = items.findIndex(s => s.key === fromKey), to = items.findIndex(s => s.key === toKey);
+      if (from < 0 || to < 0) return items;
+      const result = [...items];
+      const [moved] = result.splice(from, 1);
+      result.splice(to, 0, moved);
+      return result;
+    });
+  }
+  function update(key: string, patch: Partial<TemplateStep>) {
+    setSteps(items => items.map(s => s.key === key ? { ...s, ...patch } : s));
+  }
+  function move(index: number, delta: number) {
+    setSteps(items => {
+      const result = [...items];
+      [result[index], result[index + delta]] = [result[index + delta], result[index]];
+      return result;
+    });
+  }
+  function addStep() {
+    const key = `new-${crypto.randomUUID()}`;
+    setSteps(items => [...items, { key, name: "", description: "", days: 0, roleIds: [], category: "", dependencyKeys: [] }]);
+    setExpanded(key);
+  }
+  return <form action={action} className="template-editor">
+    <h3>{template ? "Edit template" : initial ? "Create template (copy)" : "Create template"}</h3>
+    <p className="muted">Changes are saved only when you select Save template. Existing projects keep their tasks.</p>
+    {initial && <p className="small muted">This is a copy. Nothing is saved until you select Save template. Change the name, edit or remove steps, then save.</p>}
+    {template && <p className="small muted">Renaming this template updates its displayed name on existing projects. Their project names, tasks, dates and assignments stay the same.</p>}
+    {state.error && <p className="error" role="alert">{state.error}</p>}
+    <input name="id" type="hidden" value={template?.id || ""} />
+    <input name="revision" type="hidden" value={template?.revision || ""} />
+    <input name="draft" type="hidden" value={JSON.stringify({ name, status, steps })} />
+    <Controls blocked={blocked}>
+      <div className="template-fields">
+        <label>Template name<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>
+        <label>Status<select value={status} onChange={e => setStatus(e.target.value as "Active" | "Inactive")}><option>Active</option><option>Inactive</option></select></label>
+      </div>
+      <p className="small muted">Inactive templates are kept for reference and cannot be used for new projects.</p>
+      <datalist id="template-categories">{[...new Set([...DEFAULT_CATEGORIES, ...categories, ...steps.map(s => s.category)])].filter(Boolean).map(c => <option key={c} value={c} />)}</datalist>
+      <h3>Steps ({steps.length})</h3>
+      {!steps.length && <p className="empty">No steps yet. Add your first step below.</p>}
+      <p className="small muted">Days offset: positive = before Day 1, zero = Day 1, negative = after Day 1.</p>
+      <p className="small muted">To reorder: press and hold a step title for about half a second, then drag it to a new place. You can also use Up and Down.</p>
+      <ol className="template-step-list">
+        {steps.map((step, index) => <li key={step.key}
+          draggable={armed === step.key}
+          onDragStart={e => { dragKey.current = step.key; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", step.key); }}
+          onDragOver={e => { if (dragKey.current) { e.preventDefault(); setOverKey(step.key); } }}
+          onDrop={e => { e.preventDefault(); if (dragKey.current) moveTo(dragKey.current, step.key); endDrag(); }}
+          onDragEnd={endDrag}
+          style={{ ...(armed === step.key ? { cursor: "grabbing", opacity: 0.7 } : {}), ...(overKey === step.key && dragKey.current && dragKey.current !== step.key ? { outline: "2px dashed #2b2a7e" } : {}) }}>
+          <div className="template-step-heading" onPointerDown={() => startHold(step.key)} onPointerUp={cancelHold} onPointerLeave={() => { if (!dragKey.current) cancelHold(); }}>
+            <button className="button-secondary step-title" type="button" aria-expanded={expanded === step.key} onClick={() => setExpanded(expanded === step.key ? null : step.key)}>{index + 1}. {step.name || "New step"}</button>
+            <div className="template-step-tools">
+              <button className="button-secondary" type="button" aria-label={`Move step ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>Up</button>
+              <button className="button-secondary" type="button" aria-label={`Move step ${index + 1} down`} disabled={index === steps.length - 1} onClick={() => move(index, 1)}>Down</button>
+              <button className="button-secondary" type="button" aria-label={`Remove step ${index + 1}`} onClick={() => setSteps(items => items.filter(s => s.key !== step.key).map(s => ({ ...s, dependencyKeys: s.dependencyKeys.filter(key => key !== step.key) })))}>Remove</button>
+            </div>
+          </div>
+          {expanded === step.key && <div className="template-step-body">
+            <div className="template-fields">
+              <label>Task name<input required maxLength={300} value={step.name} onChange={e => update(step.key, { name: e.target.value })} /></label>
+              <label>Days offset<input type="number" step={1} min={-36500} max={36500} required value={step.days ?? ""} onChange={e => update(step.key, { days: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+              <label>Task type<input list="template-categories" maxLength={80} placeholder="Select or type a new type" value={step.category} onChange={e => update(step.key, { category: e.target.value })} /></label>
+            </div>
+            <label>Description<textarea rows={3} maxLength={10000} value={step.description} onChange={e => update(step.key, { description: e.target.value })} /></label>
+            <fieldset className="template-roles"><legend>Assigned roles</legend>{roles.map(role => <label key={role.id}><input type="checkbox" checked={step.roleIds.includes(role.id)} onChange={e => update(step.key, { roleIds: e.target.checked ? [...step.roleIds, role.id] : step.roleIds.filter(id => id !== role.id) })} />{role.name}</label>)}</fieldset>
+            {step.dependencyKeys.length > 0 && <p className="small muted">{step.dependencyKeys.length} existing dependency link(s) will be preserved.</p>}
+          </div>}
+        </li>)}
+      </ol>
+      <p><button className="button-secondary" type="button" disabled={steps.length >= 300} onClick={addStep}>Add step</button></p>
+    </Controls>
+  </form>;
+}

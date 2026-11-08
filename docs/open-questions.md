@@ -14,7 +14,7 @@ Each item has a status:
 | 1 | YMCA profile: should Steps 40, 43, 44, 74, 85 and 116 be removed? These are registration steps the Y handles. | Decided (Nov 6) | NMU did not choose steps. Admins will build and edit the YMCA template's steps in the app themselves; the current task list will change. |
 | 2 | At YMCA sites, does NMU still contact families? This affects Steps 77, 78, 79, 83, 84, 91, 95, 98, 100, 103, 111, 121 and 130. | Open | Kept |
 | 3 | Step 75: how is the family or athlete list handled at YMCA sites? | Open | Kept as is |
-| 4 | Does Days = −1 mean Day 1 of the program or Day 2? | Open | Due date = start date − Days, so −1 is the day after the start date |
+| 4 | Does Days = −1 mean Day 1 of the program or Day 2? | Assumed | Due date = start date − Days, so −1 is the day after the start date, which is program day 2. The original Program Raw Data (Nov 6) agrees: "Program day 1" = 0 and "Program day 2" = −1. NMU should still confirm. |
 | 5 | Who owns a step that lists more than one role? | Decided (Nov 6) | All listed roles share the task (Task assignment rule 5). NMU confirmed either person may mark a shared task done, and either may reopen it. |
 | 6 | Which steps must finish before others can start (dependencies)? | Open | Display only. The MVP doesn't block anything. |
 | 7 | Should partner-site staff ever log in? | Open | No. Only NMU staff log in. |
@@ -33,6 +33,7 @@ Each item has a status:
 - Changing a profile affects only new projects. Existing projects keep their tasks.
 - User types come from the **Rights** field in the Users table: Staff, Leadership or Admin.
 - Dates are date-only. Pacific time is used for "today" and "overdue".
+- A project lasts 5 days (Duration (Days) = 5). The original data's "post" offsets assume this, for example 3 days post = −8. Tasks keep their fixed Days even if a program is shorter or longer.
 - **Views (Nov 1, Zhang Yongyi):**
   - "Due soon" means due today or within the next 7 days, to match the planned 7-day reminder.
   - ~~Staff don't see All projects yet.~~ Replaced Nov 6: NMU decided everyone sees every project (question 13).
@@ -45,7 +46,7 @@ Each item has a status:
 - **Task assignment in the views (Nov 3, Zhang Yongyi):**
   - A user's roles are matched by Role record ID: Users → Roles against Work → Assigned Roles.
   - ~~Leadership can add notes to any task.~~ Replaced Nov 6–7: Leadership can open every task and edits (including notes) their own tasks and their managed Staff's tasks (questions 13–15).
-  - "Unassigned" on All projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
+  - "Unassigned" on Projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
   - "Assigned to" lists people first, then roles, then user types. User types are shown as e.g. "Staff (user type)" so they are not mistaken for roles.
   - Due date order: Work → Due Date (Saved), then Day 1 − the Step's Days, then the Due Date formula.
   - The task page no longer shows the Step's default roles. It shows what the task itself is assigned to, because that is what decides who sees it.
@@ -61,3 +62,11 @@ Each item has a status:
 | Who owns the GitHub, Netlify and Airtable accounts at handoff | Open. Plan to transfer them to NMU. |
 | Notes are appended as "YYYY-MM-DD · Name: text" and never overwritten, so the Notes field doubles as a simple history until there is an Activity Log table | Decided (Nov 1, Zhang Yongyi) |
 | Until sign-in exists, a "Viewing as" menu picks the current user (stored in a cookie) | Decided for the demo (Nov 1, Zhang Yongyi) |
+| Leadership controls apply to individual tasks, not every task in a project merely because one Staff member participates. Shared template editing stays Admin-only. ~~Leaders can use template steps to create Staff tasks.~~ Replaced Nov 7: creating tasks is Admin-only. | Decided Nov 6, Carmen; updated Nov 7, Team 5 |
+| Staff can read every task in every project (Q13), but only edit their own tasks. | Decided Nov 6, Carmen; widened Nov 6 by NMU |
+| Use existing Managed By links for explicit teams; initialize the current teams with all Staff once, then preserve saved selections including an empty list. Do not add Team Configured. | Decided Nov 6, Carmen |
+| Top navigation: Carmen's Nov 6 screenshot of the header flagged one item as wrong ("how come this exists"). It is **not** Data check (she chose to keep it). Which item did she mean? Candidates: the "Development copy" label, the "Viewing as" menu, the Templates link, or the nav wrapping onto two lines. | Open. Waiting for Carmen. Nothing changed. |
+| Project location is typed in (City, State, Venue) with suggestions from existing Sites, plus an Edit location action. | Decided Nov 6, Carmen. **Built.** It reuses the Site table and adds Site and Region records, so no new Session fields were needed. The app writes the Region field by name (`Name` in Region, `Region` in Site) because those field IDs are not in `ids.ts`; **not yet tried against Airtable.** If the Region or Site primary field turns out to be something other than plain text/a formula, creating a new site will show an error. |
+| Admins can delete a project and all of its tasks from the app (typing the project name to confirm). Notes and completion history are deleted with the tasks. Local development only until sign-in. | Decided Nov 6, Carmen. Built. Note: deleting loses the notes history that the sponsor wanted to reuse later. |
+| Steps > Category was filled on Nov 6 for all 141 steps with 7 values: Outreach & Partnerships, Fundraising & Sponsorship, Volunteers & Instructors, Families & Registration, Logistics & Supplies, Communications & Marketing, Reporting & Admin. | Assumed. The names and the assignments were drafted by AI and need team confirmation. Judgment calls include the insurance paperwork (Outreach), the program outline (Logistics), the survey incentive steps (Families) and the follow-up meeting (Outreach, though it may be a lead instructor meeting). Existing Work records are not updated; only new projects copy the Category. |
+| Save as template turns each task Owner into that person's role(s) (Users → Roles), added to the task's Assigned Roles. Decided Nov 6, Carmen. Still open: if an owner holds several roles, the step currently gets all of them; an owner with no role adds nothing, so such a task can still end up unassigned. Assigned User Type is not copied (Steps has no such field). | Assumed (marked `// ASSUMPTION:` in lib/templates/from-project.ts) |
