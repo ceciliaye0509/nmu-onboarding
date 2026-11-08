@@ -18,7 +18,7 @@ export default function TeamForm({ leaderId, revision, staff, blocked }: {
   const added = selected.filter(id => !original.includes(id)).length;
   return <form action={action} className="template-editor">
     <h3>Staff managed by this leader</h3>
-    <p className="muted">These are the staff whose tasks this leader can see and manage. Changes apply when you select Save team.</p>
+    <p className="muted">This leader can edit these staff members&apos; tasks (mark done or reopen, notes, links). Everyone can still see every task. Changes apply when you select Save team.</p>
     {state.error && <p className="error" role="alert">{state.error}</p>}
     <input type="hidden" name="leaderId" value={leaderId} />
     <input type="hidden" name="revision" value={revision} />
@@ -39,7 +39,7 @@ export default function TeamForm({ leaderId, revision, staff, blocked }: {
         <button type="button" className="button-secondary" disabled={!toAdd} onClick={() => { setSelected(current => [...current, toAdd]); setToAdd(""); }}>Add to my team</button>{" "}
         <button type="button" className="button-secondary" onClick={() => setSelected(staff.map(s => s.id))}>Add all staff</button>
       </p>}
-      {removed.length > 0 && <p className="notice" role="status">After you save, {removed.join(", ")} will no longer be on this team, so their tasks will <strong>disappear from this leader&apos;s view</strong> and can&apos;t be managed by this leader. Nothing is deleted, the tasks and their assignments stay as they are, and other leaders and Admins can still see them.</p>}
+      {removed.length > 0 && <p className="notice" role="status">After you save, {removed.join(", ")} will no longer be on this team, so this leader <strong>will no longer be able to edit their tasks</strong>. Nothing is deleted, the tasks and their assignments stay as they are, and everyone can still see every task.</p>}
       {added > 0 && <p className="small muted">{added} person(s) will be added.</p>}
       <p className="small muted">One staff member can have several leaders. Other leaders&apos; lists are preserved.</p>
       <button type="submit" className="button-primary">{pending ? "Saving team…" : "Save team"}</button>

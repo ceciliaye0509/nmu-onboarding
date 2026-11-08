@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { canAddNote, canEditTaskContent, canManageTask, canUpdateTask, isManagedStaff } from "@/lib/access";
+import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask } from "@/lib/access";
 import { freshTaskContext, requireLocalManagement } from "@/lib/airtable/authorization";
 import { updateRecord } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
@@ -123,10 +123,11 @@ export async function saveTaskDetails(_previous: TaskEditState, form: FormData):
   try {
     requireLocalManagement();
     taskId = readTaskId(form);
-    const { viewer, task, users, managementUsers } = await freshTaskContext(taskId);
-    if (!canManageTask(viewer, task, managementUsers)) throw new Error("Only an Admin or a leader managing this task's Staff can edit its details.");
+    const { viewer, task, users } = await freshTaskContext(taskId);
+    // Reassigning and changing a task's due date, name or type is Admin-only (Nov 7).
+    if (!canAdministerTask(viewer)) throw new Error("Only an Admin can change a task's owner, due date, name or type.");
     const draft = validateTaskEdit({ name: String(form.get("name") || ""), dueDate: String(form.get("dueDate") || ""), category: String(form.get("category") || ""), replaceAssignments: form.get("replaceAssignments") === "on", ownerIds: form.getAll("ownerIds").map(String) });
-    if (draft.replaceAssignments && draft.ownerIds.some(id => !users.some(u => u.id === id && u.active && (viewer.userType === "Admin" || isManagedStaff(viewer, u))))) throw new Error("Choose active owners from the staff you manage. Admins can choose any active user.");
+    if (draft.replaceAssignments && draft.ownerIds.some(id => !users.some(u => u.id === id && u.active))) throw new Error("Choose active users as owners.");
     await updateRecord(TABLES.work, taskId, {
       [W.taskName]: draft.name,
       ...(draft.dueDate ? { [W.dueDateSaved]: draft.dueDate } : {}),

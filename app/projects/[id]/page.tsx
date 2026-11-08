@@ -57,7 +57,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
     {owners.length > 0 && (process.env.NODE_ENV === "development"
-      ? <AddTaskForm key={`${viewer.id}:${id}:${tasks.length}`} projectId={id} defaultOwnerId={owners.find(u => u.id === viewer.id)?.id || owners[0].id} users={owners.map(u => ({ id: u.id, name: u.name }))} categories={tasks.map(t => t.category)} presets={presets} managedStaffOnly={viewer.userType === "Leadership"} />
+      ? <AddTaskForm key={`${viewer.id}:${id}:${tasks.length}`} projectId={id} defaultOwnerId={owners.find(u => u.id === viewer.id)?.id || owners[0].id} users={owners.map(u => ({ id: u.id, name: u.name }))} categories={tasks.map(t => t.category)} presets={presets} ownTasksOnly={viewer.userType === "Staff"} />
       : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
     {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
       ? <EditLocationForm projectId={id} program={project.program} state={project.state} city={project.city} sites={await loadSites()} />

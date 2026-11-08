@@ -34,7 +34,7 @@ export async function addProjectTask(_previous: AddTaskState, form: FormData): P
     if (!owner) throw new Error("The selected owner is no longer active. Reload before adding the task.");
     const work = viewer.userType === "Staff" ? await listAllRecords(TABLES.work) : [];
     const tasks = work.map(r => ({ projectId: fieldIds(r.fields, FIELDS.work.session)[0] || "", ownerIds: fieldIds(r.fields, FIELDS.work.owner), assignedRoleIds: fieldIds(r.fields, FIELDS.work.assignedRoles), assignedUserTypes: fieldIds(r.fields, FIELDS.work.assignedUserType) }));
-    if (!canCreateTaskForOwner(viewer, owner, projectId, tasks)) throw new Error(viewer.userType === "Leadership" ? "You can only create tasks for active Staff on your current managed list. Reload to update the owner choices." : "You can only add tasks for owners within your permitted scope.");
+    if (!canCreateTaskForOwner(viewer, owner, projectId, tasks)) throw new Error(viewer.userType === "Staff" ? "Staff can add tasks only for themselves, in a project they already work on." : "Only Admins and Staff can add tasks. Leadership cannot add tasks.");
     await createRecords(TABLES.work, [{
       [FIELDS.work.session]: [projectId], [FIELDS.work.taskName]: draft.name,
       [FIELDS.work.owner]: [draft.ownerId], [FIELDS.work.category]: draft.category,
@@ -171,7 +171,7 @@ export async function addProjectTasks(_previous: AddTaskState, form: FormData): 
     if (!owner) throw new Error("The selected owner is no longer active. Reload before adding tasks.");
     const work = viewer.userType === "Staff" ? await listAllRecords(TABLES.work) : [];
     const tasks = work.map(r => ({ projectId: fieldIds(r.fields, FIELDS.work.session)[0] || "", ownerIds: fieldIds(r.fields, FIELDS.work.owner), assignedRoleIds: fieldIds(r.fields, FIELDS.work.assignedRoles), assignedUserTypes: fieldIds(r.fields, FIELDS.work.assignedUserType) }));
-    if (!canCreateTaskForOwner(viewer, owner, projectId, tasks)) throw new Error(viewer.userType === "Leadership" ? "You can only create tasks for active Staff on your current managed list. Reload to update the owner choices." : "You can only add tasks for owners within your permitted scope.");
+    if (!canCreateTaskForOwner(viewer, owner, projectId, tasks)) throw new Error(viewer.userType === "Staff" ? "Staff can add tasks only for themselves, in a project they already work on." : "Only Admins and Staff can add tasks. Leadership cannot add tasks.");
     const existing = (await loadAppData()).tasks.filter(t => t.projectId === projectId).map(t => t.name);
     const result = dropExistingNames(drafts, existing);
     skipped = result.skipped;
