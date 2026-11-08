@@ -6,7 +6,7 @@ Read this file before every task. It tells you what we are building, which decis
 
 No More Under (NMU) is a Seattle nonprofit that teaches children water safety. Each new Swim Safely site needs about 141 onboarding tasks. Today those tasks live in one Google Sheet, and the reminders live on one Program Manager's calendar. NMU is growing from 6 sites to 13 by the end of 2027.
 
-We are building a web app on top of NMU's Airtable base. An admin picks a site-type profile and enters the program's Day 1 date, and the app creates every task with a due date and an owner. Staff see their own work list, and leaders see the launches for them and their team at a glance (the Executive Director and Admins see every launch). NMU staff do not need their own Airtable seats.
+We are building a web app on top of NMU's Airtable base. An admin picks a site-type profile and enters the program's Day 1 date, and the app creates every task with a due date and an owner. Staff see their own work list, and everyone can see every launch at a glance. NMU staff do not need their own Airtable seats.
 
 The app is built by UW iSchool INFO 492, Team 5 (Bonnie Zhang, Cecilia Ye, Yurun Wang, Carmen Liu), in autumn 2026. NMU will maintain it after handoff, without a developer.
 
@@ -23,14 +23,15 @@ Every decision below is marked **Decided**, **Proposed** (our recommendation, no
 | Framework | Proposed | Next.js (App Router) with TypeScript. |
 | Login | Proposed | Google sign-in with NMU's Google Workspace accounts. A user can enter only if their email is an active row in the Airtable Users table. |
 | Reminder emails | Open | The options are NMU's Gmail, Airtable Automations or an email service. NMU wants fewer third-party tools, so do not add a service without team approval. |
-| Role → user type mapping | Decided | Admin: Program Manager, Program Assistant. Staff: Grant Writer, Board Member. Leadership: Executive Director, Operations Director, Marketing Director. |
+| Role → user type mapping | Decided (confirmed by NMU, Nov 6 demo) | Admin: Program Manager, Program Assistant. Staff: Grant Writer, Board Member. Leadership: Executive Director, Operations Director, Marketing Director. An Admin can change a person's user type in Users → `Rights` later (for example, give a Grant Writer Admin access). |
+| Project visibility and editing | Decided (NMU, Nov 6 demo; Leadership rule Nov 7, Team 5) | Everyone can see every project and every task, read-only. People can edit only their own tasks (tasks assigned to them; see Task assignment). Leadership can also edit the tasks of the Staff they manage (Users → `Managed By`). Admins can edit everything. See Users and permissions. |
+| Templates | Decided (NMU, Nov 6 demo) | NMU needs at least three reusable templates: **YMCA**, **Swim Safely Series** and **LTS**. Admins must be able to add and remove steps themselves; the current 141 NonYMCA steps will change. See MVP scope. |
 | Timeline rules | Proposed | Due date = Day 1 − the step's **Days** value (see Timeline rules below). Edge cases are open. |
 | Template management | Decided (Nov 6, Carmen) | Admins can create templates and add, edit, remove and reorder steps. Existing projects retain their tasks. Template renames update the displayed template name on old projects. Saving is local development only until secure sign-in exists. |
 | Custom projects and templates from projects | Decided and built (Nov 6, Carmen) | Create Project: Profile can be "No profile" (empty project, tasks added by hand), and "Choose which steps to include" lets Admins untick steps of a profile; Day 1 stays required. Project page: Admin "Save as template" turns the project's tasks into a new Active template (Days = days before Day 1, worked out from each task's due date; tasks without a due date are left out; dependencies are not copied; a task assigned to a person is saved with that person's role(s) from Users → Roles, added to its own Assigned Roles, because a template cannot name people, decided Nov 6, Carmen). Admins can delete a template only if no project uses it and none of its steps is linked to tasks; NonYMCA and YMCA cannot be deleted. All local development only until sign-in exists. Project page also has "Add several template steps at once": tick many steps, one shared owner, due dates from Day 1, steps whose name is already a task are skipped, same permission checks as a single task (owner can be changed per task afterwards). Templates page: "Create a new template" can start blank or as a copy of an existing template (steps copied, dependencies between copied steps kept; nothing is saved until Save template). Template steps can be reordered by pressing and holding a step title, then dragging (Up/Down buttons remain). Not yet tried against live Airtable. |
 | Duplicate projects | Decided (Nov 6, Carmen) | Same Site + Template + Day 1 keeps the existing project and all tasks unchanged. Offer View project details or Skip; additional tasks are added explicitly, never by applying new template steps automatically. |
-| Project visibility | Decided (Nov 6, Carmen) | Every active user (Admin, Leadership, Staff) can see every project and task, read-only. Visibility never grants editing: Admin edits everything, Leadership edits its own tasks' completion and its managed Staff's tasks, Staff edit only their own tasks. This replaces the earlier scoped rule (non-ED Leadership and Staff saw only projects with their tasks). Confirm with NMU at the Nov 20 dry run. |
 | Project location and deletion | Decided and built (Nov 6, Carmen) | A project's location is typed in on Create a project as City, State (2-letter code) and Venue (stored as the Site's Program Name), with suggestions from the existing Site records. If the typed location matches a Site (ignoring case, spaces and punctuation) it is reused; otherwise a Site, and a Region such as `Seattle WA` if needed, are created. A similar name in the same city (a possible typo) asks "Did you mean…?" first. Admins can change a project's location with Edit location. Admins can permanently delete a project and all of its tasks from the app after typing the project name to confirm; deleting a project keeps its Site. Both are local development only until sign-in exists. No new Airtable fields were needed: the app writes new records into Site and Region. Unused sites can be deleted from the existing-sites list by right-clicking a site (confirmation shown; refused if any project or instructor still uses it; Region kept; Admin + local development only). |
-| Task and team permissions | Decided (Nov 6, Carmen) | Admin: all tasks and shared templates. Leadership: completion/reopen on own tasks; full editing of tasks assigned to Staff in their Managed By list. Leaders can add/remove their own Staff members; initialize the current team with all Staff once. Staff: edit own tasks only, read-only access to every other task and project. Project participation alone never grants project-wide management. |
+| Task and team permissions | Decided (Nov 6, Carmen; editing scope Nov 7, Team 5) | Admin: all tasks and shared templates. Leadership: on their own tasks and on tasks assigned to Staff in their Managed By list, they can mark done or reopen, add notes and edit links. Reassigning, changing dates, names or types, and creating tasks stay Admin-only. Leaders can add or remove their own Staff members; initialize the current team with all Staff once. Staff: edit own tasks only, read-only access to every other task and project. Project participation alone never grants project-wide management. |
 
 When a decision is made, update this table in the same pull request.
 
@@ -57,7 +58,8 @@ When a decision is made, update this table in the same pull request.
   - A negative value means after Day 1. For example, −14 is 2 weeks after.
 - Treat dates as date-only (`YYYY-MM-DD`), and use Pacific time for "today" and "overdue". Do not pass dates through UTC timestamps; that shifts them by a day.
 - If an admin moves Day 1, every **open** task's due date moves with it. Completed tasks keep their dates.
-- Open questions: does −1 mean Day 1 or Day 2? Do weekends matter? Who owns a step that lists more than one role? Ask before you choose. Do not decide these yourself.
+- Open questions: does −1 mean Day 1 or Day 2? Do weekends matter? Ask before you choose. Do not decide these yourself.
+- A step that lists more than one role is shared by all of them (Task assignment rule 5). NMU confirmed on Nov 6 that anyone sharing a task may mark it done.
 
 ## Secrets and security
 
@@ -77,19 +79,18 @@ There are three user types. Access follows the user type, not the person. Admins
 
 | Action | Admin | Staff | Leadership |
 |---|---|---|---|
-| See own work list and complete/reopen own tasks | Yes | Yes | Yes |
-| Add notes / edit links | Any task | Own tasks only | Managed Staff's tasks only |
-| Add extra tasks | Any project / active owner | Self, in a project they work on | Managed Staff as owners |
-| See the Projects page | Every project | Every project (read-only) | Every project (read-only) |
-| See project history | Yes | Projects they work on | Projects they can see (see Projects page) |
+| See own work list | Yes | Yes | Yes |
+| See every project and every task (read-only), including the all-projects view and project history | Yes | Yes | Yes |
+| Edit a task: mark done or reopen, add notes, edit links | Any task | Own tasks only | Own tasks, and tasks of the Staff they manage |
+| Add new tasks | Any project | Only projects they work on | No |
 | Create projects from a profile | Yes | No | No |
-| Reassign tasks, change task dates/name/type | Yes | No | Managed Staff's tasks only |
+| Reassign tasks, change task dates/name/type | Yes | No | No |
 | Manage users, roles, profiles and steps | Yes | No | No |
 | Deactivate users | Yes | No | No |
 | Delete a project and its tasks (local development only until sign-in) | Yes | No | No |
 | Maintain a Leadership user's Staff list | Every list | No | Own list only |
 
-Carmen confirmed the task-management boundaries above on Nov 6. Global user-role administration and shared-template editing remain Admin functions. Leadership can choose a shared template step as a starting point for an individual Staff task without editing the shared template.
+NMU confirmed the rule on Nov 6: **everyone can see everything, but only edit their own tasks. Admins can edit everything.** "Own tasks" means tasks assigned to the person by any rule under Task assignment. On Nov 7 the team added one exception: Leadership can also edit the tasks of the Staff they manage (Task assignment rule 6). The Program Manager and Program Assistant are Admins. Leadership cannot reassign tasks, change task dates, names or types, or create tasks; those stay Admin-only (Nov 7). Global user-role administration and shared-template editing remain Admin functions. Rows that NMU did not discuss (project creation, user management) are unchanged.
 
 Two terms that are easy to confuse:
 - **Role** (from the Roles table, e.g. Program Manager, Program Assistant) is one way to say **who a task is assigned to** (see Task assignment below).
@@ -105,10 +106,10 @@ Two terms that are easy to confuse:
    - they are an Owner
    - they hold one of the Assigned Roles
    - their user type (Users → `Rights`) is one of the Assigned User Types
-3. Everyone the task appears for can view and complete/reopen it. Staff can also add notes and edit links on their own tasks. Leadership's own tasks have completion/reopen controls only unless the task also belongs to their managed Staff. Each task is one Work record, so shared assignees see the same status after a page refresh.
+3. Everyone can view every task. Everyone the task is assigned to can update it (mark done or reopen, notes, links). Each task is one Work record, so they all see the same status after a page refresh. NMU confirmed on Nov 6 that when two people share a task, either may mark it done, and either may reopen it if it was marked by mistake.
 4. **Admins** can view and edit any task and reassign it. A task appears on an Admin's own My work list only when it is assigned to them by one of the rules above.
 5. **Generating tasks:** each new task gets all of its Step's roles in `Assigned Roles`. `Owner` stays empty.
-6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage each Staff member. A person can have several. A leader can fully edit a task if at least one active Staff member on their list is assigned to it by any of the three assignment rules. Removing a member removes this delegation; shared tasks remain manageable if another managed Staff member is still assigned. Project visibility is separate from editing: see Project visibility in the Decision status table.
+6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage a person. A person can have several. Leadership already sees everything (rule above), so `Managed By` does not change what anyone sees. It changes what they can **edit**: a Leadership user can edit a task (mark done or reopen, notes, links) if it is assigned, by any rule above, to at least one active Staff member they manage. Editing here means only: mark done or reopen, add notes, edit links. Reassigning, changing dates, names or types, and creating tasks stay Admin-only. Removing a Staff member from a leader's list removes this; a shared task stays editable if another managed Staff member is still assigned. Decided Nov 7 by Team 5. NMU asked on Nov 6 for views by role (Program Manager, Program Assistant, Executive Director), so pages are still organized by role, not by who manages whom.
 7. **Team initialization:** populate the current Staff's existing `Managed By` links with the current Leadership users once. There is no runtime "empty means all" rule and no new Team Configured field. Explicitly clearing a leader's Staff list leaves it empty. Later Staff are added through the list rather than automatically granted to every leader.
 8. New team changes, task-detail editing and extra-task creation remain local-development-only until secure sign-in exists. The server re-reads active users, team memberships and task assignments on every mutation.
 
@@ -120,11 +121,13 @@ In scope:
 - An admin creates a project from a site-type profile and a Day 1 date. Tasks get due dates and assigned roles automatically.
 - Moving Day 1 moves every open task's due date with it.
 - **My work list:** one person's tasks across all active projects, earliest first.
-- **Projects:** active launches with their progress and overdue tasks. Every active user sees every launch, read-only outside what they may edit (see Project visibility).
+- **Projects (All projects):** every active launch, with its progress and overdue tasks. Every active user sees every launch, read-only outside what they may edit.
 - **Task page:** status, notes, Google Drive links and history.
 - Email reminders to the task owner one week before and on the due date.
 - Admin tools: edit site-type profiles, steps and users in the app.
-- At least 2–3 working site-type profiles (an NMU success metric). Start with `NonYMCA` and `YMCA`.
+- At least 2–3 working site-type profiles (an NMU success metric). NMU needs **YMCA**, **Swim Safely Series** and **LTS** (Nov 6). The base has `NonYMCA` (141 steps) and an empty `YMCA` today.
+  - Templates are reused for every new site of that type.
+  - Admins add, remove and edit steps in the app, without a developer. NMU will maintain the step lists themselves, so we do not need to finalize each template's steps (for example, which steps YMCA sites skip) before handoff.
 
 Should have: task dependencies ("waiting on"), shown on the task for display only. They do not block other tasks.
 
@@ -173,8 +176,8 @@ Out of scope for now: partner or family logins, family registration, text messag
 - Week 9: polish and write the docs. The final presentation is on December 4.
 - Week 10: hand off to NMU (the app, user guide, admin runbook and grant application).
 
-**Team page (Nov 6):** a leader's team is shown as a list with "Remove from my team" and "Add staff"; removing someone warns that their tasks will disappear from that leader's view (nothing is deleted) and takes effect on Save team.
+**Team page (Nov 6):** a leader's team is shown as a list with "Remove from my team" and "Add staff"; removing someone warns that the leader will no longer be able to edit that person's tasks (nothing is deleted, and everyone can still see every task) and takes effect on Save team.
 
-**Staff teams, Admin view (Nov 6):** /team shows Admins one grid: every Staff member (rows) against every Leader (columns) with checkboxes, saved at once; it edits Users > Managed By, changes only Leadership ids and keeps any other value in the field. Admins see only the grid (no per-leader dropdown). Leadership users still see only their own team list and team tasks.
+**Staff teams, Admin view (Nov 6):** /team shows Admins one grid: every Staff member (rows) against every Leader (columns) with checkboxes, saved at once; it edits Users > Managed By, changes only Leadership ids and keeps any other value in the field. Admins see only the grid (no per-leader dropdown). Leadership users see only their own team list on /team. Everyone still sees every project and task elsewhere in the app.
 
 **Filter test data (Nov 6):** `node scripts/seed-filter-test.mjs` shows a plan; add `--yes` to create 9 TEST projects (different states and Day 1 dates, 14 tasks each, some completed); `--cleanup --yes` deletes them. Test sites are all named "TEST ...". Development base only.
