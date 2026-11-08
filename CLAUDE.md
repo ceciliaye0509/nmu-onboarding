@@ -24,7 +24,7 @@ Every decision below is marked **Decided**, **Proposed** (our recommendation, no
 | Login | Proposed | Google sign-in with NMU's Google Workspace accounts. A user can enter only if their email is an active row in the Airtable Users table. |
 | Reminder emails | Open | The options are NMU's Gmail, Airtable Automations or an email service. NMU wants fewer third-party tools, so do not add a service without team approval. |
 | Role → user type mapping | Decided (confirmed by NMU, Nov 6 demo) | Admin: Program Manager, Program Assistant. Staff: Grant Writer, Board Member. Leadership: Executive Director, Operations Director, Marketing Director. An Admin can change a person's user type in Users → `Rights` later (for example, give a Grant Writer Admin access). |
-| Project visibility and editing | Decided (NMU, Nov 6 demo) | Everyone can see every project and every task, read-only. People can edit only their own tasks (tasks assigned to them; see Task assignment). Admins can edit everything. See Users and permissions. |
+| Project visibility and editing | Decided (NMU, Nov 6 demo; Leadership rule Nov 7, Team 5) | Everyone can see every project and every task, read-only. People can edit only their own tasks (tasks assigned to them; see Task assignment). Leadership can also edit the tasks of the Staff they manage (Users → `Managed By`). Admins can edit everything. See Users and permissions. |
 | Templates | Decided (NMU, Nov 6 demo) | NMU needs at least three reusable templates: **YMCA**, **Swim Safely Series** and **LTS**. Admins must be able to add and remove steps themselves; the current 141 NonYMCA steps will change. See MVP scope. |
 | Timeline rules | Proposed | Due date = Day 1 − the step's **Days** value (see Timeline rules below). Edge cases are open. |
 
@@ -76,14 +76,14 @@ There are three user types. Access follows the user type, not the person. Admins
 |---|---|---|---|
 | See own work list | Yes | Yes | Yes |
 | See every project and every task (read-only), including the all-projects view and project history | Yes | Yes | Yes |
-| Edit a task: mark done or reopen, add notes, edit links | Any task | Own tasks only | Own tasks only |
+| Edit a task: mark done or reopen, add notes, edit links | Any task | Own tasks only | Own tasks, and tasks of the Staff they manage |
 | Add new tasks | Any project | Only projects they work on | No |
 | Create projects from a profile | Yes | No | No |
 | Reassign tasks, change dates | Yes | No | No |
 | Manage users, roles, profiles and steps | Yes | No | No |
 | Deactivate users | Yes | No | No |
 
-NMU confirmed the rule on Nov 6: **everyone can see everything, but only edit their own tasks. Admins can edit everything.** "Own tasks" means tasks assigned to the person by any rule under Task assignment. The Program Manager and Program Assistant are Admins. Rows that NMU did not discuss (adding new tasks, project creation, user management) are unchanged.
+NMU confirmed the rule on Nov 6: **everyone can see everything, but only edit their own tasks. Admins can edit everything.** "Own tasks" means tasks assigned to the person by any rule under Task assignment. On Nov 7 the team added one exception: Leadership can also edit the tasks of the Staff they manage (Task assignment rule 6). The Program Manager and Program Assistant are Admins. Rows that NMU did not discuss (adding new tasks, project creation, user management) are unchanged.
 
 Two terms that are easy to confuse:
 - **Role** (from the Roles table, e.g. Program Manager, Program Assistant) is one way to say **who a task is assigned to** (see Task assignment below).
@@ -102,7 +102,7 @@ Two terms that are easy to confuse:
 3. Everyone can view every task. Everyone the task is assigned to can update it (mark done or reopen, notes, links). Each task is one Work record, so they all see the same status after a page refresh. NMU confirmed on Nov 6 that when two people share a task, either may mark it done, and either may reopen it if it was marked by mistake.
 4. **Admins** can view and edit any task and reassign it. A task appears on an Admin's own My work list only when it is assigned to them by one of the rules above.
 5. **Generating tasks:** each new task gets all of its Step's roles in `Assigned Roles`. `Owner` stays empty.
-6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage a person. A person can have several. Leadership already sees everything (rule above), so `Managed By` does not change what anyone sees. On Nov 6 NMU asked us to build views by role (Program Manager, Program Assistant, Executive Director) rather than by who manages whom. Whether Leadership may *edit* their staff's tasks is not decided; until it is, Leadership edits only their own tasks.
+6. **Leadership:** Users → `Managed By` records which Leadership user(s) manage a person. A person can have several. Leadership already sees everything (rule above), so `Managed By` does not change what anyone sees. It changes what they can **edit**: a Leadership user can edit a task (mark done or reopen, notes, links) if it is assigned, by any rule above, to at least one active Staff member they manage. Decided Nov 7 by Team 5. NMU asked on Nov 6 for views by role (Program Manager, Program Assistant, Executive Director), so pages are still organized by role, not by who manages whom.
 
 Only NMU staff log in. Host sites, coaches, athletes and families do not get accounts in the MVP.
 

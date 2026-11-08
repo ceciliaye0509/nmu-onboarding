@@ -24,8 +24,8 @@ Each item has a status:
 | 11 | When is a project "done"? | Assumed | When an admin marks the Session Complete |
 | 12 | Which templates does NMU need? | Decided (Nov 6) | At least YMCA, Swim Safely Series and LTS, each reusable. Admins add and remove steps themselves. |
 | 13 | Who can see and edit what? | Decided (Nov 6) | Everyone sees every project and task (read-only). People edit only their own tasks. Admins edit everything. See CLAUDE.md > Users and permissions. |
-| 14 | Can Leadership edit the tasks of the staff they manage (Users → Managed By)? | Open | No. Leadership edits only their own tasks. NMU asked for role-based views, not manager-based ones. |
-| 15 | Do notes and links count as "editing"? | Assumed | Yes. Only people the task is assigned to (and Admins) can add notes or change the link. Everyone else can read them. |
+| 14 | Can Leadership edit the tasks of the staff they manage (Users → Managed By)? | Decided (Nov 7, Team 5) | Yes. A Leadership user can edit a task assigned to at least one active Staff member they manage. Views stay organized by role, as NMU asked. NMU should confirm at the next check-in. |
+| 15 | Do notes and links count as "editing"? | Assumed | Yes. Only people the task is assigned to, their managing Leadership, and Admins can add notes or change the link. Everyone else can read them. |
 
 ## Assumptions we made ourselves
 
@@ -44,7 +44,7 @@ Each item has a status:
 
 - **Task assignment in the views (Nov 3, Zhang Yongyi):**
   - A user's roles are matched by Role record ID: Users → Roles against Work → Assigned Roles.
-  - ~~Leadership can add notes to any task.~~ Replaced Nov 6: Leadership can open every task but edits (including notes) only their own (questions 13–15). Users → Managed By is not used for permissions (question 14).
+  - ~~Leadership can add notes to any task.~~ Replaced Nov 6–7: Leadership can open every task and edits (including notes) their own tasks and their managed Staff's tasks (questions 13–15).
   - "Unassigned" on All projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
   - "Assigned to" lists people first, then roles, then user types. User types are shown as e.g. "Staff (user type)" so they are not mistaken for roles.
   - Due date order: Work → Due Date (Saved), then Day 1 − the Step's Days, then the Due Date formula.
