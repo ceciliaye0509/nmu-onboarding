@@ -21,7 +21,6 @@ export type AppUser = {
   roleIds: string[]; // Users → Roles
   active: boolean;
   managedByIds: string[];
-  isExecutiveDirector?: boolean; // set by loadAppData from the Roles table
 };
 
 export type Project = {
@@ -118,12 +117,8 @@ export const loadAppData = cache(async (): Promise<AppData> => {
   const F = FIELDS;
 
   const roleName = new Map(roleRecords.map((r) => [r.id, fieldString(r.fields, F.roles.name)]));
-  // Decided Nov 6 (Carmen): the Executive Director sees every project. The role
-  // is found by its name in the Roles table, so do not rename it in Airtable.
-  const users: AppUser[] = userRecords.map(toAppUser).map((u) => ({
-    ...u,
-    isExecutiveDirector: u.roleIds.some((id) => roleName.get(id) === "Executive Director"),
-  }));
+  // Everyone active sees every project (NMU, Nov 6), so no role-specific flag is needed.
+  const users: AppUser[] = userRecords.map(toAppUser);
   const userName = new Map(users.map((u) => [u.id, u.name]));
   const templateName = new Map(
     templateRecords.map((r) => [r.id, fieldString(r.fields, F.templates.name)]),

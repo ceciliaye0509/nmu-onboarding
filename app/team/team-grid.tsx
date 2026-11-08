@@ -17,7 +17,7 @@ export default function TeamGrid({ staff, leaders, initial, revision, blocked }:
   const leaderCount = (id: string) => staff.filter(s => ticked.has(`${s.id}|${id}`)).length;
   return <form action={action} className="template-editor">
     <h3>Who manages whom</h3>
-    <p className="muted">Each row is a Staff member, each column a Leader. Tick a box so that leader can see and manage that person&apos;s tasks. One person can have several leaders. Changes apply when you select Save.</p>
+    <p className="muted">Each row is a Staff member, each column a Leader. Tick a box so that leader can edit that person&apos;s tasks (mark done or reopen, notes, links). One person can have several leaders. Changes apply when you select Save.</p>
     {state.error && <p className="error" role="alert">{state.error}</p>}
     <input type="hidden" name="revision" value={revision} />
     {[...ticked].map(k => <input key={k} type="hidden" name="cell" value={k} />)}
@@ -31,7 +31,7 @@ export default function TeamGrid({ staff, leaders, initial, revision, blocked }:
           </tr>)}</tbody>
         </table>
       </div>
-      {removed > 0 && <p className="notice" role="status">{removed} link(s) will be removed. After saving, those leaders no longer see that staff member&apos;s tasks. Nothing is deleted, and Admins and other leaders still see them.</p>}
+      {removed > 0 && <p className="notice" role="status">{removed} link(s) will be removed. After saving, those leaders can no longer edit that staff member&apos;s tasks. Nothing is deleted, and everyone can still see every task.</p>}
       {added > 0 && <p className="small muted">{added} link(s) will be added.</p>}
       <button type="submit" className="button-primary" disabled={added + removed === 0}>{pending ? "Saving…" : "Save teams"}</button>
     </fieldset>

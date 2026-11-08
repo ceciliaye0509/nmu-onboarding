@@ -4,14 +4,19 @@ import { fieldIds, fieldString, getRecord, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
 import { toAppUser } from "./load-app-data";
 
-/** Fresh records for every mutation: a removed team member immediately loses delegated access. */
+/**
+ * Fresh records for every mutation: a removed team member immediately loses delegated access.
+ * `managementUsers` is every user with Managed By, so Leadership can work on (done, reopen,
+ * notes, links) their team's Staff tasks on the live site too (Task assignment rule 6).
+ * Admin-only writes are still gated by requireLocalManagement().
+ */
 export async function freshViewerAndUsers() {
   const viewerId = await getViewerId();
   if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose a user from Viewing as first.");
   const users = (await listAllRecords(TABLES.users)).map(toAppUser);
   const viewer = users.find(u => u.id === viewerId);
   if (!viewer?.active || !viewer.userType) throw new Error("This user is not active or has no valid user type.");
-  return { viewer, users, managementUsers: process.env.NODE_ENV === "development" ? users : [] };
+  return { viewer, users, managementUsers: users };
 }
 
 export async function freshTaskContext(taskId: string) {

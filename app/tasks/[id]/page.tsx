@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { canAddNote, canEditTaskContent, canManageTask, canUpdateTask, canViewTask, getViewer, isManagedStaff } from "@/lib/access";
+import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
 import LoadError from "../../_components/load-error";
@@ -50,10 +50,10 @@ export default async function TaskPage({
     );
   }
 
-  const managementUsers = process.env.NODE_ENV === "development" ? data.users : [];
+  const managementUsers = data.users; // Users → Managed By, for the Leadership team rule
   const mayUpdate = canUpdateTask(viewer, task, managementUsers);
   const mayEditContent = canEditTaskContent(viewer, task, managementUsers);
-  const mayManage = canManageTask(viewer, task, managementUsers);
+  const mayManage = canAdministerTask(viewer); // reassign, due date, name, type: Admin only
   const mayNote = canAddNote(viewer, task, data.tasks, managementUsers);
   const isDone = task.status === "done";
 
@@ -111,7 +111,7 @@ export default async function TaskPage({
         </form>
       )}
 
-      {mayManage && process.env.NODE_ENV === "development" && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active && (viewer.userType === "Admin" || isManagedStaff(viewer, u))).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
+      {mayManage && process.env.NODE_ENV === "development" && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
 
       {task.longDescription && (
         <section>

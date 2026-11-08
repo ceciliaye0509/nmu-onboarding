@@ -1,4 +1,4 @@
-import { canManageTask, getViewer } from "@/lib/access";
+import { getViewer, leaderManagesTask } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { matrixRevision, teamRevision } from "@/lib/team-management";
 import FilteredTasks from "../_components/filtered-tasks";
@@ -27,7 +27,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       <TeamForm key={`${leader.id}:${teamRevision(staff, leader.id)}`} leaderId={leader.id} revision={teamRevision(staff, leader.id)} staff={staff.map(s => ({ id: s.id, name: s.name, active: s.active, selected: s.managedByIds.includes(leader.id) }))} blocked={blocked} />
       <h3>Team tasks</h3>
       <p className="muted small">A shared task remains manageable while at least one active assignee is on this team. Inactive staff retain their assignments for Admin handoff.</p>
-      <FilteredTasks key={leader.id} tasks={data.tasks.filter(t => t.projectActive && canManageTask(leader, t, data.users))} today={data.today} scope="tasks assigned to this team's active staff" />
+      <FilteredTasks key={leader.id} tasks={data.tasks.filter(t => t.projectActive && leaderManagesTask(leader, t, data.users))} today={data.today} scope="tasks assigned to this team's active staff" />
     </> : <p>No active Leadership users are available.</p>}
   </main>;
 }

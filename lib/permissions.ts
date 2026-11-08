@@ -14,8 +14,6 @@ export type PermissionUser = {
   roleIds: string[]; // Users → Roles (Role record IDs)
   managedByIds?: string[]; // Users → Managed By; no implicit all-staff fallback
   active?: boolean;
-  /** Holds the Executive Director role. Decided Nov 6 (Carmen): the only Leadership user who sees every project. */
-  isExecutiveDirector?: boolean;
 };
 
 /** The parts of a task the rules need. */
@@ -52,27 +50,16 @@ export function hasAssignment(task: PermissionTask): boolean {
 }
 
 /**
- * Every active user can read every project and task. Decided Nov 6 (Carmen):
- * Staff and Leadership are read-only outside what they may edit. This never
- * grants editing (see canManageTask, canUpdateTask and canEditTaskContent).
+ * Every active user can read every project and task (NMU, Nov 6). This never
+ * grants editing (see canWorkOnTask and canAdministerTask).
  */
 export function canSeeAllProjects(user: PermissionUser): boolean {
   return user.active !== false && (user.userType === "Admin" || user.userType === "Leadership" || user.userType === "Staff");
 }
 
-/**
- * The Projects page. Decided Nov 6 (Carmen): Staff can now see every project and
- * task too, read-only. Editing is unchanged (see canUpdateTask and friends).
- */
+/** The Projects page: every active user (NMU, Nov 6), read-only outside what they may edit. */
 export function canOpenProjectsPage(user: PermissionUser): boolean {
   return canSeeAllProjects(user);
-}
-
-/**
- * Completion/reopen: assigned users, Admin, or Leadership managing an assigned Staff member.
- */
-export function canUpdateTask(user: PermissionUser, task: PermissionTask, users: PermissionUser[] = []): boolean {
-  return user.active !== false && (canManageTask(user, task, users) || (!!user.userType && isAssigned(user, task)));
 }
 
 /** Membership is explicit. Removing the last Staff member keeps the team empty. */
@@ -81,20 +68,51 @@ export function isManagedStaff(leader: PermissionUser, staff: PermissionUser): b
     staff.active !== false && !!staff.managedByIds?.includes(leader.id);
 }
 
-/** Full task editing: Admin, or a task assigned to an active Staff member on this leader's team. */
-export function canManageTask(user: PermissionUser, task: PermissionTask, users: PermissionUser[] = []): boolean {
-  return user.active !== false && (user.userType === "Admin" || users.some(staff => isManagedStaff(user, staff) && isAssigned(staff, task)));
+/**
+ * True if the task is assigned (by any Task assignment rule) to an active Staff
+ * member on this Leadership user's team (Users → Managed By). Task assignment rule 6.
+ */
+export function leaderManagesTask(user: PermissionUser, task: PermissionTask, users: PermissionUser[] = []): boolean {
+  return users.some((staff) => isManagedStaff(user, staff) && isAssigned(staff, task));
 }
 
-/** Leadership's own tasks have completion controls only; Staff can edit their own notes/link. */
+/**
+ * Working on a task: mark done or reopen, add notes, edit the link.
+ * Admin (any task), anyone the task is assigned to (any user type), or a
+ * Leadership user managing an assigned Staff member. NMU Nov 6; Team 5 Nov 7.
+ * Pass every user (with Managed By) as `users` so the Leadership rule can apply.
+ */
+export function canWorkOnTask(user: PermissionUser, task: PermissionTask, users: PermissionUser[] = []): boolean {
+  if (user.active === false || !user.userType) return false;
+  return user.userType === "Admin" || isAssigned(user, task) || leaderManagesTask(user, task, users);
+}
+
+/**
+ * Administering a task: reassign it, change its due date, name or task type.
+ * Admin only (Nov 7). Leadership cannot do this, even on their team's tasks.
+ */
+export function canAdministerTask(user: PermissionUser): boolean {
+  return user.active !== false && user.userType === "Admin";
+}
+
+/** Mark done / reopen. Same rule as canWorkOnTask. */
+export function canUpdateTask(user: PermissionUser, task: PermissionTask, users: PermissionUser[] = []): boolean {
+  return canWorkOnTask(user, task, users);
+}
+
+/** Notes and links. Same rule as canWorkOnTask. */
 export function canEditTaskContent(user: PermissionUser, task: PermissionTask, users: PermissionUser[] = []): boolean {
-  return user.active !== false && (canManageTask(user, task, users) || (user.userType === "Staff" && isAssigned(user, task)));
+  return canWorkOnTask(user, task, users);
 }
 
+/**
+ * Adding a task to a project (CLAUDE.md > Users and permissions, "Add new tasks"):
+ * Admin for any active owner; Staff only for themselves in a project they work on;
+ * Leadership cannot add tasks (Nov 7).
+ */
 export function canCreateTaskForOwner(user: PermissionUser, owner: PermissionUser, projectId: string, tasks: PermissionTask[]): boolean {
   if (user.active === false || owner.active === false || !owner.userType) return false;
   if (user.userType === "Admin") return true;
-  if (isManagedStaff(user, owner)) return true;
   return user.userType === "Staff" && owner.id === user.id && worksOnProject(user, projectId, tasks);
 }
 
@@ -120,14 +138,14 @@ export function canViewProject(
   return canSeeAllProjects(user);
 }
 
-/** Notes use editing rights, independently of read-only project participation. */
+/** Notes use the same rule as canWorkOnTask, independently of read-only project participation. */
 export function canAddNote(
   user: PermissionUser,
   task: PermissionTask,
   _allTasks: PermissionTask[],
   users: PermissionUser[] = [],
 ): boolean {
-  return canEditTaskContent(user, task, users);
+  return canWorkOnTask(user, task, users);
 }
 
 /** Viewing project tasks does not grant editing access to those tasks. */

@@ -8,7 +8,9 @@ import type { AppUser } from "@/lib/airtable/load-app-data";
 // so `npm test` can check them. Pages and actions import them from here.
 export {
   canAddNote,
-  canManageTask,
+  canAdministerTask,
+  canWorkOnTask,
+  leaderManagesTask,
   canEditTaskContent,
   canCreateTaskForOwner,
   canSeeAllProjects,

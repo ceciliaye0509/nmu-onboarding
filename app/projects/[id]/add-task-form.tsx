@@ -5,8 +5,8 @@ import { DEFAULT_CATEGORIES } from "@/lib/templates/rules";
 import { addProjectTask, addProjectTasks } from "./actions";
 
 export type TaskPreset = { id: string; label: string; name: string; dueDate: string; category: string; note: string };
-export default function AddTaskForm({ projectId, defaultOwnerId, users, categories, presets, managedStaffOnly }: {
-  projectId: string; defaultOwnerId: string; users: { id: string; name: string }[]; categories: string[]; presets: TaskPreset[]; managedStaffOnly: boolean;
+export default function AddTaskForm({ projectId, defaultOwnerId, users, categories, presets, ownTasksOnly }: {
+  projectId: string; defaultOwnerId: string; users: { id: string; name: string }[]; categories: string[]; presets: TaskPreset[]; ownTasksOnly: boolean;
 }) {
   const [state, action, pending] = useActionState(addProjectTask, {});
   const [bulkState, bulkAction, bulkPending] = useActionState(addProjectTasks, {});
@@ -21,7 +21,7 @@ export default function AddTaskForm({ projectId, defaultOwnerId, users, categori
     <summary>Add an extra task</summary>
     <form action={action} className="template-editor">
       <p className="muted">This task belongs only to this project. Its template stays unchanged.</p>
-      {managedStaffOnly && <p className="small muted">You can create tasks only for active Staff on your current managed list.</p>}
+      {ownTasksOnly && <p className="small muted">You can add tasks only for yourself, in projects you work on.</p>}
       {state.error && <p role="alert" className="error">{state.error}</p>}
       <input type="hidden" name="projectId" value={projectId} />
       <fieldset className="template-controls" disabled={pending}>
