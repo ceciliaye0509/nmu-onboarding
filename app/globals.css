@@ -188,6 +188,7 @@ tbody tr:hover {
 
 nav {
   display: flex;
+  align-items: center;
   gap: 22px;
   flex: 1;
   flex-wrap: wrap;
@@ -210,9 +211,54 @@ nav a:hover {
   border-bottom-color: var(--sky);
 }
 
-nav .nav-minor {
-  font-weight: 400;
-  color: var(--muted);
+/* "Admin" dropdown (app/admin-menu.tsx), styled like the other nav links. */
+.nav-menu {
+  position: relative;
+}
+
+.nav-menu-button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 0;
+}
+
+.nav-menu-button:hover,
+.nav-menu-button.active {
+  color: var(--navy);
+  border-bottom-color: var(--sky);
+}
+
+.nav-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(24, 29, 38, 0.12);
+  padding: 6px 0;
+}
+
+.nav-menu-list a {
+  padding: 8px 16px;
+  border-bottom: 0;
+}
+
+.nav-menu-list a:hover {
+  background: #f3f8fc;
 }
 
 .view-as {
