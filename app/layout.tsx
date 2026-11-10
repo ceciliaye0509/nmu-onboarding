@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { canOpenProjectsPage, getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
+import AdminMenu from "./admin-menu";
 import ViewAsSelect from "./view-as-select";
 import "./globals.css";
 
@@ -65,14 +66,11 @@ export default async function RootLayout({
             <nav>
               <Link href="/my-work">My work</Link>
               {viewer && canOpenProjectsPage(viewer) && <Link href="/projects">Projects</Link>}
-              {viewer && (viewer.userType === "Admin" || viewer.userType === "Leadership") && <Link href="/team">{viewer.userType === "Admin" ? "Staff teams" : "My team"}</Link>}
+              {viewer?.userType === "Leadership" && <Link href="/team">My team</Link>}
               {viewer?.userType === "Admin" && <>
                 <Link href="/projects/new">Create project</Link>
-                <Link href="/templates">Templates</Link>
+                <AdminMenu />
               </>}
-              <Link href="/data-check" className="nav-minor">
-                Data check
-              </Link>
             </nav>
             <ViewAsSelect
               users={activeUsers.map((u) => ({ id: u.id, name: u.name, userType: u.userType }))}
