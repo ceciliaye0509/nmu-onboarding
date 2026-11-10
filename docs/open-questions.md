@@ -26,6 +26,7 @@ Each item has a status:
 | 13 | Who can see and edit what? | Decided (Nov 6) | Everyone sees every project and task (read-only). People edit only their own tasks. Admins edit everything. See CLAUDE.md > Users and permissions. |
 | 14 | Can Leadership edit the tasks of the staff they manage (Users → Managed By)? | Decided (Nov 7, Team 5) | Yes. A Leadership user can edit a task assigned to at least one active Staff member they manage. Views stay organized by role, as NMU asked. NMU should confirm at the next check-in. |
 | 15 | Do notes and links count as "editing"? | Assumed | Yes. Only people the task is assigned to, their managing Leadership, and Admins can add notes or change the link. Everyone else can read them. |
+| 16 | When Day 1 moves, what happens to an open task whose due date an Admin changed by hand? | Assumed (Nov 10, Cecilia Ye) | It moves by the same number of days as Day 1 and keeps its hand-made adjustment, instead of going back to Day 1 − Days. Marked `// ASSUMPTION:` in lib/day-one.ts. The team should confirm. |
 
 ## Assumptions we made ourselves
 

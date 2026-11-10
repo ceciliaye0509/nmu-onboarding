@@ -34,7 +34,18 @@ When the same Site, Template and Day 1 already exist, the app creates nothing an
 
 If task generation was interrupted, inspect the existing project and add missing tasks explicitly; submitting the creation form again preserves what is already there.
 
-In local development, expand **Add an extra task** on project details. Admin can choose any active owner. Leadership can choose active Staff on their managed list. Staff can add a task for themselves in a project they participate in. Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
+In local development, expand **Add an extra task** on project details. Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
+
+## Change Day 1
+
+When a program's start date moves, an Admin opens the project, expands **Change Day 1** and picks the new date. Before saving, the form shows how many open tasks will move and by how many days.
+
+- Every **open** task's due date moves by the same number of days as Day 1. A due date an Admin changed by hand keeps its adjustment (for example, it stays 4 days earlier than the template date).
+- **Completed** tasks keep their dates.
+- If another project already has the same location, profile and new Day 1, nothing is changed.
+- If Airtable stops partway, the task dates already changed are put back and Day 1 is not changed, so the Admin can simply try again.
+
+Local development only until secure sign-in is added.
 
 ## Staff teams and task editing
 
