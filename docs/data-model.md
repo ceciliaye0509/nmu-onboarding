@@ -58,6 +58,7 @@ Template List ──< Steps >── Roles >──< Users
 | Assigned Roles | `fldzZaidk4Emf5ljP` | link → Roles | **Added Nov 2026.** Roles the task is assigned to. Copied from the Step's Roles when the task is generated, then stored on the task. Can hold several. |
 | Assigned User Type | `fldCoOaDYRkSFJLz4` | multiple select | **Added Nov 2026.** Admin / Staff / Leadership. User types the task is assigned to. Not set when tasks are generated. |
 | Category | `fldtFPi45BFLg56wP` | single line text | Task type snapshot copied from the Step for new tasks. Blank remains uncategorized. |
+| Attachments | `flddXKUokuYS3OSso` | attachment | **Added Nov 2026 (Yurun).** Files uploaded on the task page, at most 5 MB each, through Airtable's upload API (server only). Removing a file rewrites this field with the remaining files. See CLAUDE.md > Decision status > Task attachments. |
 
 ### Steps (`tblTfzH1D0gFlIIMj`): one step in a template
 | Field | ID | Type | Notes |
