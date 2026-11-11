@@ -13,6 +13,7 @@ import {
   type SessionInfo,
   type StepInfo,
 } from "@/lib/task-generation";
+import { hasSignInCredentials } from "@/lib/auth-options";
 import { createRecords, fieldIds, fieldString, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
 
@@ -22,10 +23,10 @@ import { FIELDS, TABLES } from "./ids";
 
 /** Why project creation is not allowed in this environment, or "" if it is. */
 export function creationBlockedReason(): string {
-  // Until sign-in exists (build stage 4), anyone can pick any user in the
-  // "Viewing as" menu, so creating projects only works in local development.
-  if (process.env.NODE_ENV !== "development") {
-    return "Creating projects is turned off here until sign-in is added.";
+  // Creating projects needs real sign-in (build stage 4). It works anywhere
+  // sign-in is set up; callers still check that the signed-in user is an Admin.
+  if (!hasSignInCredentials()) {
+    return "Sign-in is not set up on this server, so creating projects is turned off.";
   }
   return "";
 }

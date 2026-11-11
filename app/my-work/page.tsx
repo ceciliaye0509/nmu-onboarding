@@ -27,10 +27,7 @@ export default async function MyWorkPage({
     return (
       <main>
         <h2>My work</h2>
-        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
-        <p className="muted small">
-          This menu is temporary. Google sign-in will replace it.
-        </p>
+        <p>Your account does not have access. Sign out and sign in with the Google account on the NMU Onboarding user list.</p>
       </main>
     );
   }

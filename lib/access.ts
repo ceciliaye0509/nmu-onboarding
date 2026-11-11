@@ -1,8 +1,12 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { getServerSession } from "next-auth";
 
-import type { AppUser } from "@/lib/airtable/load-app-data";
+import { listPageRecords } from "@/lib/airtable/client";
+import { TABLES } from "@/lib/airtable/ids";
+import { toAppUser, type AppUser } from "@/lib/airtable/load-app-data";
+import { authOptions } from "@/lib/auth-options";
+import { findSignInUser } from "@/lib/sign-in";
 
 // The permission rules live in lib/permissions.ts (no Airtable, no cookies),
 // so `npm test` can check them. Pages and actions import them from here.
@@ -25,21 +29,35 @@ export {
   worksOnProject,
 } from "./permissions";
 
-// TEMPORARY until Google sign-in (build stage 4).
-// The person picks who they are from the "Viewing as" menu, and we keep the
-// chosen Users record ID in this cookie. Anyone can pick anyone, so this is
-// for the demo and testing only. When sign-in is added, replace
-// getViewerId() with the signed-in user's ID and keep the rules in
-// lib/permissions.ts.
-export const VIEW_AS_COOKIE = "nmu_view_as";
+// The current user is the person signed in with Google (build stage 4).
+// The session only proves their email. Their Users record, user type and roles
+// are looked up in Airtable on every request, so a deactivated user or a
+// changed user type takes effect on the next page load or form submission.
+// The rules themselves stay in lib/permissions.ts.
 
-export async function getViewerId(): Promise<string> {
-  const store = await cookies();
-  return store.get(VIEW_AS_COOKIE)?.value || "";
+/** The verified email of the signed-in person, or "" if nobody is signed in. */
+export async function getSignedInEmail(): Promise<string> {
+  const session = await getServerSession(authOptions);
+  return session?.user?.email ?? "";
 }
 
-/** The current user, or null if none is picked or the user is not Active. */
+/**
+ * The signed-in person's Users record ID, or "" if nobody is signed in or
+ * they may not use the app (not on the list, Inactive, duplicate email or no
+ * valid user type). Reads the Users table for this request.
+ */
+export async function getViewerId(): Promise<string> {
+  const email = await getSignedInEmail();
+  if (!email) return "";
+  const users = (await listPageRecords(TABLES.users)).map(toAppUser);
+  const result = findSignInUser(users, email);
+  return result.ok ? result.userId : "";
+}
+
+/** The current user from an already loaded user list, or null (same rules as getViewerId). */
 export async function getViewer(users: AppUser[]): Promise<AppUser | null> {
-  const id = await getViewerId();
-  return users.find((u) => u.id === id && u.active) || null;
+  const email = await getSignedInEmail();
+  if (!email) return null;
+  const result = findSignInUser(users, email);
+  return result.ok ? users.find((u) => u.id === result.userId) ?? null : null;
 }

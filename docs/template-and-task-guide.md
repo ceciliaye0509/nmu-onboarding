@@ -2,7 +2,7 @@
 
 ## Manage a template
 
-Choose an active Admin in the temporary **Viewing as** menu, then open **Admin → Templates** in the top menu.
+Sign in with an Admin account, then open **Admin → Templates** in the top menu.
 
 1. Enter a name to create a template, or select **Edit template** in the list.
 2. Use **Add step** to add tasks. Select a step's title to expand its fields.
@@ -16,7 +16,7 @@ Inactive templates remain available for reference but cannot be chosen for new p
 
 Changing a template's steps affects future projects. Existing project tasks keep their names, instructions, due dates, assignments, status, notes and links. Renaming the template updates its displayed name on old projects; it does not rename those projects.
 
-Template saving is available only in local development until secure sign-in replaces the demo user selector. Staff and Leadership cannot manage templates. The server checks the active Admin again on every save.
+Template saving needs a signed-in Admin. Staff and Leadership cannot manage templates. The server checks the active Admin again on every save.
 
 ## Filter tasks
 
@@ -34,7 +34,7 @@ When the same Site, Template and Day 1 already exist, the app creates nothing an
 
 If task generation was interrupted, inspect the existing project and add missing tasks explicitly; submitting the creation form again preserves what is already there.
 
-In local development, expand **Add an extra task** on project details. Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
+Expand **Add an extra task** on project details. Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
 
 ## Change Day 1
 
@@ -45,21 +45,21 @@ When a program's start date moves, an Admin opens the project, expands **Change 
 - If another project already has the same location, profile and new Day 1, nothing is changed.
 - If Airtable stops partway, the task dates already changed are put back and Day 1 is not changed, so the Admin can simply try again.
 
-Local development only until secure sign-in is added.
+Admin only.
 
 ## Staff teams and task editing
 
-Selecting a template step does not widen the owner choices. Leadership can create tasks only for active Staff on their saved managed list, including when using a template preset. They cannot create tasks for themselves, other Leadership users, Admins or Staff outside their list. The server rechecks the list at submission time.
+Selecting a template step does not widen the owner choices. Admin can create a task for any active user. Staff can create a task only for themselves, in a project they already work on. Leadership cannot create tasks (Nov 7). The server rechecks this at submission time.
 
 Leadership opens **My team** to select Staff and save their own list. Admin opens **Admin → Staff teams** and can select any active leader's list. **Select all staff** and **Clear selection** change the draft; **Save team** saves it. Clearing the entire list removes delegated editing access and does not change any task assignments. One Staff member can have multiple leaders. Saving one leader's list preserves the others.
 
 The app uses the existing Users.Managed By relationship. Current leaders and Staff are initialized once with all current Staff included; later reads never infer all Staff from an empty list. Newly added Staff must be selected explicitly. Inactive Staff keep their assignments for Admin handoff.
 
-Leadership can fully edit a task if an active Staff member they manage is assigned through Owner, Assigned Roles or Assigned User Type. They can complete/reopen it, add notes or links, and open **Edit task details** to change its name, date, type and owners. Leadership's own tasks allow completion/reopen only, unless they also belong to managed Staff. Shared template editing, global roles and project creation remain Admin functions. Staff see other tasks in participating projects as read-only and edit only their own tasks.
+Leadership can work on a task (mark done or reopen, add notes, edit links) if it is assigned to them, or to an active Staff member they manage, through Owner, Assigned Roles or Assigned User Type. Reassigning a task and changing its name, date or type stay Admin-only, including on their team's tasks (Nov 7). Shared template editing, global roles and project creation remain Admin functions. Staff see other tasks in participating projects as read-only and edit only their own tasks.
 
-Task detail changes apply to one Work record. Blank date or type fields preserve their existing values. Assignments stay as they are unless **Replace current assignments** is checked and new owners selected. Replacement explicitly replaces people, roles and user types with those owners. Admin can select any active user; Leadership can select managed Staff only. Completion/reopen events are appended to task history, so reopening preserves the earlier history.
+Task detail changes apply to one Work record. Blank date or type fields preserve their existing values. Assignments stay as they are unless **Replace current assignments** is checked and new owners selected. Replacement explicitly replaces people, roles and user types with those owners. Only Admins can edit task details; they can select any active user as an owner. Completion/reopen events are appended to task history, so reopening preserves the earlier history.
 
-Team changes, extra-task creation and task-detail edits are available only in local development until secure sign-in exists. Every server mutation rechecks current active users, task assignments and team membership, including when a browser form is stale.
+Team changes, extra-task creation and task-detail edits need a signed-in user with the matching permission. Every server mutation rechecks current active users, task assignments and team membership, including when a browser form is stale.
 
 ## Maintenance notes
 

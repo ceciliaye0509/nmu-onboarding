@@ -25,7 +25,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     return (
       <main>
         <h2>Projects</h2>
-        <p>Choose an active user from the “Viewing as” menu to open the Projects page.</p>
+        <p>Your account does not have access. Sign out and sign in with the Google account on the NMU Onboarding user list.</p>
       </main>
     );
   }

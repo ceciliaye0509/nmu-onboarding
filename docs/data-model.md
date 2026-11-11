@@ -83,7 +83,7 @@ Template List ──< Steps >── Roles >──< Users
 ### Users (`tblp7vKNDescjPhRt`)
 | Field | ID | Notes |
 |---|---|---|
-| Email Address | `fldd7msIauIyXTdyC` | Used for sign-in |
+| Email Address | `fldd7msIauIyXTdyC` | Used for sign-in: must match the person's Google email and appear on only one row (case is ignored). |
 | First Name / Last Name | `fldBwj0gww7F6qchZ` / `fldfhg2FCTpIBPb34` | |
 | Status | `fldaa2b8OvaXa7XUg` | Only **Active** users may sign in |
 | Rights | `fldScNGNRbY48p8Gk` | Single select. User type: Admin / Leadership / Staff. One per user. |
@@ -146,10 +146,10 @@ The team's earliest and complete data: 141 tasks, each with a Timeline label, a 
 - The app stores only Days, not the Timeline label. "4 months prior" is 112 days (16 weeks).
 
 ## Rules
-- **Deleting a project (Nov 6, Carmen):** only an Admin, and only in local development until sign-in exists. The app deletes the project's Work records first, then the Session, in batches of 10. It first asks the Admin to type the project name, and it refuses if any task is also linked to another project. Notes and completion history on those tasks are deleted with them. Deleting a project does not delete a Site record.
+- **Deleting a project (Nov 6, Carmen):** only an Admin. The app deletes the project's Work records first, then the Session, in batches of 10. It first asks the Admin to type the project name, and it refuses if any task is also linked to another project. Notes and completion history on those tasks are deleted with them. Deleting a project does not delete a Site record.
 - **Generating tasks:**
   - An admin picks a Site, a Template and a Day 1 date. Only Admins may do this, and the server checks it.
-  - Until sign-in exists (build stage 4), project creation works only in local development. It is turned off on Netlify.
+  - Project creation needs a signed-in Admin (build stage 4).
   - **Decided Nov 6 by Carmen:** the same Site + Template + Day 1 means the same project. If it already exists, do not create or change any Work records. Offer **View project details** or **Skip**. Extra tasks can be added explicitly through project details, subject to permissions.
   - A new Session gets Start Date = Day 1, Site, Template, Duration (Days) = 5 and Status = Not started.
   - For each Step in the Session's Template, create one Work record that links the Step and the Session.
@@ -164,7 +164,7 @@ The team's earliest and complete data: 141 tasks, each with a Timeline label, a 
   - Dependencies on revised steps are copied and remapped before publishing the template's complete ordered list. Unchanged independent steps are reused.
   - Saving a template does not write to Work or Session. Existing task names, instructions, dates, assignments, completion and notes stay intact.
   - **Decided Nov 6 by Carmen:** renaming a template updates the displayed template name on existing projects. Project names and task content stay intact.
-  - Template saving is Admin-only and available only in local development until secure sign-in exists.
+  - Template saving is Admin-only and needs a signed-in Admin.
 - **Dates:**
   - Treat all dates as `YYYY-MM-DD`.
   - Read Start Date and Days, and calculate due dates in the app. Don't rely on how Airtable displays the Due Date formula, because it can show one day early because of time zones.

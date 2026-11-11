@@ -45,7 +45,7 @@ export default async function NewProjectPage({
     return (
       <main>
         <h2>Create a project</h2>
-        <p>Only Admins can create projects. Choose an Admin from the “Viewing as” menu.</p>
+        <p>Only Admins can create projects.</p>
       </main>
     );
   }

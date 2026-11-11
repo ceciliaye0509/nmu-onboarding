@@ -19,7 +19,7 @@ const RECORD_ID = /^rec[A-Za-z0-9]{14}$/;
 async function requireAdmin(): Promise<void> {
   const viewerId = await getViewerId();
   if (!RECORD_ID.test(viewerId)) {
-    throw new Error("Choose who you are from the “Viewing as” menu first.");
+    throw new Error("Your account does not have access. Please sign in again.");
   }
   const user = await getRecord(TABLES.users, viewerId);
   if (fieldString(user.fields, FIELDS.users.status) !== "Active") {
@@ -78,7 +78,7 @@ export async function createProject(formData: FormData) {
 }
 
 /**
- * Admin only, local development only. Deletes a Site that nothing uses.
+ * Admin only. Deletes a Site that nothing uses.
  * Refuses if any project still points at it or it has instructors linked.
  * Its Region record is left alone.
  */

@@ -3,10 +3,10 @@ import { Lato, Montserrat } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 
-import { canOpenProjectsPage, getViewer } from "@/lib/access";
+import { canOpenProjectsPage, getSignedInEmail, getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
 import AdminMenu from "./admin-menu";
-import ViewAsSelect from "./view-as-select";
+import { SignOutButton } from "./login/sign-in-button";
 import "./globals.css";
 
 // The same fonts as nomoreunder.org: Montserrat for headings, Lato for text.
@@ -33,12 +33,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // If Airtable can't be reached, the page itself shows the error.
-  let activeUsers: AppUser[] = [];
+  // Nobody is signed in on the login page, so skip loading there.
   let viewer: AppUser | null = null;
+  let signedInEmail = "";
   try {
-    const data = await loadAppData();
-    activeUsers = data.users.filter((u) => u.active);
-    viewer = await getViewer(data.users);
+    signedInEmail = await getSignedInEmail();
+    if (signedInEmail) {
+      const data = await loadAppData();
+      viewer = await getViewer(data.users);
+    }
   } catch {
     // ignore here
   }
@@ -72,10 +75,12 @@ export default async function RootLayout({
                 <AdminMenu />
               </>}
             </nav>
-            <ViewAsSelect
-              users={activeUsers.map((u) => ({ id: u.id, name: u.name, userType: u.userType }))}
-              currentId={viewer?.id || ""}
-            />
+            {signedInEmail && (
+              <span className="view-as">
+                {viewer ? `${viewer.name} · ${viewer.userType}` : signedInEmail}{" "}
+                <SignOutButton />
+              </span>
+            )}
           </div>
         </header>
         {children}

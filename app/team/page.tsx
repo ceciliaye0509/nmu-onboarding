@@ -1,5 +1,6 @@
 import { getViewer, leaderManagesTask } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
+import { hasSignInCredentials } from "@/lib/auth-options";
 import { matrixRevision, teamRevision } from "@/lib/team-management";
 import FilteredTasks from "../_components/filtered-tasks";
 import LoadError from "../_components/load-error";
@@ -16,10 +17,10 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const leaders = data.users.filter(u => u.active && u.userType === "Leadership");
   const leader = viewer.userType === "Leadership" ? viewer : leaders.find(u => u.id === params.leaderId) || leaders[0];
   const staff = data.users.filter(u => u.userType === "Staff");
-  const blocked = process.env.NODE_ENV !== "development";
+  const blocked = !hasSignInCredentials();
   return <main>
     <h2>{viewer.userType === "Admin" ? "Staff teams" : "My team"}</h2>
-    {blocked && <p className="notice">Team changes are available in local development until secure sign-in is added.</p>}
+    {blocked && <p className="notice">Team changes are turned off because sign-in is not set up on this server.</p>}
     {params.saved === "1" && <p className="notice" role="status">Team saved. Task assignments were kept.</p>}
     {viewer.userType === "Admin" && <TeamGrid key={matrixRevision(staff)} staff={staff.map(u => ({ id: u.id, name: u.name, active: u.active }))} leaders={leaders.map(u => ({ id: u.id, name: u.name, active: u.active }))} initial={staff.flatMap(s => leaders.filter(l => s.managedByIds.includes(l.id)).map(l => `${s.id}|${l.id}`))} revision={matrixRevision(staff)} blocked={blocked} />}
     {viewer.userType === "Admin" ? null : leader ? <>

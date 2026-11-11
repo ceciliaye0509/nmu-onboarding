@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
+import { hasSignInCredentials } from "@/lib/auth-options";
 import { formatDate } from "@/lib/dates";
 import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
@@ -35,7 +36,7 @@ export default async function TaskPage({
   if (!viewer) {
     return (
       <main>
-        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
+        <p>Your account does not have access. Sign out and sign in with the Google account on the NMU Onboarding user list.</p>
       </main>
     );
   }
@@ -111,7 +112,7 @@ export default async function TaskPage({
         </form>
       )}
 
-      {mayManage && process.env.NODE_ENV === "development" && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
+      {mayManage && hasSignInCredentials() && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
 
       {task.longDescription && (
         <section>

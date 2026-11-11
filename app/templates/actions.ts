@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getViewerId } from "@/lib/access";
+import { hasSignInCredentials } from "@/lib/auth-options";
 import { createRecords, deleteRecords, fieldIds, fieldString, getRecord, listAllRecords, updateRecord, updateRecords } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { readSteps, revisionOf } from "@/lib/templates/data";
@@ -10,9 +11,9 @@ export type TemplateSaveState = { error?: string };
 export async function saveTemplate(_previous: TemplateSaveState, form: FormData): Promise<TemplateSaveState> {
   let resultId = "";
   try {
-    if (process.env.NODE_ENV !== "development") throw new Error("Template saving is available in local development until secure sign-in is added.");
+    if (!hasSignInCredentials()) throw new Error("Sign-in is not set up on this server, so template saving is turned off.");
     const viewerId = await getViewerId();
-    if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose an Admin from Viewing as first.");
+    if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Your account does not have access. Please sign in again.");
     const viewer = await getRecord(TABLES.users, viewerId);
     if (fieldString(viewer.fields, FIELDS.users.status) !== "Active" || fieldString(viewer.fields, FIELDS.users.rights) !== "Admin") throw new Error("Only active Admins can save templates.");
     const id = String(form.get("id") || "");
@@ -43,15 +44,15 @@ export async function saveTemplate(_previous: TemplateSaveState, form: FormData)
 }
 
 /**
- * Admin only, local development only. Deletes a template that no project uses,
+ * Admin only. Deletes a template that no project uses,
  * together with the steps that belong only to it. Refuses standard profiles and
  * any template whose steps are still linked to project tasks.
  */
 export async function deleteTemplate(templateId: string): Promise<{ error?: string }> {
   try {
-    if (process.env.NODE_ENV !== "development") throw new Error("Deleting templates is available in local development until secure sign-in is added.");
+    if (!hasSignInCredentials()) throw new Error("Sign-in is not set up on this server, so deleting templates is turned off.");
     const viewerId = await getViewerId();
-    if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose an Admin from Viewing as first.");
+    if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Your account does not have access. Please sign in again.");
     const viewer = await getRecord(TABLES.users, viewerId);
     if (fieldString(viewer.fields, FIELDS.users.status) !== "Active" || fieldString(viewer.fields, FIELDS.users.rights) !== "Admin") throw new Error("Only active Admins can delete templates.");
     if (!/^rec[A-Za-z0-9]{14}$/.test(templateId)) throw new Error("Invalid template.");

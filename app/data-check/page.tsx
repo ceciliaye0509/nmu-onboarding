@@ -1,9 +1,21 @@
+import { getViewer } from "@/lib/access";
+import { loadAppData } from "@/lib/airtable/load-app-data";
 import { loadStage1 } from "@/lib/airtable/load-stage1";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   try {
+    // Shows every user's name and email, so it is Admin only (decided Nov 2026, Yurun).
+    const viewer = await getViewer((await loadAppData()).users);
+    if (viewer?.userType !== "Admin") {
+      return (
+        <main>
+          <h2>Data check</h2>
+          <p>Only Admins can open the data check.</p>
+        </main>
+      );
+    }
     const data = await loadStage1();
     const preview = data.work.slice(0, 25);
 

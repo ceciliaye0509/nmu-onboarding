@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getViewer } from "@/lib/access";
+import { hasSignInCredentials } from "@/lib/auth-options";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { loadTemplates } from "@/lib/templates/data";
 import { copyTemplateSteps } from "@/lib/templates/rules";
@@ -19,11 +20,11 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const selected = data.templates.find(t => t.id === params.id);
   const source = data.templates.find(t => t.id === params.copy);
   const initial = source ? { name: `Copy of ${source.name}`, steps: copyTemplateSteps(source.steps) } : undefined;
-  const blocked = process.env.NODE_ENV !== "development";
+  const blocked = !hasSignInCredentials();
   return <main>
     <h2>Templates</h2>
     <p>Create reusable templates and maintain their steps.</p>
-    {blocked && <p className="notice">Template saving is available in local development until secure sign-in is added.</p>}
+    {blocked && <p className="notice">Template saving is turned off because sign-in is not set up on this server.</p>}
     {params.saved === "1" && <p className="notice" role="status">Template saved. Existing project tasks were kept.</p>}
     <div className="template-table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Steps</th><th>Action</th></tr></thead><tbody>
       {data.templates.map(t => <tr key={t.id}><td>{t.name}</td><td>{t.status}</td><td>{t.steps.length}</td><td><Link href={`/templates?id=${t.id}`}>Edit template</Link>{!blocked && !["nonymca", "ymca"].includes(t.name.trim().toLowerCase()) && <> · <DeleteTemplateButton id={t.id} name={t.name} steps={t.steps.length} /></>}</td></tr>)}

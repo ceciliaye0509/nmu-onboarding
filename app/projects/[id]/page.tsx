@@ -13,6 +13,7 @@ import EditLocationForm from "./edit-location-form";
 import MoveDayOneForm from "./move-day-one-form";
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
+import { hasSignInCredentials } from "@/lib/auth-options";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     <Link href="/my-work">Back to My work</Link>
   </main>;
   const tasks = data.tasks.filter(t => t.projectId === id);
+  // Management forms need real sign-in on this server; each action checks permissions again.
+  const signInReady = hasSignInCredentials();
   const owners = data.users.filter(u => u.active && canCreateTaskForOwner(viewer, u, id, data.tasks));
   let presets: TaskPreset[] = [];
   if (owners.length > 0) {
@@ -59,21 +62,21 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <tr><th>Progress</th><td>{done} of {tasks.length} tasks done</td></tr>
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
-    {owners.length > 0 && (process.env.NODE_ENV === "development"
+    {owners.length > 0 && (signInReady
       ? <AddTaskForm key={`${viewer.id}:${id}:${tasks.length}`} projectId={id} defaultOwnerId={owners.find(u => u.id === viewer.id)?.id || owners[0].id} users={owners.map(u => ({ id: u.id, name: u.name }))} categories={tasks.map(t => t.category)} presets={presets} ownTasksOnly={viewer.userType === "Staff"} />
-      : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && isIsoDate(project.startDate) && (process.env.NODE_ENV === "development"
+      : <p className="notice">Adding tasks is turned off because sign-in is not set up on this server.</p>)}
+    {viewer.userType === "Admin" && isIsoDate(project.startDate) && (signInReady
       ? <MoveDayOneForm key={project.startDate} projectId={id} currentDayOne={project.startDate} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} />
-      : <p className="notice">Changing Day 1 is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
+      : <p className="notice">Changing Day 1 is turned off because sign-in is not set up on this server.</p>)}
+    {viewer.userType === "Admin" && (signInReady
       ? <EditLocationForm projectId={id} program={project.program} state={project.state} city={project.city} sites={await loadSites()} />
-      : <p className="notice">Changing a project&apos;s location is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
+      : <p className="notice">Changing a project&apos;s location is turned off because sign-in is not set up on this server.</p>)}
+    {viewer.userType === "Admin" && (signInReady
       ? <SaveTemplateForm projectId={id} usable={tasks.filter(t => isIsoDate(t.dueDate)).length} left={tasks.filter(t => !isIsoDate(t.dueDate)).map(t => t.name)} />
-      : <p className="notice">Saving templates is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
+      : <p className="notice">Saving templates is turned off because sign-in is not set up on this server.</p>)}
+    {viewer.userType === "Admin" && (signInReady
       ? <DeleteProjectForm projectId={id} projectName={project.name} {...summarizeProjectTasks(tasks)} />
-      : <p className="notice">Deleting projects is available in local development until secure sign-in is added.</p>)}
+      : <p className="notice">Deleting projects is turned off because sign-in is not set up on this server.</p>)}
     <h3>Project tasks</h3>
     <FilteredTasks key={`${viewer.id}:${id}`} tasks={tasks} today={data.today} showProject={false} showCompleted scope="project tasks" />
     <section><h3>Notes and completion history</h3>

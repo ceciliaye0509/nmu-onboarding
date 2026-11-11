@@ -176,7 +176,7 @@ tbody tr:hover {
   color: var(--muted);
 }
 
-/* ---- Navigation and "Viewing as" ---- */
+/* ---- Navigation and signed-in user ---- */
 .header-row {
   display: flex;
   align-items: center;

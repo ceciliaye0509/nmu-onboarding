@@ -4,7 +4,7 @@ import { daysBetween, formatDate, isIsoDate } from "@/lib/dates";
 import { describeShift } from "@/lib/day-one";
 import { moveDayOne } from "./actions";
 
-/** Admin only, local development only. See moveDayOne in ./actions.ts. */
+/** Admin only. See moveDayOne in ./actions.ts. */
 export default function MoveDayOneForm({ projectId, currentDayOne, openTasks, completedTasks }: {
   projectId: string; currentDayOne: string; openTasks: number; completedTasks: number;
 }) {

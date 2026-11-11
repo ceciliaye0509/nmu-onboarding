@@ -51,7 +51,7 @@ export async function addProjectTask(_previous: AddTaskState, form: FormData): P
 
 export type DeleteProjectState = { error?: string };
 
-/** Admin only, local development only. Permanently deletes a project and all of its tasks. */
+/** Admin only. Permanently deletes a project and all of its tasks. */
 export async function deleteProject(_previous: DeleteProjectState, form: FormData): Promise<DeleteProjectState> {
   try {
     requireLocalManagement();
@@ -76,7 +76,7 @@ export async function deleteProject(_previous: DeleteProjectState, form: FormDat
 
 export type EditLocationState = { error?: string };
 
-/** Admin only, local development only. Points a project at a different Site (existing or new). */
+/** Admin only. Points a project at a different Site (existing or new). */
 export async function updateProjectLocation(_previous: EditLocationState, form: FormData): Promise<EditLocationState> {
   const projectId = String(form.get("projectId") || "");
   try {
@@ -113,7 +113,7 @@ export async function updateProjectLocation(_previous: EditLocationState, form: 
 export type SaveTemplateState = { error?: string };
 
 /**
- * Admin only, local development only. Saves a project's current tasks as a new
+ * Admin only. Saves a project's current tasks as a new
  * Active template. The project itself is not changed. Tasks with no due date
  * are left out. Dependencies are not copied.
  */
@@ -210,7 +210,7 @@ async function writeDueDates(changes: DayOneChange[], pick: (c: DayOneChange) =>
 }
 
 /**
- * Admin only, local development only. Moves a project's Day 1: every open task's
+ * Admin only. Moves a project's Day 1: every open task's
  * due date moves by the same number of days; completed tasks keep their dates
  * (CLAUDE.md > Timeline rules). Task dates are written first and Day 1 last. If
  * Airtable fails partway, the task dates already written are put back, so the
