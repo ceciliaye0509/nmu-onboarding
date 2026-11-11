@@ -20,9 +20,9 @@ Template saving is available only in local development until secure sign-in repl
 
 ## Filter tasks
 
-Use the filters on **My work**, in **Projects → Browse and filter project tasks**, or on a project details page. Available filters are Program, State, City, Task type, Due from and Due through. Every selected condition must match.
+Use the filters on **My work**, in **Projects → Browse and filter project tasks**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match.
 
-Dates use **MM/DD/YYYY**, for example **11/06/2026**. Both boundary dates are included. A date range excludes tasks without a due date. Invalid dates and reversed ranges show an error. **Clear filters** restores the list.
+**Today**, **This week** and **This month** start today and show what is still to do, so a long overdue list never pushes the to-do list down. Earlier days are covered by **Overdue**. **Overdue** shows only open tasks past their due date; its button shows the count in red, so late work stays visible. **Custom** shows From and To boxes on the same line; dates use **MM/DD/YYYY**, for example **11/06/2026**, both boundary dates are included, and a custom range shows exactly that range. A date range excludes tasks without a due date. Invalid dates and reversed ranges show an error. **Clear filters** restores the list.
 
 Filtering runs in the browser over the tasks the server authorized for that view. It does not make another Airtable request. Tasks keep their existing due-date order and status groups. Use **Show** beside **Done** to see matching completed tasks.
 

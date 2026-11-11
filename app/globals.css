@@ -556,4 +556,20 @@ button {
 .team-members { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
 .team-members label { flex-direction: row; align-items: center; gap: 8px; }
 .task-filters input:focus-visible, .task-filters select:focus-visible, .template-editor input:focus-visible, .template-editor select:focus-visible, .template-editor textarea:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+/* Filter layout (Nov 10, Cecilia Ye): due-date choices on the first row, the four lists and Clear on the second. */
+.task-filter-dates { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.task-filter-label { font-size: 13px; font-weight: 700; }
+.date-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.date-preset { background: var(--white); border: 1px solid var(--line); color: var(--ink); padding: 6px 14px; font-size: 11px; }
+.date-preset:hover { border-color: var(--sky); background: var(--sky-light); }
+.date-preset.selected { background: var(--navy); border-color: var(--navy); color: var(--white); }
+/* Red is only for overdue tasks (CLAUDE.md > Design). */
+.date-preset.has-overdue { color: var(--red); border-color: var(--red); }
+.date-preset.has-overdue.selected { background: var(--red); border-color: var(--red); color: var(--white); }
+.date-range { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.task-filters .date-range label { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; }
+.task-filters .date-range input { width: 130px; }
+.task-filter-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px; align-items: end; }
+.task-filter-clear { white-space: nowrap; }
+@media (max-width: 900px) { .task-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .task-filter-clear { justify-self: start; } }
 @media (max-width: 700px) { .task-filter-fields, .template-fields { grid-template-columns: 1fr; } .template-step-heading { flex-wrap: wrap; } .template-step-heading .step-title { flex-basis: 100%; } }
