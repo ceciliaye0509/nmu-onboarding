@@ -27,7 +27,7 @@ Each item has a status:
 | 14 | Can Leadership edit the tasks of the staff they manage (Users → Managed By)? | Decided (Nov 7, Team 5) | Yes. A Leadership user can edit a task assigned to at least one active Staff member they manage. Views stay organized by role, as NMU asked. NMU should confirm at the next check-in. |
 | 15 | Do notes and links count as "editing"? | Assumed | Yes. Only people the task is assigned to, their managing Leadership, and Admins can add notes or change the link. Everyone else can read them. |
 | 16 | When Day 1 moves, what happens to an open task whose due date an Admin changed by hand? | Assumed (Nov 10, Cecilia Ye) | It moves by the same number of days as Day 1 and keeps its hand-made adjustment, instead of going back to Day 1 − Days. Marked `// ASSUMPTION:` in lib/day-one.ts. The team should confirm. |
-| 17 | Quick due-date filters: when does a week start, what is "This month", and do they include overdue tasks? | Assumed (Nov 10, Cecilia Ye) | Week = Monday to Sunday; This month = the calendar month; Today / This week / This month also show overdue open tasks (Catalina should not lose sight of late work). A typed Custom range stays exact. Marked `// ASSUMPTION:` in lib/task-filters.ts. Confirm with NMU. |
+| 17 | Quick due-date filters: when does a week start, what is "This month", and where do overdue tasks go? | Assumed (Nov 11, Cecilia Ye) | Week = Monday to Sunday; This month = the calendar month. Today / This week / This month show exactly their range; overdue open tasks have their own **Overdue (N)** button, with the count in red. A typed Custom range stays exact. Marked `// ASSUMPTION:` in lib/task-filters.ts. Confirm with NMU. |
 
 ## Assumptions we made ourselves
 

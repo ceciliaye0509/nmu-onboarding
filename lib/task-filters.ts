@@ -1,8 +1,11 @@
 import { addDays } from "./dates.ts";
 import { isRealDate } from "./task-generation.ts";
 
-/** Quick due-date choices above the filters (Nov 10, Cecilia Ye). "custom" uses the typed From / To dates. */
-export type DatePreset = "all" | "today" | "week" | "month" | "custom";
+/**
+ * Quick due-date choices above the filters (Nov 11, Cecilia Ye). "overdue" shows only
+ * overdue open tasks; "custom" uses the typed From / To dates.
+ */
+export type DatePreset = "all" | "overdue" | "today" | "week" | "month" | "custom";
 export type TaskFilterValues = { program: string; state: string; city: string; category: string; from: string; through: string; dates?: DatePreset };
 export const EMPTY_TASK_FILTERS: TaskFilterValues = { program: "", state: "", city: "", category: "", from: "", through: "", dates: "all" };
 export type FilterableTask = { program: string; state: string; city: string; category: string; dueDate: string; status?: string };
@@ -28,7 +31,7 @@ export function presetRange(preset: DatePreset, today: string): { from: string; 
   }
   return null;
 }
-const isPreset = (filters: TaskFilterValues) => filters.dates === "today" || filters.dates === "week" || filters.dates === "month";
+const isPreset = (filters: TaskFilterValues) => filters.dates === "overdue" || filters.dates === "today" || filters.dates === "week" || filters.dates === "month";
 /** English date input, with explicit US ordering and ISO date-only output. */
 export function parseFilterDate(text: string): string {
   const value = text.trim();
@@ -45,19 +48,23 @@ export function taskFilterError(filters: TaskFilterValues): string {
   if (from && through && from > through) return "Due from must be on or before Due through.";
   return "";
 }
-/** `today` is needed only for the quick choices (Today, This week, This month). */
+/**
+ * `today` is needed only for Today, This week and This month.
+ * ASSUMPTION (Nov 11, Cecilia Ye): those three show exactly their range, so a pile of
+ * overdue tasks never pushes this week's to-do list down. Overdue tasks have their
+ * own "Overdue" choice instead. See docs/open-questions.md.
+ */
 export function filterTasks<T extends FilterableTask>(tasks: T[], filters: TaskFilterValues, today = ""): T[] {
   if (taskFilterError(filters)) return [];
   const range = isPreset(filters) && isRealDate(today) ? presetRange(filters.dates!, today) : null;
   const from = range ? range.from : isPreset(filters) ? "" : parseFilterDate(filters.from);
   const through = range ? range.through : isPreset(filters) ? "" : parseFilterDate(filters.through);
-  // ASSUMPTION (Nov 10, Cecilia Ye): the quick choices also show overdue open
-  // tasks, so nothing late disappears from "This week". A typed custom range is exact.
-  const keepOverdue = (task: T) => range !== null && task.status === "overdue";
+  const overdueOnly = filters.dates === "overdue";
   const matches = (actual: string, expected: string) => !expected || (expected === "__none__" ? !actual : actual === expected);
   return tasks.filter(task =>
     matches(task.program, filters.program) && matches(task.state, filters.state) &&
     matches(task.city, filters.city) && matches(task.category, filters.category) &&
-    (!(from || through) || keepOverdue(task) || (isRealDate(task.dueDate) && (!from || task.dueDate >= from) && (!through || task.dueDate <= through))),
+    (!overdueOnly || task.status === "overdue") &&
+    (!(from || through) || (isRealDate(task.dueDate) && (!from || task.dueDate >= from) && (!through || task.dueDate <= through))),
   );
 }

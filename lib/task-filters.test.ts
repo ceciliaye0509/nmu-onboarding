@@ -74,16 +74,24 @@ const dated = [
   { id: "december", program: "", state: "", city: "", category: "", dueDate: "2026-12-01", status: "upcoming" },
   { id: "undated", program: "", state: "", city: "", category: "", dueDate: "", status: "no-date" },
 ];
-const ids = (dates: "all" | "today" | "week" | "month") => filterTasks(dated, { ...EMPTY_TASK_FILTERS, dates }, "2026-11-11").map(t => t.id);
+const ids = (dates: "all" | "overdue" | "today" | "week" | "month") => filterTasks(dated, { ...EMPTY_TASK_FILTERS, dates }, "2026-11-11").map(t => t.id);
 
-test("quick choices show tasks due in the range plus overdue open tasks (ASSUMPTION)", () => {
-  assert.deepEqual(ids("today"), ["late", "today"]);
-  assert.deepEqual(ids("week"), ["late", "today", "sunday"]);
-  assert.deepEqual(ids("month"), ["late", "doneLate", "today", "sunday", "nextWeek"]); // doneLate is due this month
+test("Today, This week and This month show exactly their range; Overdue has its own choice (ASSUMPTION)", () => {
+  assert.deepEqual(ids("today"), ["today"]);
+  assert.deepEqual(ids("week"), ["today", "sunday"]);
+  assert.deepEqual(ids("month"), ["late", "doneLate", "today", "sunday", "nextWeek"]); // due this month, including late and done
+  assert.deepEqual(ids("overdue"), ["late"]); // open and past due only
   assert.deepEqual(ids("all"), dated.map(t => t.id));
+  assert.equal(presetRange("overdue", "2026-11-11"), null);
+});
+
+test("Overdue combines with the other filters", () => {
+  const withState = dated.map(t => ({ ...t, state: t.id === "late" ? "WA" : "OR" }));
+  assert.deepEqual(filterTasks(withState, { ...EMPTY_TASK_FILTERS, dates: "overdue", state: "WA" }, "2026-11-11").map(t => t.id), ["late"]);
+  assert.deepEqual(filterTasks(withState, { ...EMPTY_TASK_FILTERS, dates: "overdue", state: "OR" }, "2026-11-11"), []);
 });
 
 test("quick choices ignore leftover typed dates, and a custom range stays exact", () => {
-  assert.deepEqual(filterTasks(dated, { ...EMPTY_TASK_FILTERS, dates: "today", from: "bad" }, "2026-11-11").map(t => t.id), ["late", "today"]);
+  assert.deepEqual(filterTasks(dated, { ...EMPTY_TASK_FILTERS, dates: "today", from: "bad" }, "2026-11-11").map(t => t.id), ["today"]);
   assert.deepEqual(filterTasks(dated, { ...EMPTY_TASK_FILTERS, dates: "custom", from: "11/10/2026", through: "11/16/2026" }, "2026-11-11").map(t => t.id), ["today", "sunday"]);
 });

@@ -563,6 +563,9 @@ button {
 .date-preset { background: var(--white); border: 1px solid var(--line); color: var(--ink); padding: 6px 14px; font-size: 11px; }
 .date-preset:hover { border-color: var(--sky); background: var(--sky-light); }
 .date-preset.selected { background: var(--navy); border-color: var(--navy); color: var(--white); }
+/* Red is only for overdue tasks (CLAUDE.md > Design). */
+.date-preset.has-overdue { color: var(--red); border-color: var(--red); }
+.date-preset.has-overdue.selected { background: var(--red); border-color: var(--red); color: var(--white); }
 .date-range { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .task-filters .date-range label { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; }
 .task-filters .date-range input { width: 130px; }

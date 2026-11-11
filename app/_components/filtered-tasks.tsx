@@ -13,11 +13,13 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const options = (key: "program" | "state" | "city" | "category") => [...new Set(tasks.map(t => t[key]).filter(Boolean))].sort();
   const selects = [{ key: "program", label: "Program" }, { key: "state", label: "State" }, { key: "city", label: "City" }, { key: "category", label: "Task type" }] as const;
   const presets: { value: DatePreset; label: string }[] = [
-    { value: "all", label: "All dates" }, { value: "today", label: "Today" }, { value: "week", label: "This week" },
+    { value: "all", label: "All dates" }, { value: "overdue", label: "Overdue" }, { value: "today", label: "Today" }, { value: "week", label: "This week" },
     { value: "month", label: "This month" }, { value: "custom", label: "Custom" },
   ];
   const dates = filters.dates || "all";
   const range = presetRange(dates, today);
+  // Overdue count under the other filters, shown on its button so late work stays visible.
+  const overdueCount = filterTasks(tasks, { ...filters, dates: "overdue" }, today).length;
   const choosePreset = (value: DatePreset) => setFilters(current => ({ ...current, dates: value, ...(value === "custom" ? {} : { from: "", through: "" }) }));
   const sections: { title: string; status: Task["status"]; className?: string }[] = [
     { title: "Overdue", status: "overdue", className: "section-overdue" },
@@ -32,13 +34,13 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
       <div className="task-filter-dates">
         <span className="task-filter-label" id="due-filter-label">Due</span>
         <div className="date-presets" role="group" aria-labelledby="due-filter-label">
-          {presets.map(p => <button key={p.value} type="button" className={dates === p.value ? "date-preset selected" : "date-preset"} aria-pressed={dates === p.value} onClick={() => choosePreset(p.value)}>{p.label}</button>)}
+          {presets.map(p => <button key={p.value} type="button" className={["date-preset", dates === p.value && "selected", p.value === "overdue" && overdueCount > 0 && "has-overdue"].filter(Boolean).join(" ")} aria-pressed={dates === p.value} onClick={() => choosePreset(p.value)}>{p.label}{p.value === "overdue" && ` (${overdueCount})`}</button>)}
         </div>
         {dates === "custom" && <span className="date-range">
           <label>From <input type="text" inputMode="numeric" placeholder="MM/DD/YYYY" aria-label="Due from" value={filters.from} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} /></label>
           <label>to <input type="text" inputMode="numeric" placeholder="MM/DD/YYYY" aria-label="Due through" value={filters.through} onChange={event => setFilters(current => ({ ...current, through: event.target.value }))} /></label>
         </span>}
-        {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}, plus overdue open tasks</span>}
+        {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}</span>}
       </div>
       <div className="task-filter-row">
         {selects.map(({ key, label }) => <label key={key}>{label}<select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}>
