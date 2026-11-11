@@ -16,7 +16,7 @@ Open [http://localhost:3000](http://localhost:3000), pick a user from **Viewing 
 
 - `/my-work`: My work list, with program, state, city, task type and inclusive due-date filters
 - `/projects`: Projects. Every active user sees every project; only Admins edit everything (others are read-only outside their own or their managed Staff's tasks)
-- `/tasks/[id]`: task page (mark done, notes, link)
+- `/tasks/[id]`: task page (mark done, notes, link, file attachments up to 5 MB)
 - `/data-check`: the Stage 1 read-only check
 - `/projects/new`: create a project and its tasks from a profile (Admin only; works in local development only until sign-in is added)
 - `/projects/[id]`: project tasks, notes and completion history, subject to project access. Admins can permanently delete the project and its tasks (local development only)

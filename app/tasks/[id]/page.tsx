@@ -7,6 +7,8 @@ import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
 import TaskEditForm from "./edit-form";
+import { AttachmentUpload, DeleteAttachmentButton } from "./attachment-form";
+import { formatFileSize } from "@/lib/attachments";
 
 export const dynamic = "force-dynamic";
 
@@ -145,6 +147,29 @@ export default async function TaskPage({
               Save link
             </button>
           </form>
+        )}
+      </section>
+
+      <section>
+        <h3>Attachments</h3>
+        {task.attachments.length ? (
+          <ul>
+            {task.attachments.map((file) => (
+              <li key={file.id}>
+                <a href={file.url} target="_blank" rel="noreferrer">{file.filename}</a>
+                <span className="muted small"> · {formatFileSize(file.size)}</span>{" "}
+                {mayEditContent && <DeleteAttachmentButton taskId={task.id} attachmentId={file.id} filename={file.filename} />}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">No files yet.</p>
+        )}
+        {mayEditContent && (
+          <>
+            <AttachmentUpload taskId={task.id} />
+            <p className="muted small">Up to 5 MB per file. For larger files, use a Google Drive link in the Link field.</p>
+          </>
         )}
       </section>
 

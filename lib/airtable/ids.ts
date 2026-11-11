@@ -43,6 +43,7 @@ export const FIELDS = {
     assignedRoles: "fldzZaidk4Emf5ljP",
     assignedUserType: "fldCoOaDYRkSFJLz4",
     category: "fldtFPi45BFLg56wP",
+    attachments: "flddXKUokuYS3OSso",
   },
   steps: {
     unique: "fldYQ9q41fkYs28LR",
