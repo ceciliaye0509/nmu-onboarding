@@ -52,15 +52,15 @@ test("filtering preserves incoming due-date order and cannot expose tasks outsid
 // ---- Quick due-date choices (Today, This week, This month) ----
 import { presetRange } from "./task-filters.ts";
 
-test("week runs Monday to Sunday and month is the calendar month (ASSUMPTION)", () => {
+test("ranges start today: week ends Sunday, month ends on its last day (ASSUMPTION)", () => {
   assert.deepEqual(presetRange("today", "2026-11-11"), { from: "2026-11-11", through: "2026-11-11" });
-  assert.deepEqual(presetRange("week", "2026-11-11"), { from: "2026-11-09", through: "2026-11-15" }); // Wednesday
+  assert.deepEqual(presetRange("week", "2026-11-11"), { from: "2026-11-11", through: "2026-11-15" }); // Wednesday
   assert.deepEqual(presetRange("week", "2026-11-09"), { from: "2026-11-09", through: "2026-11-15" }); // Monday
-  assert.deepEqual(presetRange("week", "2026-11-15"), { from: "2026-11-09", through: "2026-11-15" }); // Sunday
-  assert.deepEqual(presetRange("week", "2026-12-31"), { from: "2026-12-28", through: "2027-01-03" }); // across the year
-  assert.deepEqual(presetRange("month", "2026-11-11"), { from: "2026-11-01", through: "2026-11-30" });
-  assert.deepEqual(presetRange("month", "2026-12-05"), { from: "2026-12-01", through: "2026-12-31" });
-  assert.deepEqual(presetRange("month", "2028-02-10"), { from: "2028-02-01", through: "2028-02-29" }); // leap year
+  assert.deepEqual(presetRange("week", "2026-11-15"), { from: "2026-11-15", through: "2026-11-15" }); // Sunday
+  assert.deepEqual(presetRange("week", "2026-12-31"), { from: "2026-12-31", through: "2027-01-03" }); // across the year
+  assert.deepEqual(presetRange("month", "2026-11-11"), { from: "2026-11-11", through: "2026-11-30" });
+  assert.deepEqual(presetRange("month", "2026-12-05"), { from: "2026-12-05", through: "2026-12-31" });
+  assert.deepEqual(presetRange("month", "2028-02-10"), { from: "2028-02-10", through: "2028-02-29" }); // leap year
   assert.equal(presetRange("all", "2026-11-11"), null);
   assert.equal(presetRange("custom", "2026-11-11"), null);
 });
@@ -76,10 +76,10 @@ const dated = [
 ];
 const ids = (dates: "all" | "overdue" | "today" | "week" | "month") => filterTasks(dated, { ...EMPTY_TASK_FILTERS, dates }, "2026-11-11").map(t => t.id);
 
-test("Today, This week and This month show exactly their range; Overdue has its own choice (ASSUMPTION)", () => {
+test("Today, This week and This month never show overdue tasks; Overdue has its own choice (ASSUMPTION)", () => {
   assert.deepEqual(ids("today"), ["today"]);
   assert.deepEqual(ids("week"), ["today", "sunday"]);
-  assert.deepEqual(ids("month"), ["late", "doneLate", "today", "sunday", "nextWeek"]); // due this month, including late and done
+  assert.deepEqual(ids("month"), ["today", "sunday", "nextWeek"]); // the Nov 2 tasks are before today
   assert.deepEqual(ids("overdue"), ["late"]); // open and past due only
   assert.deepEqual(ids("all"), dated.map(t => t.id));
   assert.equal(presetRange("overdue", "2026-11-11"), null);

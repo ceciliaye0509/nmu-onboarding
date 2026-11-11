@@ -12,22 +12,23 @@ export type FilterableTask = { program: string; state: string; city: string; cat
 
 /**
  * The date range for a quick choice, from today's Pacific date ("YYYY-MM-DD").
- * ASSUMPTION (Nov 10, Cecilia Ye): a week runs Monday to Sunday, and "This month"
- * is the calendar month. See docs/open-questions.md.
+ * ASSUMPTION (Nov 11, Cecilia Ye): the ranges start TODAY, so they list what is
+ * still to do: This week = today to Sunday (weeks end on Sunday), This month =
+ * today to the last day of the month. Earlier days are already overdue and have
+ * their own "Overdue" choice. See docs/open-questions.md.
  */
 export function presetRange(preset: DatePreset, today: string): { from: string; through: string } | null {
   if (preset === "today") return { from: today, through: today };
   if (preset === "week") {
     const [y, m, d] = today.split("-").map(Number);
     const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday
-    const monday = addDays(today, -((weekday + 6) % 7));
-    return { from: monday, through: addDays(monday, 6) };
+    const sunday = addDays(today, (7 - weekday) % 7);
+    return { from: today, through: sunday };
   }
   if (preset === "month") {
     const [y, m] = today.split("-").map(Number);
-    const first = `${y}-${String(m).padStart(2, "0")}-01`;
     const nextFirst = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
-    return { from: first, through: addDays(nextFirst, -1) };
+    return { from: today, through: addDays(nextFirst, -1) };
   }
   return null;
 }
@@ -49,10 +50,8 @@ export function taskFilterError(filters: TaskFilterValues): string {
   return "";
 }
 /**
- * `today` is needed only for Today, This week and This month.
- * ASSUMPTION (Nov 11, Cecilia Ye): those three show exactly their range, so a pile of
- * overdue tasks never pushes this week's to-do list down. Overdue tasks have their
- * own "Overdue" choice instead. See docs/open-questions.md.
+ * `today` is needed only for Today, This week and This month. Those three show
+ * exactly their range, so a pile of overdue tasks never pushes the to-do list down.
  */
 export function filterTasks<T extends FilterableTask>(tasks: T[], filters: TaskFilterValues, today = ""): T[] {
   if (taskFilterError(filters)) return [];
