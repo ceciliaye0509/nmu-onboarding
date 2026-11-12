@@ -6,6 +6,7 @@ import { copyTemplateSteps } from "@/lib/templates/rules";
 import LoadError from "../_components/load-error";
 import TemplateEditor from "./editor";
 import DeleteTemplateButton from "./delete-template-button";
+import { managementOpen } from "@/lib/management";
 export const dynamic = "force-dynamic";
 export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ id?: string; saved?: string; copy?: string }> }) {
   const params = await searchParams;
@@ -19,7 +20,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const selected = data.templates.find(t => t.id === params.id);
   const source = data.templates.find(t => t.id === params.copy);
   const initial = source ? { name: `Copy of ${source.name}`, steps: copyTemplateSteps(source.steps) } : undefined;
-  const blocked = process.env.NODE_ENV !== "development";
+  const blocked = !managementOpen();
   return <main>
     <h2>Templates</h2>
     <p>Create reusable templates and maintain their steps.</p>

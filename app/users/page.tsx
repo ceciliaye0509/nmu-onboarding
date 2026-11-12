@@ -3,6 +3,7 @@ import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
 import { USER_STATUSES, USER_TYPES } from "@/lib/user-admin";
 import LoadError from "../_components/load-error";
 import { createRole, createUser, deleteRole, renameRole, updateUser } from "./actions";
+import { managementOpen } from "@/lib/management";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function UsersPage({
 
   const roleName = new Map(data.roles.map((r) => [r.id, r.name]));
   const users = [...data.users].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
-  const blocked = process.env.NODE_ENV !== "development";
+  const blocked = !managementOpen();
   const activeAdmins = data.users.filter((u) => u.active && u.userType === "Admin").length;
 
   const fields = (u?: AppUser) => {

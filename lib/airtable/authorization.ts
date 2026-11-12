@@ -3,6 +3,7 @@ import { getViewerId } from "@/lib/access";
 import { fieldIds, fieldString, getRecord, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
 import { toAppUser } from "./load-app-data";
+import { managementOpen } from "@/lib/management";
 
 /**
  * Fresh records for every mutation: a removed team member immediately loses delegated access.
@@ -33,5 +34,5 @@ export async function freshTaskContext(taskId: string) {
 }
 
 export function requireLocalManagement() {
-  if (process.env.NODE_ENV !== "development") throw new Error("Management changes are available in local development until secure sign-in is added.");
+  if (!managementOpen()) throw new Error("Management changes are available in local development until secure sign-in is added.");
 }
