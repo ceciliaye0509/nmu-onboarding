@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 // navigation on one line. Only rendered for Admins (see app/layout.tsx); the
 // pages themselves still check permissions on the server.
 const LINKS = [
+  { href: "/users", label: "Users" },
   { href: "/templates", label: "Templates" },
   { href: "/team", label: "Staff teams" },
   { href: "/data-check", label: "Data check" },

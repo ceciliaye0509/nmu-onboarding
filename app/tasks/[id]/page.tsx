@@ -1,8 +1,10 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
+import { googleCalendarUrl } from "@/lib/google-calendar";
 import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
@@ -59,6 +61,18 @@ export default async function TaskPage({
   const mayNote = canAddNote(viewer, task, data.tasks, managementUsers);
   const isDone = task.status === "done";
 
+  // "Add to Google Calendar" (Nov 11, Carmen): everyone who can see the task,
+  // open tasks with a due date only. The event links back to this page.
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "";
+  const protocol = requestHeaders.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
+  const calendarUrl = isDone ? "" : googleCalendarUrl({
+    name: task.name,
+    dueDate: task.dueDate,
+    projectName: task.projectName,
+    taskUrl: host ? `${protocol}://${host}/tasks/${task.id}` : "",
+  });
+
   return (
     <main className="task-page">
       <p className="small">
@@ -111,6 +125,15 @@ export default async function TaskPage({
             {isDone ? "Reopen task" : "Mark as done"}
           </button>
         </form>
+      )}
+
+      {calendarUrl && (
+        <p>
+          <a href={calendarUrl} target="_blank" rel="noreferrer" className="button-secondary">
+            Add to Google Calendar
+          </a>{" "}
+          <span className="muted small">Saves a copy in your own calendar. It does not update if the due date changes later.</span>
+        </p>
       )}
 
       {mayManage && process.env.NODE_ENV === "development" && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}

@@ -466,7 +466,16 @@ table.facts th {
 }
 
 /* ---- Buttons: rounded, uppercase, like the NMU site ---- */
-button {
+/* Links styled as buttons (a.button-primary / a.button-secondary) get the same pill shape. */
+a.button-primary,
+a.button-secondary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+button,
+a.button-primary,
+a.button-secondary {
   font-family: var(--font-heading);
   font-size: 12px;
   font-weight: 700;

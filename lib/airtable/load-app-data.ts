@@ -17,6 +17,8 @@ export type { UserType } from "@/lib/permissions";
 export type AppUser = {
   id: string;
   name: string;
+  firstName: string; // Users → First Name (for the Users page)
+  lastName: string; // Users → Last Name
   email: string;
   userType: UserType;
   roleIds: string[]; // Users → Roles
@@ -71,6 +73,7 @@ export type Task = {
 export type AppData = {
   today: string;
   users: AppUser[];
+  roles: { id: string; name: string }[]; // Roles table, for the temporary role-based "Viewing as" menu
   projects: Project[];
   tasks: Task[];
 };
@@ -88,6 +91,8 @@ export function toAppUser(r: AirtableRecord): AppUser {
   return {
     id: r.id,
     name: `${fieldString(r.fields, U.firstName)} ${fieldString(r.fields, U.lastName)}`.trim() || "Unnamed user",
+    firstName: fieldString(r.fields, U.firstName),
+    lastName: fieldString(r.fields, U.lastName),
     email: fieldString(r.fields, U.email),
     userType: toUserType(fieldString(r.fields, U.rights)),
     roleIds: fieldIds(r.fields, U.roles),
@@ -219,5 +224,6 @@ export const loadAppData = cache(async (): Promise<AppData> => {
 
   tasks.sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
 
-  return { today, users, projects, tasks };
+  const roles = roleRecords.map((r) => ({ id: r.id, name: roleName.get(r.id) || "Unnamed role" }));
+  return { today, users, roles, projects, tasks };
 });

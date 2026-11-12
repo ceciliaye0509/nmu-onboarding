@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { canOpenProjectsPage, getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
+import { roleViewOptions, type RoleOption } from "@/lib/view-as-roles";
 import AdminMenu from "./admin-menu";
 import ViewAsSelect from "./view-as-select";
 import "./globals.css";
@@ -33,11 +34,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // If Airtable can't be reached, the page itself shows the error.
-  let activeUsers: AppUser[] = [];
+  let roleOptions: RoleOption[] = [];
   let viewer: AppUser | null = null;
   try {
     const data = await loadAppData();
-    activeUsers = data.users.filter((u) => u.active);
+    roleOptions = roleViewOptions(data.roles, data.users);
     viewer = await getViewer(data.users);
   } catch {
     // ignore here
@@ -73,7 +74,7 @@ export default async function RootLayout({
               </>}
             </nav>
             <ViewAsSelect
-              users={activeUsers.map((u) => ({ id: u.id, name: u.name, userType: u.userType }))}
+              options={roleOptions}
               currentId={viewer?.id || ""}
             />
           </div>
