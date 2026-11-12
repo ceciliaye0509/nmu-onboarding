@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { readAttachments, type Attachment } from "@/lib/attachments";
 import { addDays, chooseDueDate, isIsoDate, todayPacific } from "@/lib/dates";
 import type { UserType } from "@/lib/permissions";
 import { fieldIds, fieldString, listPageRecords, type AirtableRecord } from "./client";
@@ -65,6 +66,7 @@ export type Task = {
   category: string;
   notes: string;
   link: string;
+  attachments: Attachment[]; // Work → Attachments
   status: TaskStatus;
 };
 
@@ -215,6 +217,7 @@ export const loadAppData = cache(async (): Promise<AppData> => {
       category: fieldString(r.fields, F.work.category) || step?.category || "",
       notes: fieldString(r.fields, F.work.notes),
       link: fieldString(r.fields, F.work.links),
+      attachments: readAttachments(r.fields[F.work.attachments]),
       status: taskStatus(dueDate, completedDate, today),
     };
   });
