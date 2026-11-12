@@ -79,6 +79,12 @@ export default async function RootLayout({
             />
           </div>
         </header>
+        {/* TEMPORARY test-site notice (Nov 12, Cecilia Ye): the sponsor tests this
+            version with sample data. Remove before handoff, with the sample data
+            (docs/sample-data.md). */}
+        <p className="test-site-notice" role="note">
+          Test version: every project, person and task here is sample data. Use &ldquo;Viewing as&rdquo; at the top right to try each role.
+        </p>
         {children}
       </body>
     </html>

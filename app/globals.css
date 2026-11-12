@@ -300,6 +300,17 @@ a:hover {
   padding: 16px;
 }
 
+/* Temporary line under the header while the sponsor tests with sample data (app/layout.tsx). */
+.test-site-notice {
+  background: var(--sky-light);
+  border-bottom: 1px solid var(--sky);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: center;
+  padding: 6px 16px;
+  margin: 0;
+}
+
 .notice {
   background: var(--sky-light);
   border: 1px solid var(--sky);
