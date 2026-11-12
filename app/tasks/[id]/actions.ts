@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask } from "@/lib/access";
 import { freshTaskContext, requireLocalManagement } from "@/lib/airtable/authorization";
-import { updateRecord } from "@/lib/airtable/client";
+import { updateRecord, uploadAttachment } from "@/lib/airtable/client";
+import { attachmentProblem, cleanFileName, readAttachments, removalNote, uploadNote, withoutAttachment } from "@/lib/attachments";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { todayPacific } from "@/lib/dates";
 import { validateTaskEdit } from "@/lib/task-editing";
@@ -115,6 +116,52 @@ export async function saveLink(formData: FormData) {
     fail(taskId, error);
   }
   done(taskId, "Link saved.");
+}
+
+// Attachments (Decided Nov 2026, Yurun): the same people who may edit the link
+// may upload or remove files. Each upload or removal is added to Notes.
+
+export async function uploadTaskAttachment(formData: FormData) {
+  const taskId = readTaskId(formData);
+  try {
+    const file = formData.get("file");
+    if (!(file instanceof File)) throw new Error("Choose a file to upload.");
+    const problem = attachmentProblem(file);
+    if (problem) throw new Error(problem);
+
+    const { viewer, task, managementUsers } = await freshTaskContext(taskId);
+    if (!canEditTaskContent(viewer, task, managementUsers)) throw new Error("You do not have permission to add files to this task.");
+
+    const filename = cleanFileName(file.name);
+    await uploadAttachment(taskId, W.attachments, { filename, contentType: file.type, bytes: await file.arrayBuffer() });
+    await updateRecord(TABLES.work, taskId, { [W.notes]: history(task.notes, viewer.name, uploadNote(filename, file.size)) });
+  } catch (error) {
+    fail(taskId, error);
+  }
+  done(taskId, "File uploaded.");
+}
+
+export async function deleteTaskAttachment(formData: FormData) {
+  const taskId = readTaskId(formData);
+  try {
+    const attachmentId = String(formData.get("attachmentId") || "");
+    if (!/^att[A-Za-z0-9]{14}$/.test(attachmentId)) throw new Error("Invalid file.");
+
+    const { viewer, task, work, managementUsers } = await freshTaskContext(taskId);
+    if (!canEditTaskContent(viewer, task, managementUsers)) throw new Error("You do not have permission to remove files from this task.");
+
+    // Re-read the current files and keep every other one.
+    const current = readAttachments(work.fields[W.attachments]);
+    const removed = current.find((a) => a.id === attachmentId);
+    const keep = withoutAttachment(current, attachmentId);
+    await updateRecord(TABLES.work, taskId, {
+      [W.attachments]: keep.map((a) => ({ id: a.id })),
+      [W.notes]: history(task.notes, viewer.name, removalNote(removed?.filename || "file")),
+    });
+  } catch (error) {
+    fail(taskId, error);
+  }
+  done(taskId, "File removed.");
 }
 
 export type TaskEditState = { error?: string };

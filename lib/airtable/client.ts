@@ -242,6 +242,35 @@ export async function updateRecords(tableId: string, records: AirtableRecord[]):
   }
 }
 
+/**
+ * Uploads one file (at most 5 MB) into an attachment field of one record, using
+ * Airtable's upload API. Server only: the token never reaches the browser.
+ * Callers check permissions and the file size first.
+ */
+export async function uploadAttachment(
+  recordId: string,
+  fieldId: string,
+  file: { filename: string; contentType: string; bytes: ArrayBuffer },
+): Promise<void> {
+  const apiKey = requireEnv("AIRTABLE_API_KEY");
+  const baseId = requireEnv("AIRTABLE_BASE_ID");
+  const url = `https://content.airtable.com/v0/${baseId}/${encodeURIComponent(recordId)}/${fieldId}/uploadAttachment`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contentType: file.contentType || "application/octet-stream",
+      filename: file.filename,
+      file: Buffer.from(file.bytes).toString("base64"),
+    }),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Airtable upload returned ${response.status}: ${detail.slice(0, 300)}`);
+  }
+}
+
 /** Permanently deletes records, at most 10 per request. Callers authorize and confirm first. */
 export async function deleteRecords(tableId: string, ids: string[]): Promise<void> {
   const apiKey = requireEnv("AIRTABLE_API_KEY");
