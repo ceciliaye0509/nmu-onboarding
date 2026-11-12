@@ -6,11 +6,12 @@ import { createRecords, deleteRecords, fieldIds, fieldString, getRecord, listAll
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { readSteps, revisionOf } from "@/lib/templates/data";
 import { stageTemplateSteps, templateDeletionBlockedReason, validateTemplate } from "@/lib/templates/rules";
+import { managementOpen } from "@/lib/management";
 export type TemplateSaveState = { error?: string };
 export async function saveTemplate(_previous: TemplateSaveState, form: FormData): Promise<TemplateSaveState> {
   let resultId = "";
   try {
-    if (process.env.NODE_ENV !== "development") throw new Error("Template saving is available in local development until secure sign-in is added.");
+    if (!managementOpen()) throw new Error("Template saving is available in local development until secure sign-in is added.");
     const viewerId = await getViewerId();
     if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose an Admin from Viewing as first.");
     const viewer = await getRecord(TABLES.users, viewerId);
@@ -49,7 +50,7 @@ export async function saveTemplate(_previous: TemplateSaveState, form: FormData)
  */
 export async function deleteTemplate(templateId: string): Promise<{ error?: string }> {
   try {
-    if (process.env.NODE_ENV !== "development") throw new Error("Deleting templates is available in local development until secure sign-in is added.");
+    if (!managementOpen()) throw new Error("Deleting templates is available in local development until secure sign-in is added.");
     const viewerId = await getViewerId();
     if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose an Admin from Viewing as first.");
     const viewer = await getRecord(TABLES.users, viewerId);

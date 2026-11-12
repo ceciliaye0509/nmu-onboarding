@@ -13,6 +13,7 @@ import EditLocationForm from "./edit-location-form";
 import MoveDayOneForm from "./move-day-one-form";
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
+import { managementOpen } from "@/lib/management";
 
 export const dynamic = "force-dynamic";
 
@@ -59,19 +60,19 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <tr><th>Progress</th><td>{done} of {tasks.length} tasks done</td></tr>
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
-    {owners.length > 0 && (process.env.NODE_ENV === "development"
+    {owners.length > 0 && (managementOpen()
       ? <AddTaskForm key={`${viewer.id}:${id}:${tasks.length}`} projectId={id} defaultOwnerId={owners.find(u => u.id === viewer.id)?.id || owners[0].id} users={owners.map(u => ({ id: u.id, name: u.name }))} categories={tasks.map(t => t.category)} presets={presets} ownTasksOnly={viewer.userType === "Staff"} />
       : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && isIsoDate(project.startDate) && (process.env.NODE_ENV === "development"
+    {viewer.userType === "Admin" && isIsoDate(project.startDate) && (managementOpen()
       ? <MoveDayOneForm key={project.startDate} projectId={id} currentDayOne={project.startDate} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} />
       : <p className="notice">Changing Day 1 is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
+    {viewer.userType === "Admin" && (managementOpen()
       ? <EditLocationForm projectId={id} program={project.program} state={project.state} city={project.city} sites={await loadSites()} />
       : <p className="notice">Changing a project&apos;s location is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
+    {viewer.userType === "Admin" && (managementOpen()
       ? <SaveTemplateForm projectId={id} usable={tasks.filter(t => isIsoDate(t.dueDate)).length} left={tasks.filter(t => !isIsoDate(t.dueDate)).map(t => t.name)} />
       : <p className="notice">Saving templates is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (process.env.NODE_ENV === "development"
+    {viewer.userType === "Admin" && (managementOpen()
       ? <DeleteProjectForm projectId={id} projectName={project.name} {...summarizeProjectTasks(tasks)} />
       : <p className="notice">Deleting projects is available in local development until secure sign-in is added.</p>)}
     <h3>Project tasks</h3>

@@ -5,6 +5,7 @@ import FilteredTasks from "../_components/filtered-tasks";
 import LoadError from "../_components/load-error";
 import TeamForm from "./team-form";
 import TeamGrid from "./team-grid";
+import { managementOpen } from "@/lib/management";
 
 export const dynamic = "force-dynamic";
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ leaderId?: string; saved?: string }> }) {
@@ -16,7 +17,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const leaders = data.users.filter(u => u.active && u.userType === "Leadership");
   const leader = viewer.userType === "Leadership" ? viewer : leaders.find(u => u.id === params.leaderId) || leaders[0];
   const staff = data.users.filter(u => u.userType === "Staff");
-  const blocked = process.env.NODE_ENV !== "development";
+  const blocked = !managementOpen();
   return <main>
     <h2>{viewer.userType === "Admin" ? "Staff teams" : "My team"}</h2>
     {blocked && <p className="notice">Team changes are available in local development until secure sign-in is added.</p>}

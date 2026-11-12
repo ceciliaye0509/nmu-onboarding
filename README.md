@@ -42,6 +42,7 @@ Names only. Put values in `.env.local` (local) or Netlify (production).
 
 - `AIRTABLE_API_KEY`
 - `AIRTABLE_BASE_ID`
+- `ALLOW_ADMIN_ON_LIVE` (optional, Netlify only): `true` turns on Admin changes on the live site while the sponsor tests. Leave it unset otherwise.
 
 Use the team development Airtable base only.
 

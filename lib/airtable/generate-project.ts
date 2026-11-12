@@ -15,6 +15,7 @@ import {
 } from "@/lib/task-generation";
 import { createRecords, fieldIds, fieldString, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
+import { managementOpen } from "@/lib/management";
 
 // Stage 2: create a project (Session) and its tasks (Work) from a Template.
 // The rules live in lib/task-generation.ts; this file reads and writes Airtable.
@@ -24,7 +25,7 @@ import { FIELDS, TABLES } from "./ids";
 export function creationBlockedReason(): string {
   // Until sign-in exists (build stage 4), anyone can pick any user in the
   // "Viewing as" menu, so creating projects only works in local development.
-  if (process.env.NODE_ENV !== "development") {
+  if (!managementOpen()) {
     return "Creating projects is turned off here until sign-in is added.";
   }
   return "";
