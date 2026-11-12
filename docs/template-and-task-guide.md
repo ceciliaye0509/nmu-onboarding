@@ -2,7 +2,7 @@
 
 ## Manage a template
 
-Choose an active Admin in the temporary **Viewing as** menu, then open **Admin → Templates** in the top menu.
+Choose an Admin role (Program Manager or Program Assistant) in the temporary **Viewing as** menu, then open **Admin → Templates** in the top menu.
 
 1. Enter a name to create a template, or select **Edit template** in the list.
 2. Use **Add step** to add tasks. Select a step's title to expand its fields.
