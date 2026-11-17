@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { canOpenProjectsPage, canViewProject, getViewer, hasAssignment } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
-import { formatDate } from "@/lib/dates";
+import { daysBetween, formatDate, isIsoDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
 import TaskTable from "../_components/task-table";
 import FilteredTasks from "../_components/filtered-tasks";
@@ -47,7 +47,10 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     const unassigned = tasks.filter((t) => t.status !== "done" && !hasAssignment(t)).length;
     const next = tasks.find((t) => t.status === "due-soon" || t.status === "upcoming");
     const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
-    return { project, tasks, done, overdue, dueSoon, unassigned, next, percent };
+    // How far Day 1 is, so the launches that are closest stand out (Nov 17, Cecilia Ye).
+    const untilDayOne = isIsoDate(project.startDate) ? daysBetween(data.today, project.startDate) : null;
+    const dayOneLabel = untilDayOne === null ? "" : untilDayOne > 0 ? `in ${untilDayOne} day${untilDayOne === 1 ? "" : "s"}` : untilDayOne === 0 ? "today" : `started ${-untilDayOne} day${untilDayOne === -1 ? "" : "s"} ago`;
+    return { project, tasks, done, overdue, dueSoon, unassigned, next, percent, dayOneLabel };
   });
 
   return (
@@ -78,7 +81,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.project.id}>
+              <tr key={r.project.id} className={r.overdue.length ? "row-overdue" : undefined}>
                 <td>
                   <Link href={`/projects/${r.project.id}`}>{r.project.name}</Link>
                   {r.project.driveFolder && (
@@ -90,7 +93,10 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                   )}
                 </td>
                 <td>{r.project.templateName || "—"}</td>
-                <td className="col-date">{formatDate(r.project.startDate)}</td>
+                <td className="col-date">
+                  {formatDate(r.project.startDate)}
+                  {r.dayOneLabel && <div className="muted small">{r.dayOneLabel}</div>}
+                </td>
                 <td>
                   <div className="progress" aria-label={`${r.percent}% done`}>
                     <div style={{ width: `${r.percent}%` }} />

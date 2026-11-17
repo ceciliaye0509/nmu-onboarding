@@ -74,40 +74,32 @@ export async function deleteProject(_previous: DeleteProjectState, form: FormDat
   redirect("/projects?deleted=1");
 }
 
-export type EditLocationState = { error?: string };
+/**
+ * Points the project at the Site typed in the form (existing or new). Returns
+ * false, without writing, when the project already has that location.
+ * Callers check permissions first (saveProjectDetails).
+ */
+async function applyLocation(projectId: string, form: FormData): Promise<boolean> {
+  const loc = { city: String(form.get("city") || ""), state: String(form.get("state") || ""), venue: String(form.get("venue") || "") };
+  const parsed = parseLocation(loc);
+  if (!parsed.ok) throw new Error(parsed.error);
 
-/** Admin only, local development only. Points a project at a different Site (existing or new). */
-export async function updateProjectLocation(_previous: EditLocationState, form: FormData): Promise<EditLocationState> {
-  const projectId = String(form.get("projectId") || "");
-  try {
-    requireLocalManagement();
-    if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
-    const { viewer } = await freshViewerAndUsers();
-    if (viewer.userType !== "Admin") throw new Error("Only an Admin can change a project's location.");
-    const loc = { city: String(form.get("city") || ""), state: String(form.get("state") || ""), venue: String(form.get("venue") || "") };
-    const parsed = parseLocation(loc);
-    if (!parsed.ok) throw new Error(parsed.error);
-
-    const session = await getRecord(TABLES.session, projectId);
-    const currentSiteIds = fieldIds(session.fields, FIELDS.session.site);
-    // A project that matches an existing site could now duplicate another project. Check before creating anything.
-    const existing = findExactSite(await loadSites(), parsed.value);
-    if (existing) {
-      if (currentSiteIds.length === 1 && currentSiteIds[0] === existing.id) throw new Error("This project already has that location. Nothing was changed.");
-      const sessions = (await listAllRecords(TABLES.session)).filter(r => r.id !== projectId).map(r => ({
-        id: r.id, startDate: fieldString(r.fields, FIELDS.session.startDate),
-        siteIds: fieldIds(r.fields, FIELDS.session.site), templateIds: fieldIds(r.fields, FIELDS.session.template),
-      }));
-      const clash = findSameProject(sessions, { siteId: existing.id, templateId: fieldIds(session.fields, FIELDS.session.template)[0] || "", startDate: fieldString(session.fields, FIELDS.session.startDate) });
-      if (clash.length > 0) throw new Error("Another project already has that location, profile and Day 1. Nothing was changed.");
-    }
-    const { siteId } = await resolveSite(loc, form.get("confirmNew") === "on");
-    await updateRecord(TABLES.session, projectId, { [FIELDS.session.site]: [siteId] });
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "Could not change the location." };
+  const session = await getRecord(TABLES.session, projectId);
+  const currentSiteIds = fieldIds(session.fields, FIELDS.session.site);
+  // A project that matches an existing site could now duplicate another project. Check before creating anything.
+  const existing = findExactSite(await loadSites(), parsed.value);
+  if (existing) {
+    if (currentSiteIds.length === 1 && currentSiteIds[0] === existing.id) return false;
+    const sessions = (await listAllRecords(TABLES.session)).filter(r => r.id !== projectId).map(r => ({
+      id: r.id, startDate: fieldString(r.fields, FIELDS.session.startDate),
+      siteIds: fieldIds(r.fields, FIELDS.session.site), templateIds: fieldIds(r.fields, FIELDS.session.template),
+    }));
+    const clash = findSameProject(sessions, { siteId: existing.id, templateId: fieldIds(session.fields, FIELDS.session.template)[0] || "", startDate: fieldString(session.fields, FIELDS.session.startDate) });
+    if (clash.length > 0) throw new Error("Another project already has that location, profile and Day 1. Nothing was changed.");
   }
-  revalidatePath("/", "layout");
-  redirect(`/projects/${projectId}?saved=location`);
+  const { siteId } = await resolveSite(loc, form.get("confirmNew") === "on");
+  await updateRecord(TABLES.session, projectId, { [FIELDS.session.site]: [siteId] });
+  return true;
 }
 
 export type SaveTemplateState = { error?: string };
@@ -191,7 +183,6 @@ export async function addProjectTasks(_previous: AddTaskState, form: FormData): 
   redirect(`/projects/${projectId}?saved=tasks-added&added=${added}&skipped=${skipped}`);
 }
 
-export type MoveDayOneState = { error?: string };
 
 /** Writes Due Date (Saved) for each change, 10 per request. Returns how many were written before any error. */
 async function writeDueDates(changes: DayOneChange[], pick: (c: DayOneChange) => string): Promise<{ written: number; error?: unknown }> {
@@ -210,71 +201,96 @@ async function writeDueDates(changes: DayOneChange[], pick: (c: DayOneChange) =>
 }
 
 /**
- * Admin only, local development only. Moves a project's Day 1: every open task's
- * due date moves by the same number of days; completed tasks keep their dates
- * (CLAUDE.md > Timeline rules). Task dates are written first and Day 1 last. If
- * Airtable fails partway, the task dates already written are put back, so the
- * project is left as it was and the Admin can simply try again.
+ * Moves a project's Day 1: every open task's due date moves by the same number
+ * of days; completed tasks keep their dates (CLAUDE.md > Timeline rules). Task
+ * dates are written first and Day 1 last. If Airtable fails partway, the task
+ * dates already written are put back, so the project is left as it was.
+ * Callers check permissions first (saveProjectDetails).
  */
-export async function moveDayOne(_previous: MoveDayOneState, form: FormData): Promise<MoveDayOneState> {
+async function applyDayOne(projectId: string, form: FormData): Promise<{ moved: number; kept: number; shiftDays: number }> {
+  const S = FIELDS.session;
+  const W = FIELDS.work;
+  const session = await getRecord(TABLES.session, projectId);
+  const oldDayOne = fieldString(session.fields, S.startDate).slice(0, 10);
+  const newDayOne = String(form.get("newDayOne") || "");
+  // The page showed this Day 1. If someone changed it since, start again from the current value.
+  if (oldDayOne !== String(form.get("currentDayOne") || "")) throw new Error("Day 1 changed while you were editing. Reload the page and try again.");
+
+  // Same Site + Template + Day 1 would duplicate another project (Duplicate projects rule).
+  const sessions = (await listAllRecords(TABLES.session)).filter(r => r.id !== projectId).map(r => ({
+    id: r.id, startDate: fieldString(r.fields, S.startDate),
+    siteIds: fieldIds(r.fields, S.site), templateIds: fieldIds(r.fields, S.template),
+  }));
+  const siteId = fieldIds(session.fields, S.site)[0] || "";
+  if (siteId && findSameProject(sessions, { siteId, templateId: fieldIds(session.fields, S.template)[0] || "", startDate: newDayOne }).length > 0) {
+    throw new Error("Another project already has this location, profile and Day 1. Nothing was changed.");
+  }
+
+  const work = (await listAllRecords(TABLES.work)).filter(r => fieldIds(r.fields, W.session).includes(projectId));
+  if (work.some(r => fieldIds(r.fields, W.session).length > 1)) throw new Error("Some tasks are linked to more than one project. An Admin needs to check Airtable first. Nothing was changed.");
+  const plan = planDayOneMove(oldDayOne, newDayOne, work.map(r => {
+    const days = r.fields[W.days];
+    const savedDate = fieldString(r.fields, W.dueDateSaved);
+    return {
+      id: r.id,
+      savedDate,
+      completed: Boolean(fieldString(r.fields, W.completedDate)),
+      dueDate: chooseDueDate({ saved: savedDate, startDate: oldDayOne, days: Array.isArray(days) ? days[0] : days, formula: fieldString(r.fields, W.dueDate) }),
+    };
+  }));
+
+  const forward = await writeDueDates(plan.changes, c => c.to);
+  if (forward.error) {
+    const undo = await writeDueDates(plan.changes.slice(0, forward.written), c => c.from);
+    throw new Error(undo.error
+      ? `Airtable stopped partway and ${forward.written - undo.written} task date(s) could not be put back. Day 1 was not changed. Ask the team to check this project before trying again.`
+      : "Airtable stopped partway. Nothing was changed. Please try again.");
+  }
+  try {
+    await updateRecord(TABLES.session, projectId, { [S.startDate]: newDayOne });
+  } catch {
+    const undo = await writeDueDates(plan.changes, c => c.from);
+    throw new Error(undo.error
+      ? "Day 1 could not be saved, and some task dates could not be put back. Ask the team to check this project before trying again."
+      : "Day 1 could not be saved. Nothing was changed. Please try again.");
+  }
+  return { moved: plan.moved, kept: plan.kept, shiftDays: plan.shiftDays };
+}
+
+export type ProjectDetailsState = { error?: string };
+
+/**
+ * Admin only, local development only (or ALLOW_ADMIN_ON_LIVE). The "Project
+ * details" form saves the location and Day 1 together (Nov 17, Cecilia Ye):
+ * location first, then Day 1. Each part keeps its own checks; a part that did
+ * not change is skipped.
+ */
+export async function saveProjectDetails(_previous: ProjectDetailsState, form: FormData): Promise<ProjectDetailsState> {
   const projectId = String(form.get("projectId") || "");
-  let result = { moved: 0, kept: 0, shiftDays: 0 };
+  let locationChanged = false;
+  let day: { moved: number; kept: number; shiftDays: number } | null = null;
   try {
     requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const { viewer } = await freshViewerAndUsers();
-    if (!canAdministerTask(viewer)) throw new Error("Only an Admin can change a project's Day 1.");
+    if (!canAdministerTask(viewer)) throw new Error("Only an Admin can change a project's details.");
+    const dayOneChanged = String(form.get("newDayOne") || "") !== String(form.get("currentDayOne") || "");
 
-    const S = FIELDS.session;
-    const W = FIELDS.work;
-    const session = await getRecord(TABLES.session, projectId);
-    const oldDayOne = fieldString(session.fields, S.startDate).slice(0, 10);
-    const newDayOne = String(form.get("newDayOne") || "");
-    // The page showed this Day 1. If someone changed it since, start again from the current value.
-    if (oldDayOne !== String(form.get("currentDayOne") || "")) throw new Error("Day 1 changed while you were editing. Reload the page and try again.");
-
-    // Same Site + Template + Day 1 would duplicate another project (Duplicate projects rule).
-    const sessions = (await listAllRecords(TABLES.session)).filter(r => r.id !== projectId).map(r => ({
-      id: r.id, startDate: fieldString(r.fields, S.startDate),
-      siteIds: fieldIds(r.fields, S.site), templateIds: fieldIds(r.fields, S.template),
-    }));
-    const siteId = fieldIds(session.fields, S.site)[0] || "";
-    if (siteId && findSameProject(sessions, { siteId, templateId: fieldIds(session.fields, S.template)[0] || "", startDate: newDayOne }).length > 0) {
-      throw new Error("Another project already has this location, profile and Day 1. Nothing was changed.");
+    locationChanged = await applyLocation(projectId, form);
+    if (dayOneChanged) {
+      try {
+        day = await applyDayOne(projectId, form);
+      } catch (error) {
+        if (!locationChanged) throw error;
+        revalidatePath("/", "layout");
+        return { error: `The location was saved, but Day 1 was not changed: ${error instanceof Error ? error.message : "unknown error."}` };
+      }
     }
-
-    const work = (await listAllRecords(TABLES.work)).filter(r => fieldIds(r.fields, W.session).includes(projectId));
-    if (work.some(r => fieldIds(r.fields, W.session).length > 1)) throw new Error("Some tasks are linked to more than one project. An Admin needs to check Airtable first. Nothing was changed.");
-    const plan = planDayOneMove(oldDayOne, newDayOne, work.map(r => {
-      const days = r.fields[W.days];
-      const savedDate = fieldString(r.fields, W.dueDateSaved);
-      return {
-        id: r.id,
-        savedDate,
-        completed: Boolean(fieldString(r.fields, W.completedDate)),
-        dueDate: chooseDueDate({ saved: savedDate, startDate: oldDayOne, days: Array.isArray(days) ? days[0] : days, formula: fieldString(r.fields, W.dueDate) }),
-      };
-    }));
-
-    const forward = await writeDueDates(plan.changes, c => c.to);
-    if (forward.error) {
-      const undo = await writeDueDates(plan.changes.slice(0, forward.written), c => c.from);
-      throw new Error(undo.error
-        ? `Airtable stopped partway and ${forward.written - undo.written} task date(s) could not be put back. Day 1 was not changed. Ask the team to check this project before trying again.`
-        : "Airtable stopped partway. Nothing was changed. Please try again.");
-    }
-    try {
-      await updateRecord(TABLES.session, projectId, { [S.startDate]: newDayOne });
-    } catch {
-      const undo = await writeDueDates(plan.changes, c => c.from);
-      throw new Error(undo.error
-        ? "Day 1 could not be saved, and some task dates could not be put back. Ask the team to check this project before trying again."
-        : "Day 1 could not be saved. Nothing was changed. Please try again.");
-    }
-    result = { moved: plan.moved, kept: plan.kept, shiftDays: plan.shiftDays };
+    if (!locationChanged && !day) throw new Error("Nothing changed. Edit the location or Day 1, then save.");
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "Could not change Day 1." };
+    return { error: error instanceof Error ? error.message : "Could not save the project details." };
   }
   revalidatePath("/", "layout");
-  redirect(`/projects/${projectId}?saved=day1&moved=${result.moved}&kept=${result.kept}&shift=${result.shiftDays}`);
+  const dayPart = day ? `&moved=${day.moved}&kept=${day.kept}&shift=${day.shiftDays}` : "";
+  redirect(`/projects/${projectId}?saved=details&loc=${locationChanged ? 1 : 0}${dayPart}`);
 }

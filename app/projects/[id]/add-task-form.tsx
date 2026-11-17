@@ -5,20 +5,15 @@ import { DEFAULT_CATEGORIES } from "@/lib/templates/rules";
 import { addProjectTask, addProjectTasks } from "./actions";
 
 export type TaskPreset = { id: string; label: string; name: string; dueDate: string; category: string; note: string };
-export default function AddTaskForm({ projectId, defaultOwnerId, users, categories, presets, ownTasksOnly }: {
+type AddTaskProps = {
   projectId: string; defaultOwnerId: string; users: { id: string; name: string }[]; categories: string[]; presets: TaskPreset[]; ownTasksOnly: boolean;
-}) {
+};
+
+/** One extra task for this project. Its template stays unchanged. */
+export function SingleTaskForm({ projectId, defaultOwnerId, users, categories, presets, ownTasksOnly }: AddTaskProps) {
   const [state, action, pending] = useActionState(addProjectTask, {});
-  const [bulkState, bulkAction, bulkPending] = useActionState(addProjectTasks, {});
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const shown = presets.filter(p => p.label.toLowerCase().includes(search.trim().toLowerCase()));
-  const toggle = (id: string) => setPicked(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-  const tasksJson = JSON.stringify(presets.filter(p => picked.has(p.id)).map(p => ({ name: p.name, dueDate: p.dueDate, category: p.category })));
   const [draft, setDraft] = useState({ name: "", dueDate: "", category: "", note: "" });
   return <>
-  <details className="overdue-details">
-    <summary>Add an extra task</summary>
     <form action={action} className="template-editor">
       <p className="muted">This task belongs only to this project. Its template stays unchanged.</p>
       {ownTasksOnly && <p className="small muted">You can add tasks only for yourself, in projects you work on.</p>}
@@ -40,9 +35,18 @@ export default function AddTaskForm({ projectId, defaultOwnerId, users, categori
         <button type="submit" className="button-primary">{pending ? "Adding task…" : "Add task"}</button>
       </fieldset>
     </form>
-  </details>
-    {presets.length > 0 && <details className="overdue-details">
-      <summary>Add several template steps at once</summary>
+  </>;
+}
+
+/** Several template steps at once, each a task with its due date from Day 1. */
+export function BulkStepsForm({ projectId, defaultOwnerId, users, presets }: AddTaskProps) {
+  const [bulkState, bulkAction, bulkPending] = useActionState(addProjectTasks, {});
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [search, setSearch] = useState("");
+  const shown = presets.filter(p => p.label.toLowerCase().includes(search.trim().toLowerCase()));
+  const toggle = (id: string) => setPicked(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const tasksJson = JSON.stringify(presets.filter(p => picked.has(p.id)).map(p => ({ name: p.name, dueDate: p.dueDate, category: p.category })));
+  return <>
       <form action={bulkAction} className="template-editor">
         <p className="muted">Tick the steps you want. Each becomes a task in this project with its due date from Day 1. Steps already in this project are skipped.</p>
         {bulkState.error && <p role="alert" className="error">{bulkState.error}</p>}
@@ -60,6 +64,5 @@ export default function AddTaskForm({ projectId, defaultOwnerId, users, categori
           <button type="submit" className="button-primary" disabled={picked.size === 0}>{bulkPending ? "Adding tasks…" : `Add ${picked.size} task(s)`}</button>
         </fieldset>
       </form>
-    </details>}
   </>;
 }

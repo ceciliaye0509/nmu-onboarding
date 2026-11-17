@@ -34,7 +34,7 @@ When the same Site, Template and Day 1 already exist, the app creates nothing an
 
 If task generation was interrupted, inspect the existing project and add missing tasks explicitly; submitting the creation form again preserves what is already there.
 
-In local development, expand **Add an extra task** on project details. Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
+On a project page, click **Add a task** above the task list (or **Add template steps** to add several steps at once). Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
 
 ## Changes made directly in Airtable
 
@@ -42,7 +42,7 @@ Make changes through the app. Users, roles, templates, steps and sites changed i
 
 ## Change Day 1
 
-When a program's start date moves, an Admin opens the project, expands **Change Day 1** and picks the new date. Before saving, the form shows how many open tasks will move and by how many days.
+When a program's start date moves, an Admin opens the project and changes **Day 1** in the **Project details** form at the top (the location is edited in the same form), then clicks **Save changes**. Before saving, the form shows how many open tasks will move and by how many days.
 
 - Every **open** task's due date moves by the same number of days as Day 1. A due date an Admin changed by hand keeps its adjustment (for example, it stays 4 days earlier than the template date).
 - **Completed** tasks keep their dates.

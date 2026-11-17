@@ -640,3 +640,16 @@ a.button-secondary {
   main table { display: block; overflow-x: auto; max-width: 100%; }
   details > summary { padding: 8px 0; }
 }
+
+/* ---- Project page and long lists (Nov 17, Cecilia Ye) ---- */
+
+/* Buttons that open one form at a time (app/projects/[id]/action-panels.tsx). */
+.action-panels { margin: 16px 0; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.project-details h3 { margin-top: 0; }
+
+/* "Show all N" under a long task group. */
+.show-all { margin: 8px 0 4px; }
+
+/* Projects: a thin red line marks a project with overdue tasks (red = overdue only). */
+tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
