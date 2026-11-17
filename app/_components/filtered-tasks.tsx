@@ -58,7 +58,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
       const items = filtered.filter(t => t.status === section.status);
       return items.length ? <section key={section.status} className={section.className}><h3>{section.title} ({items.length})</h3><div className="template-table-wrap"><TaskTable tasks={items} today={today} showProject={showProject} /></div></section> : null;
     })}
-    <section><h3>Done ({completed.length}) <button type="button" className="button-secondary task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
+    <section className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
       {doneVisible && (completed.length ? <div className="template-table-wrap"><TaskTable tasks={completed} today={today} showProject={showProject} /></div> : <p className="muted">No completed tasks match these filters.</p>)}
     </section>
   </>;
