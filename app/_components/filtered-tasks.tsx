@@ -8,6 +8,12 @@ import TaskTable from "./task-table";
 export default function FilteredTasks({ tasks, today, showCompleted = false, showProject = true, scope = "your assigned tasks" }: { tasks: Task[]; today: string; showCompleted?: boolean; showProject?: boolean; scope?: string }) {
   const [filters, setFilters] = useState<TaskFilterValues>({ ...EMPTY_TASK_FILTERS });
   const [doneVisible, setDoneVisible] = useState(showCompleted);
+  // Collapsible groups (Nov 17, Cecilia Ye): by default only Overdue and Due in
+  // the next 7 days are open, so new work is easy to find. Once a date filter
+  // is picked, every group opens, so nothing that matches is hidden.
+  const [opened, setOpened] = useState<Partial<Record<Task["status"], boolean>>>({});
+  const [showAll, setShowAll] = useState<Partial<Record<Task["status"], boolean>>>({});
+  const ROWS = 10;
   const filtered = filterTasks(tasks, filters, today);
   const error = taskFilterError(filters);
   const options = (key: "program" | "state" | "city" | "category") => [...new Set(tasks.map(t => t[key]).filter(Boolean))].sort();
@@ -29,6 +35,10 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   ];
   const completed = filtered.filter(t => t.status === "done").sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   const visibleOpen = filtered.filter(t => t.status !== "done");
+  const dateFiltered = (filters.dates || "all") !== "all";
+  const isOpen = (status: Task["status"]) => opened[status] ?? (dateFiltered || status === "overdue" || status === "due-soon");
+  const toggle = (status: Task["status"]) => setOpened(current => ({ ...current, [status]: !isOpen(status) }));
+  const rowsOf = (status: Task["status"], items: Task[]) => showAll[status] ? items : items.slice(0, ROWS);
   return <>
     <form className="task-filters" onSubmit={event => event.preventDefault()}>
       <div className="task-filter-dates">
@@ -56,10 +66,21 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
     {!visibleOpen.length && !error && <p className="empty">No open tasks match these filters.</p>}
     {sections.map(section => {
       const items = filtered.filter(t => t.status === section.status);
-      return items.length ? <section key={section.status} className={section.className}><h3>{section.title} ({items.length})</h3><div className="template-table-wrap"><TaskTable tasks={items} today={today} showProject={showProject} /></div></section> : null;
+      if (!items.length) return null;
+      const open = isOpen(section.status);
+      return <section key={section.status} className={section.className}>
+        <h3>{section.title} ({items.length}) <button type="button" className="button-secondary task-done-toggle" onClick={() => toggle(section.status)} aria-expanded={open}>{open ? "Hide" : "Show"}</button></h3>
+        {open && <>
+          <div className="template-table-wrap"><TaskTable tasks={rowsOf(section.status, items)} today={today} showProject={showProject} /></div>
+          {items.length > ROWS && <button type="button" className="button-secondary show-all" onClick={() => setShowAll(current => ({ ...current, [section.status]: !current[section.status] }))}>{showAll[section.status] ? `Show the first ${ROWS}` : `Show all ${items.length}`}</button>}
+        </>}
+      </section>;
     })}
     <section className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
-      {doneVisible && (completed.length ? <div className="template-table-wrap"><TaskTable tasks={completed} today={today} showProject={showProject} /></div> : <p className="muted">No completed tasks match these filters.</p>)}
+      {doneVisible && (completed.length ? <>
+        <div className="template-table-wrap"><TaskTable tasks={rowsOf("done", completed)} today={today} showProject={showProject} /></div>
+        {completed.length > ROWS && <button type="button" className="button-secondary show-all" onClick={() => setShowAll(current => ({ ...current, done: !current.done }))}>{showAll.done ? `Show the first ${ROWS}` : `Show all ${completed.length}`}</button>}
+      </> : <p className="muted">No completed tasks match these filters.</p>)}
     </section>
   </>;
 }

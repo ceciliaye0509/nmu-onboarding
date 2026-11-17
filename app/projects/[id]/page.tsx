@@ -6,20 +6,20 @@ import { describeShift } from "@/lib/day-one";
 import { loadTemplates } from "@/lib/templates/data";
 import FilteredTasks from "../../_components/filtered-tasks";
 import LoadError from "../../_components/load-error";
-import AddTaskForm, { type TaskPreset } from "./add-task-form";
+import ActionPanels from "./action-panels";
+import { BulkStepsForm, SingleTaskForm, type TaskPreset } from "./add-task-form";
 import DeleteProjectForm from "./delete-project-form";
+import ProjectDetailsForm from "./project-details-form";
 import SaveTemplateForm from "./save-template-form";
-import EditLocationForm from "./edit-location-form";
-import MoveDayOneForm from "./move-day-one-form";
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
 import { managementOpen } from "@/lib/management";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; skipped?: string; added?: string; moved?: string; kept?: string; shift?: string }> }) {
+export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; skipped?: string; added?: string; moved?: string; kept?: string; shift?: string; loc?: string }> }) {
   const { id } = await params;
-  const { saved, skipped, added, moved, kept, shift } = await searchParams;
+  const { saved, skipped, added, moved, kept, shift, loc } = await searchParams;
   let data;
   try { data = await loadAppData(); }
   catch (error) { return <LoadError error={error} />; }
@@ -42,40 +42,41 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     } catch { /* A broken preset must not prevent reviewing a project or adding a manual task. */ }
   }
   const done = tasks.filter(t => t.status === "done").length;
+  const editDetails = viewer.userType === "Admin" && managementOpen() && isIsoDate(project.startDate);
+  const addProps = owners.length ? { projectId: id, defaultOwnerId: owners.find(u => u.id === viewer.id)?.id || owners[0].id, users: owners.map(u => ({ id: u.id, name: u.name })), categories: tasks.map(t => t.category), presets, ownTasksOnly: viewer.userType === "Staff" } : null;
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
     <p><Link href={canOpenProjectsPage(viewer) ? "/projects" : "/my-work"}>← {canOpenProjectsPage(viewer) ? "Projects" : "My work"}</Link></p>
     <h2>{project.name}</h2>
-    {saved === "location" && <p className="notice" role="status">Location updated.</p>}
-    {saved === "day1" && <p className="notice" role="status">Day 1 changed. {Number(moved) || 0} open task(s) moved {describeShift(Number(shift) || 0)}; {Number(kept) || 0} completed task(s) kept their dates.</p>}
+    {saved === "details" && <p className="notice" role="status">
+      {loc === "1" ? "Location updated. " : ""}
+      {shift ? `Day 1 changed: ${Number(moved) || 0} open task(s) moved ${describeShift(Number(shift) || 0)}; ${Number(kept) || 0} completed task(s) kept their dates.` : ""}
+    </p>}
     {saved === "template" && <p className="notice" role="status">Saved as a new template. It is now in the Profile list.{Number(skipped) > 0 ? ` ${Number(skipped)} task(s) without a due date were left out.` : ""}</p>}
     {saved === "tasks-added" && <p className="notice" role="status">Added {Number(added) || 0} task(s).{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</p>}
     {saved === "task-added" && <p className="notice" role="status">Task added to this project. The template was kept.</p>}
+    {/* Project details (Nov 17): Admins edit location and Day 1 in one form; everyone else reads them. */}
     <table className="facts"><tbody>
       <tr><th>Template</th><td>{project.templateName || "—"}</td></tr>
-      <tr><th>Day 1</th><td>{formatDate(project.startDate)}</td></tr>
-      <tr><th>Program</th><td>{project.program || "Not set"}</td></tr>
-      <tr><th>State / City</th><td>{project.state || "Not set"} / {project.city || "Not set"}</td></tr>
+      {!editDetails && <>
+        <tr><th>Day 1</th><td>{formatDate(project.startDate)}</td></tr>
+        <tr><th>Program</th><td>{project.program || "Not set"}</td></tr>
+        <tr><th>State / City</th><td>{project.state || "Not set"} / {project.city || "Not set"}</td></tr>
+      </>}
       <tr><th>Status</th><td>{project.status}</td></tr>
       <tr><th>Progress</th><td>{done} of {tasks.length} tasks done</td></tr>
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
-    {owners.length > 0 && (managementOpen()
-      ? <AddTaskForm key={`${viewer.id}:${id}:${tasks.length}`} projectId={id} defaultOwnerId={owners.find(u => u.id === viewer.id)?.id || owners[0].id} users={owners.map(u => ({ id: u.id, name: u.name }))} categories={tasks.map(t => t.category)} presets={presets} ownTasksOnly={viewer.userType === "Staff"} />
-      : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && isIsoDate(project.startDate) && (managementOpen()
-      ? <MoveDayOneForm key={project.startDate} projectId={id} currentDayOne={project.startDate} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} />
-      : <p className="notice">Changing Day 1 is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (managementOpen()
-      ? <EditLocationForm projectId={id} program={project.program} state={project.state} city={project.city} sites={await loadSites()} />
-      : <p className="notice">Changing a project&apos;s location is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (managementOpen()
-      ? <SaveTemplateForm projectId={id} usable={tasks.filter(t => isIsoDate(t.dueDate)).length} left={tasks.filter(t => !isIsoDate(t.dueDate)).map(t => t.name)} />
-      : <p className="notice">Saving templates is available in local development until secure sign-in is added.</p>)}
-    {viewer.userType === "Admin" && (managementOpen()
-      ? <DeleteProjectForm projectId={id} projectName={project.name} {...summarizeProjectTasks(tasks)} />
-      : <p className="notice">Deleting projects is available in local development until secure sign-in is added.</p>)}
+    {editDetails && <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} />}
+    {viewer.userType === "Admin" && !managementOpen() && <p className="notice">Editing a project is available in local development until secure sign-in is added.</p>}
+
     <h3>Project tasks</h3>
+    {owners.length > 0 && (managementOpen()
+      ? <ActionPanels key={`${viewer.id}:${id}:${tasks.length}`} panels={[
+          { key: "one", label: "Add a task", node: <SingleTaskForm {...addProps!} /> },
+          ...(presets.length ? [{ key: "steps", label: "Add template steps", node: <BulkStepsForm {...addProps!} /> }] : []),
+        ]} />
+      : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
     <FilteredTasks key={`${viewer.id}:${id}`} tasks={tasks} today={data.today} showProject={false} showCompleted scope="project tasks" />
     <section><h3>Notes and completion history</h3>
       {history.length ? history.map(task => <details className="overdue-details" key={task.id}>
@@ -85,5 +86,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <Link href={`/tasks/${task.id}`}>View task details</Link>
       </details>) : <p className="muted">No notes or completed tasks yet.</p>}
     </section>
+    {viewer.userType === "Admin" && managementOpen() && <ActionPanels title="Other actions" panels={[
+      { key: "template", label: "Save as template", node: <SaveTemplateForm projectId={id} usable={tasks.filter(t => isIsoDate(t.dueDate)).length} left={tasks.filter(t => !isIsoDate(t.dueDate)).map(t => t.name)} /> },
+      { key: "delete", label: "Delete project", node: <DeleteProjectForm projectId={id} projectName={project.name} {...summarizeProjectTasks(tasks)} /> },
+    ]} />}
   </main>;
 }
