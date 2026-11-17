@@ -1,5 +1,8 @@
 import "server-only";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { cache } from "react";
+
+import { TABLES } from "./ids";
 
 export type AirtableRecord = {
   id: string;
@@ -119,7 +122,7 @@ export async function getRecord(
  * Updates some fields on one record (PATCH: fields you leave out are kept).
  * Pass field IDs as keys. Use null to clear a field.
  */
-export async function updateRecord(
+async function updateRecordNow(
   tableId: string,
   recordId: string,
   fields: Record<string, unknown>,
@@ -154,7 +157,7 @@ export async function updateRecord(
  * requests to stay under ~5 requests per second. Pass field IDs as keys.
  * Returns the created records in the same order.
  */
-export async function createRecords(
+async function createRecordsNow(
   tableId: string,
   records: Record<string, unknown>[],
 ): Promise<AirtableRecord[]> {
@@ -225,11 +228,38 @@ export function fieldCount(
 
 
 // Share identical table reads between a page and its layout in the same request.
-// Writes and validation still call the uncached functions above.
-export const listPageRecords = cache(listAllRecords);
+// Page speed (Nov 17, Cecilia Ye): every page used to read all 7 tables from
+// Airtable, about 14 requests at Airtable's limit of ~5 per second (~3 s).
+// These tables change only through the app's Admin pages, so pages keep them
+// for up to 5 minutes. Every write to one of them (createRecords, updateRecord,
+// updateRecords, deleteRecords below) clears them at once, so changes made in
+// the app show immediately. Tasks (Work) and projects (Session) are always read
+// fresh. A change typed directly into Airtable in these tables can take up to
+// 5 minutes to show in the app.
+const REFERENCE_TABLES: ReadonlySet<string> = new Set([
+  TABLES.users, TABLES.roles, TABLES.templates, TABLES.steps, TABLES.site, TABLES.region,
+]);
+const REFERENCE_TAG = "airtable-reference-tables";
+const REFERENCE_SECONDS = 300;
+
+const cachedReferenceRecords = unstable_cache(
+  async (tableId: string) => listAllRecords(tableId),
+  ["airtable-reference-tables-v1", process.env.AIRTABLE_BASE_ID || ""],
+  { revalidate: REFERENCE_SECONDS, tags: [REFERENCE_TAG] },
+);
+
+/** Clears the kept copies when a write touches Users, Roles, Templates, Steps, Site or Region. */
+function forgetReferenceTables(tableId: string): void {
+  if (REFERENCE_TABLES.has(tableId)) revalidateTag(REFERENCE_TAG);
+}
+
+// For pages. Writes and permission checks call the uncached functions above,
+// so they always see the latest Airtable data.
+export const listPageRecords = cache((tableId: string): Promise<AirtableRecord[]> =>
+  REFERENCE_TABLES.has(tableId) ? cachedReferenceRecords(tableId) : listAllRecords(tableId));
 
 /** Batch updates, at most 10 per request. Callers authorize their target records first. */
-export async function updateRecords(tableId: string, records: AirtableRecord[]): Promise<void> {
+async function updateRecordsNow(tableId: string, records: AirtableRecord[]): Promise<void> {
   const apiKey = requireEnv("AIRTABLE_API_KEY");
   const baseId = requireEnv("AIRTABLE_BASE_ID");
   for (let start = 0; start < records.length; start += 10) {
@@ -272,7 +302,7 @@ export async function uploadAttachment(
 }
 
 /** Permanently deletes records, at most 10 per request. Callers authorize and confirm first. */
-export async function deleteRecords(tableId: string, ids: string[]): Promise<void> {
+async function deleteRecordsNow(tableId: string, ids: string[]): Promise<void> {
   const apiKey = requireEnv("AIRTABLE_API_KEY");
   const baseId = requireEnv("AIRTABLE_BASE_ID");
   for (let start = 0; start < ids.length; start += 10) {
@@ -282,4 +312,22 @@ export async function deleteRecords(tableId: string, ids: string[]): Promise<voi
     const response = await fetch(url, { method: "DELETE", headers: { Authorization: `Bearer ${apiKey}` }, cache: "no-store" });
     if (!response.ok) throw new Error(`Airtable delete in ${tableId} failed (${response.status}) after ${start} of ${ids.length} records were deleted. Reload the project and try again.`);
   }
+}
+
+// The writes pages use. Each clears the kept copies of the reference tables
+// (see listPageRecords) afterwards, even when Airtable stopped partway.
+export async function updateRecord(tableId: string, recordId: string, fields: Record<string, unknown>): Promise<AirtableRecord> {
+  try { return await updateRecordNow(tableId, recordId, fields); } finally { forgetReferenceTables(tableId); }
+}
+
+export async function createRecords(tableId: string, records: Record<string, unknown>[]): Promise<AirtableRecord[]> {
+  try { return await createRecordsNow(tableId, records); } finally { forgetReferenceTables(tableId); }
+}
+
+export async function updateRecords(tableId: string, records: AirtableRecord[]): Promise<void> {
+  try { await updateRecordsNow(tableId, records); } finally { forgetReferenceTables(tableId); }
+}
+
+export async function deleteRecords(tableId: string, ids: string[]): Promise<void> {
+  try { await deleteRecordsNow(tableId, ids); } finally { forgetReferenceTables(tableId); }
 }
