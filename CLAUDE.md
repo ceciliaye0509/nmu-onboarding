@@ -157,7 +157,7 @@ Out of scope for now: partner or family logins, family registration, text messag
   - Colors: navy `#2C3185` for headings, links and primary buttons; sky blue `#3EBFEF` for accents (header line, progress, hover); text `#181D26`; light blue-gray backgrounds. The tokens are in `app/globals.css`.
   - Fonts: Montserrat for headings, navigation and buttons (uppercase, letter-spaced); Lato for body text. Both are loaded with `next/font/google`.
   - Buttons are rounded "pill" buttons, like the NMU site.
-  - Use red only for overdue tasks.
+  - Use red only for overdue tasks, and green (`#2E7D5B`) only for completed tasks (Nov 17, Cecilia Ye). Due soon stays sky blue; open work stays navy.
   - The header shows NMU's logo (`public/nmu-logo.png`, taken from nomoreunder.org on Nov 4). Confirm with NMU that we may use it, and ask for a high-resolution or SVG version. Do not add other NMU images without asking.
 - Keep the look plain and clean, like an admin tool. Use tables and lists. Avoid heavy card grids, gradients and decorative icons.
 - Build for laptop browsers first. The app only needs to be usable on a phone.

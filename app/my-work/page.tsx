@@ -64,11 +64,11 @@ export default async function MyWorkPage({
           <strong>{dueSoon.length}</strong>
           <span>Due in {DUE_SOON_DAYS} days</span>
         </div>
-        <div>
+        <div className="summary-open">
           <strong>{open.length}</strong>
           <span>Open in total</span>
         </div>
-        <div>
+        <div className="summary-done">
           <strong>{completed.length}</strong>
           <span>Done</span>
         </div>
