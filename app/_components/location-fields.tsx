@@ -59,7 +59,7 @@ export default function LocationFields({ sites, defaults, askConfirm = false }: 
     {list.length > 0 && <div>
       <p className="small muted">{matches.length === list.length ? "Existing sites. Click one to use it:" : matches.length ? "Matching existing sites. Click one to use it:" : "No existing site matches what you typed."}</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-        {matches.slice(0, 12).map((s) => <button key={s.id} type="button" className="button-secondary" onClick={() => pick(s)} onContextMenu={(e) => { e.preventDefault(); setDeleteError(""); setMenu({ site: s, x: e.clientX, y: e.clientY }); }} title="Click to use. Right-click to delete.">{s.program} · {s.city}, {s.state}</button>)}
+        {matches.slice(0, 12).map((s) => <button key={s.id} type="button" className="button-secondary site-suggestion" onClick={() => pick(s)} onContextMenu={(e) => { e.preventDefault(); setDeleteError(""); setMenu({ site: s, x: e.clientX, y: e.clientY }); }} title="Click to use. Right-click to delete.">{s.program} · {s.city}, {s.state}</button>)}
       </div>
       <p className="small muted">Right-click a site to delete it. Only sites with no project and no instructors can be deleted.</p>
     </div>}

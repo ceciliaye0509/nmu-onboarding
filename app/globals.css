@@ -613,3 +613,30 @@ a.button-secondary {
 .task-filter-clear { white-space: nowrap; }
 @media (max-width: 900px) { .task-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .task-filter-clear { justify-self: start; } }
 @media (max-width: 700px) { .task-filter-fields, .template-fields { grid-template-columns: 1fr; } .template-step-heading { flex-wrap: wrap; } .template-step-heading .step-title { flex-basis: 100%; } }
+
+/* ---- Layout fixes (Nov 17, Cecilia Ye) ---- */
+
+/* Small laptops: below about 1050px the logo, menu and "Viewing as" no longer
+   fit on one line (measured Nov 17), so from 1100px down the menu gets its own
+   row under them instead of breaking in the middle. */
+@media (max-width: 1100px) {
+  .header-row { row-gap: 10px; }
+  .view-as { margin-left: auto; }
+  nav { order: 3; flex-basis: 100%; }
+}
+
+/* Site suggestions are a list of places, not actions: plain text, left aligned. */
+.site-suggestion {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  font-size: 13px;
+}
+
+/* Phones: wide tables scroll inside their own box instead of the whole page,
+   and the open/close links of the folded forms are easier to tap. */
+@media (max-width: 700px) {
+  main table { display: block; overflow-x: auto; max-width: 100%; }
+  details > summary { padding: 8px 0; }
+}
