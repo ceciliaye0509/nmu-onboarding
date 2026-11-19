@@ -9,6 +9,7 @@ import { creationBlockedReason, generateProject } from "@/lib/airtable/generate-
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { resolveSite } from "@/lib/airtable/sites";
 import { parseFilterDate } from "@/lib/task-filters";
+import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 
 const RECORD_ID = /^rec[A-Za-z0-9]{14}$/;
 
@@ -73,6 +74,7 @@ export async function createProject(formData: FormData) {
     });
   }
 
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   back({ saved: message, ...(existingId ? { existing: existingId } : {}), ...(createdId ? { created: createdId } : {}) });
 }

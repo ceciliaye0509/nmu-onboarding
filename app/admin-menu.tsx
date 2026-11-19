@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/users", label: "Users" },
   { href: "/templates", label: "Templates" },
   { href: "/team", label: "Staff teams" },
+  { href: "/calendar", label: "Google Calendar" },
   { href: "/data-check", label: "Data check" },
 ];
 

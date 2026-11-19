@@ -5,7 +5,7 @@ import { cache } from "react";
 import { readAttachments, type Attachment } from "@/lib/attachments";
 import { addDays, chooseDueDate, isIsoDate, todayPacific } from "@/lib/dates";
 import type { UserType } from "@/lib/permissions";
-import { fieldIds, fieldString, listPageRecords, type AirtableRecord } from "./client";
+import { fieldIds, fieldString, listAllRecords, listPageRecords, type AirtableRecord } from "./client";
 import { FIELDS, TABLES } from "./ids";
 
 export type { UserType } from "@/lib/permissions";
@@ -109,16 +109,16 @@ function taskStatus(dueDate: string, completedDate: string, today: string): Task
   return "upcoming";
 }
 
-export const loadAppData = cache(async (): Promise<AppData> => {
+async function readAppData(read: (tableId: string) => Promise<AirtableRecord[]>): Promise<AppData> {
   // Sequential to stay under Airtable's ~5 requests/second limit.
-  const userRecords = await listPageRecords(TABLES.users);
-  const roleRecords = await listPageRecords(TABLES.roles);
-  const templateRecords = await listPageRecords(TABLES.templates);
-  const sessionRecords = await listPageRecords(TABLES.session);
-  const stepRecords = await listPageRecords(TABLES.steps);
-  const workRecords = await listPageRecords(TABLES.work);
+  const userRecords = await read(TABLES.users);
+  const roleRecords = await read(TABLES.roles);
+  const templateRecords = await read(TABLES.templates);
+  const sessionRecords = await read(TABLES.session);
+  const stepRecords = await read(TABLES.steps);
+  const workRecords = await read(TABLES.work);
 
-  const siteRecords = await listPageRecords(TABLES.site);
+  const siteRecords = await read(TABLES.site);
   const siteById = new Map(siteRecords.map(r => [r.id, r]));
   const today = todayPacific();
   const F = FIELDS;
@@ -226,4 +226,15 @@ export const loadAppData = cache(async (): Promise<AppData> => {
 
   const roles = roleRecords.map((r) => ({ id: r.id, name: roleName.get(r.id) || "Unnamed role" }));
   return { today, users, roles, projects, tasks };
-});
+}
+
+export const loadAppData = cache((): Promise<AppData> => readAppData(listPageRecords));
+
+/**
+ * Same data, read straight from Airtable with no kept copies. For background
+ * work that runs after a change (the Google Calendar sync), which must see the
+ * change it follows.
+ */
+export function loadAppDataFresh(): Promise<AppData> {
+  return readAppData(listAllRecords);
+}

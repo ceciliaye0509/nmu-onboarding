@@ -1,10 +1,12 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 
-import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer } from "@/lib/access";
+import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
-import { formatDate } from "@/lib/dates";
+import { isEmail } from "@/lib/calendar-sync";
+import { formatDate, isIsoDate } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
+import { calendarSyncConfigured } from "@/lib/google/sync-calendars";
 import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
@@ -73,6 +75,13 @@ export default async function TaskPage({
     projectName: task.projectName,
     taskUrl: host ? `${protocol}://${host}/tasks/${task.id}` : "",
   });
+  // Automatic sync (Nov 19, Bonnie): once it is set up, the task is already on
+  // the calendars of the people it is assigned to, so the manual button (which
+  // would make a second, frozen copy) is replaced by who has it.
+  const autoCalendar = calendarSyncConfigured();
+  const calendarPeople = autoCalendar && isIsoDate(task.dueDate)
+    ? data.users.filter((u) => u.active && u.userType && isEmail(u.email) && isAssigned(u, task)).map((u) => u.name)
+    : [];
 
   return (
     <main className="task-page">
@@ -128,7 +137,15 @@ export default async function TaskPage({
         </form>
       )}
 
-      {calendarUrl && (
+      {autoCalendar && isIsoDate(task.dueDate) && (
+        <p className="muted small">
+          {calendarPeople.length
+            ? `On the Google Calendar of ${calendarPeople.join(", ")}. It updates by itself when this task changes.`
+            : "Not on anyone's Google Calendar yet: none of the people this task is assigned to has an email in Admin → Users."}
+        </p>
+      )}
+
+      {!autoCalendar && calendarUrl && (
         <p>
           <a href={calendarUrl} target="_blank" rel="noreferrer" className="button-secondary">
             Add to Google Calendar

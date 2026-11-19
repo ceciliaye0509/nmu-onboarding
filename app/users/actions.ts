@@ -7,6 +7,7 @@ import { createRecords, deleteRecords, fieldIds, fieldString, listAllRecords, up
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { checkRoleCanBeDeleted, roleUsage, validateRoleName } from "@/lib/role-admin";
 import { checkAdminProtection, validateUserInput, type UserInput } from "@/lib/user-admin";
+import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 
 // Admin user management (Nov 11, Carmen). The server re-reads Users and Roles
 // on every save, so permissions and the Admin protection use current data.
@@ -58,6 +59,7 @@ export async function createUser(form: FormData) {
   } catch (error) {
     back({ error: error instanceof Error ? error.message : "Could not add this user." });
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   back({ saved: `Added ${name}.` });
 }
@@ -76,6 +78,7 @@ export async function updateUser(form: FormData) {
   } catch (error) {
     back({ error: error instanceof Error ? error.message : "Could not save this user.", open: userId });
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   back({ saved: `Saved ${name}.` });
 }
