@@ -653,3 +653,7 @@ a.button-secondary {
 
 /* Projects: a thin red line marks a project with overdue tasks (red = overdue only). */
 tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+
+/* Projects page: venue first, five columns (Nov 19, Cecilia Ye). */
+.projects-table .project-title { font-weight: 700; }
+.projects-table a.text-overdue { font-weight: 700; }
