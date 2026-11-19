@@ -657,3 +657,18 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 /* Projects page: venue first, five columns (Nov 19, Cecilia Ye). */
 .projects-table .project-title { font-weight: 700; }
 .projects-table a.text-overdue { font-weight: 700; }
+
+/* Admin menu notes and the Projects heading row (Nov 19, Cecilia Ye). */
+.nav-menu-list { min-width: 300px; }
+.nav-menu-list a { display: flex; flex-direction: column; gap: 2px; }
+.nav-menu-note {
+  font-family: var(--font-body, inherit);
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-heading h2 { margin-bottom: 0; }
+.overdue-details summary .small { font-weight: 400; margin-left: 8px; }

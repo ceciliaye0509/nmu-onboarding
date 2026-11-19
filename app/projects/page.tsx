@@ -54,7 +54,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
 
   return (
     <main>
-      <h2>Projects</h2>
+      <div className="page-heading">
+        <h2>Projects</h2>
+        {/* Create project lives here instead of the top menu (Nov 19, Cecilia Ye). */}
+        {viewer.userType === "Admin" && <Link href="/projects/new" className="button-primary">+ Create a project</Link>}
+      </div>
       {deleted === "1" && <p className="notice" role="status">Project and its tasks deleted.</p>}
       <p className="muted">
         Every active project, earliest Day 1 first.
@@ -136,7 +140,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       )}
 
       {rows.length > 0 && <details className="overdue-details">
-        <summary>Browse and filter tasks across all projects</summary>
+        <summary>All tasks — everyone, every project <span className="muted small">Filter by date, place or task type</span></summary>
         <FilteredTasks key={viewer.id} tasks={data.tasks.filter(t => t.projectActive && visibleIds.has(t.projectId))} today={data.today} scope="tasks across your active projects" />
       </details>}
     </main>

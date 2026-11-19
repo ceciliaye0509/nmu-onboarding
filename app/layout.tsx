@@ -69,7 +69,6 @@ export default async function RootLayout({
               {viewer && canOpenProjectsPage(viewer) && <Link href="/projects">Projects</Link>}
               {viewer?.userType === "Leadership" && <Link href="/team">My team</Link>}
               {viewer?.userType === "Admin" && <>
-                <Link href="/projects/new">Create project</Link>
                 <AdminMenu />
               </>}
             </nav>
