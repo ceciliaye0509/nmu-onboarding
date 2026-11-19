@@ -3,7 +3,6 @@ import { canOpenProjectsPage, canViewProject, getViewer, hasAssignment } from "@
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { daysBetween, formatDate, isIsoDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
-import TaskTable from "../_components/task-table";
 import FilteredTasks from "../_components/filtered-tasks";
 
 export const dynamic = "force-dynamic";
@@ -66,80 +65,80 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       {rows.length === 0 ? (
         <p className="empty">There are no active projects.</p>
       ) : (
-        <table>
+        <table className="projects-table">
           <thead>
             <tr>
               <th>Project</th>
-              <th>Profile</th>
               <th className="col-date">Day 1</th>
               <th>Progress</th>
-              <th className="num">Overdue</th>
-              <th className="num">Due in 7 days</th>
-              <th className="num">Unassigned</th>
+              <th>Needs attention</th>
               <th>Next due</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.project.id} className={r.overdue.length ? "row-overdue" : undefined}>
-                <td>
-                  <Link href={`/projects/${r.project.id}`}>{r.project.name}</Link>
-                  {r.project.driveFolder && (
-                    <div className="small">
-                      <a href={r.project.driveFolder} target="_blank" rel="noreferrer">
-                        Drive folder
-                      </a>
+            {rows.map((r) => {
+              // Venue on top, "City, ST · template" underneath; the date is already in Day 1 (Nov 19, Cecilia Ye).
+              const place = [r.project.city, r.project.state].filter(Boolean).join(", ");
+              const details = [place, r.project.templateName].filter(Boolean).join(" · ");
+              return (
+                <tr key={r.project.id} className={r.overdue.length ? "row-overdue" : undefined}>
+                  <td>
+                    <Link href={`/projects/${r.project.id}`} className="project-title">
+                      {r.project.program || r.project.name}
+                    </Link>
+                    {details && <div className="muted small">{details}</div>}
+                    {r.project.driveFolder && (
+                      <div className="small">
+                        <a href={r.project.driveFolder} target="_blank" rel="noreferrer">
+                          Drive folder
+                        </a>
+                      </div>
+                    )}
+                  </td>
+                  <td className="col-date">
+                    {formatDate(r.project.startDate)}
+                    {r.dayOneLabel && <div className="muted small">{r.dayOneLabel}</div>}
+                  </td>
+                  <td>
+                    <div className="progress" aria-label={`${r.percent}% done`}>
+                      <div style={{ width: `${r.percent}%` }} />
                     </div>
-                  )}
-                </td>
-                <td>{r.project.templateName || "—"}</td>
-                <td className="col-date">
-                  {formatDate(r.project.startDate)}
-                  {r.dayOneLabel && <div className="muted small">{r.dayOneLabel}</div>}
-                </td>
-                <td>
-                  <div className="progress" aria-label={`${r.percent}% done`}>
-                    <div style={{ width: `${r.percent}%` }} />
-                  </div>
-                  <span className="small">
-                    {r.done} of {r.tasks.length} done ({r.percent}%)
-                  </span>
-                </td>
-                <td className={`num ${r.overdue.length ? "text-overdue" : ""}`}>
-                  {r.overdue.length}
-                </td>
-                <td className="num">{r.dueSoon}</td>
-                <td className="num">{r.unassigned}</td>
-                <td>
-                  {r.next ? (
-                    <>
-                      {r.next.name}
-                      <div className="muted small">{formatDate(r.next.dueDate)}</div>
-                    </>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-              </tr>
-            ))}
+                    <span className="small">
+                      {r.done} of {r.tasks.length} done ({r.percent}%)
+                    </span>
+                    {r.unassigned > 0 && <div className="muted small">{r.unassigned} unassigned</div>}
+                  </td>
+                  <td>
+                    {r.overdue.length > 0 ? (
+                      <Link href={`/projects/${r.project.id}`} className="text-overdue">
+                        {r.overdue.length} overdue
+                      </Link>
+                    ) : (
+                      <span className="muted">Nothing overdue</span>
+                    )}
+                    {r.dueSoon > 0 && <div className="muted small">{r.dueSoon} due in 7 days</div>}
+                  </td>
+                  <td>
+                    {r.next ? (
+                      <>
+                        {r.next.name}
+                        <div className="muted small">{formatDate(r.next.dueDate)}</div>
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
 
       {rows.length > 0 && <details className="overdue-details">
-        <summary>Browse and filter project tasks</summary>
+        <summary>Browse and filter tasks across all projects</summary>
         <FilteredTasks key={viewer.id} tasks={data.tasks.filter(t => t.projectActive && visibleIds.has(t.projectId))} today={data.today} scope="tasks across your active projects" />
       </details>}
-      {rows
-        .filter((r) => r.overdue.length > 0)
-        .map((r) => (
-          <details key={r.project.id} className="overdue-details">
-            <summary>
-              {r.project.name}: {r.overdue.length} overdue task(s)
-            </summary>
-            <TaskTable tasks={r.overdue} today={data.today} showProject={false} />
-          </details>
-        ))}
     </main>
   );
 }
