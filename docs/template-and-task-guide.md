@@ -20,7 +20,7 @@ Template saving is available only in local development until secure sign-in repl
 
 ## Filter tasks
 
-Use the filters on **My work**, in **Projects → Browse and filter project tasks**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match.
+Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match.
 
 **Today**, **This week** and **This month** start today and show what is still to do, so a long overdue list never pushes the to-do list down. Earlier days are covered by **Overdue**. **Overdue** shows only open tasks past their due date; its button shows the count in red, so late work stays visible. **Custom** shows From and To boxes on the same line; dates use **MM/DD/YYYY**, for example **11/06/2026**, both boundary dates are included, and a custom range shows exactly that range. A date range excludes tasks without a due date. Invalid dates and reversed ranges show an error. **Clear filters** restores the list.
 
@@ -51,11 +51,11 @@ When a program's start date moves, an Admin opens the project and changes **Day 
 
 Local development only until secure sign-in is added.
 
-## Staff teams and task editing
+## Who manages whom (staff teams) and task editing
 
 Selecting a template step does not widen the owner choices. Leadership can create tasks only for active Staff on their saved managed list, including when using a template preset. They cannot create tasks for themselves, other Leadership users, Admins or Staff outside their list. The server rechecks the list at submission time.
 
-Leadership opens **My team** to select Staff and save their own list. Admin opens **Admin → Staff teams** and can select any active leader's list. **Select all staff** and **Clear selection** change the draft; **Save team** saves it. Clearing the entire list removes delegated editing access and does not change any task assignments. One Staff member can have multiple leaders. Saving one leader's list preserves the others.
+Leadership opens **My team** to select Staff and save their own list. Admin opens **Admin → Who manages whom** and can select any active leader's list. **Select all staff** and **Clear selection** change the draft; **Save team** saves it. Clearing the entire list removes delegated editing access and does not change any task assignments. One Staff member can have multiple leaders. Saving one leader's list preserves the others.
 
 The app uses the existing Users.Managed By relationship. Current leaders and Staff are initialized once with all current Staff included; later reads never infer all Staff from an empty list. Newly added Staff must be selected explicitly. Inactive Staff keep their assignments for Admin handoff.
 

@@ -14,7 +14,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   try {
     const app = await loadAppData();
     const viewer = await getViewer(app.users);
-    if (viewer?.userType !== "Admin") return <main><h2>Templates</h2><p>Only active Admins can manage templates.</p></main>;
+    if (viewer?.userType !== "Admin") return <main><h2>Task templates</h2><p>Only active Admins can manage templates.</p></main>;
     data = await loadTemplates();
   } catch (error) { return <LoadError error={error} />; }
   const selected = data.templates.find(t => t.id === params.id);
@@ -22,7 +22,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const initial = source ? { name: `Copy of ${source.name}`, steps: copyTemplateSteps(source.steps) } : undefined;
   const blocked = !managementOpen();
   return <main>
-    <h2>Templates</h2>
+    <h2>Task templates</h2>
     <p>Create reusable templates and maintain their steps.</p>
     {blocked && <p className="notice">Template saving is available in local development until secure sign-in is added.</p>}
     {params.saved === "1" && <p className="notice" role="status">Template saved. Existing project tasks were kept.</p>}

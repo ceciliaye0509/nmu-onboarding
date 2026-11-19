@@ -20,7 +20,7 @@ export default async function CalendarPage() {
   }
   const viewer = await getViewer(data.users);
   if (viewer?.userType !== "Admin") {
-    return <main><h2>Google Calendar</h2><p>Only Admins can manage the calendar sync.</p></main>;
+    return <main><h2>Calendar sync</h2><p>Only Admins can manage the calendar sync.</p></main>;
   }
 
   const configured = calendarSyncConfigured();
@@ -32,7 +32,7 @@ export default async function CalendarPage() {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return <main>
-    <h2>Google Calendar</h2>
+    <h2>Calendar sync</h2>
     <p>
       Every task with a due date goes on the Google Calendar of each person it is assigned to, as an all-day
       event on the due date. When a task&apos;s due date, name or people change, or Day 1 moves, the event moves

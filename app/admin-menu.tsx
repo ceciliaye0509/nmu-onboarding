@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from "react";
 // The "Admin" dropdown in the header (Nov 10, Cecilia Ye): keeps the top
 // navigation on one line. Only rendered for Admins (see app/layout.tsx); the
 // pages themselves still check permissions on the server.
+// Each item has a one-line note so it is clear what the page is for (Nov 19, Cecilia Ye).
 const LINKS = [
-  { href: "/users", label: "Users" },
-  { href: "/templates", label: "Templates" },
-  { href: "/team", label: "Staff teams" },
-  { href: "/calendar", label: "Google Calendar" },
-  { href: "/data-check", label: "Data check" },
+  { href: "/users", label: "Users", note: "Add people, change user type, roles or status" },
+  { href: "/templates", label: "Task templates", note: "The task list for each site type" },
+  { href: "/team", label: "Who manages whom", note: "Which Leadership can update which Staff's tasks" },
+  { href: "/calendar", label: "Calendar sync", note: "Put tasks on people's Google Calendars" },
 ];
 
 export default function AdminMenu() {
@@ -36,7 +36,7 @@ export default function AdminMenu() {
       Admin <span aria-hidden="true">▾</span>
     </button>
     {open && <div className="nav-menu-list">
-      {LINKS.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+      {LINKS.map(link => <Link key={link.href} href={link.href}>{link.label}<span className="nav-menu-note">{link.note}</span></Link>)}
     </div>}
   </div>;
 }
