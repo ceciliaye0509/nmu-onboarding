@@ -16,6 +16,7 @@ import { loadAppData } from "@/lib/airtable/load-app-data";
 import { stageTemplateSteps, validateTemplate } from "@/lib/templates/rules";
 import { tasksToTemplateSteps, templateRoleIds } from "@/lib/templates/from-project";
 import { confirmationMatches, sharedTaskCount } from "@/lib/project-deletion";
+import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 
 export type AddTaskState = { error?: string };
 
@@ -45,6 +46,7 @@ export async function addProjectTask(_previous: AddTaskState, form: FormData): P
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not add this task." };
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   redirect(`/projects/${projectId}?saved=task-added`);
 }
@@ -70,6 +72,7 @@ export async function deleteProject(_previous: DeleteProjectState, form: FormDat
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not delete this project." };
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   redirect("/projects?deleted=1");
 }
@@ -179,6 +182,7 @@ export async function addProjectTasks(_previous: AddTaskState, form: FormData): 
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not add these tasks." };
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   redirect(`/projects/${projectId}?saved=tasks-added&added=${added}&skipped=${skipped}`);
 }
@@ -282,6 +286,7 @@ export async function saveProjectDetails(_previous: ProjectDetailsState, form: F
         day = await applyDayOne(projectId, form);
       } catch (error) {
         if (!locationChanged) throw error;
+        scheduleCalendarSync();
         revalidatePath("/", "layout");
         return { error: `The location was saved, but Day 1 was not changed: ${error instanceof Error ? error.message : "unknown error."}` };
       }
@@ -290,6 +295,7 @@ export async function saveProjectDetails(_previous: ProjectDetailsState, form: F
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not save the project details." };
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   const dayPart = day ? `&moved=${day.moved}&kept=${day.kept}&shift=${day.shiftDays}` : "";
   redirect(`/projects/${projectId}?saved=details&loc=${locationChanged ? 1 : 0}${dayPart}`);

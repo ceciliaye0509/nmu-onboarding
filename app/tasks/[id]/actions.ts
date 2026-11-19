@@ -10,6 +10,7 @@ import { attachmentProblem, cleanFileName, readAttachments, removalNote, uploadN
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { todayPacific } from "@/lib/dates";
 import { validateTaskEdit } from "@/lib/task-editing";
+import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 
 const W = FIELDS.work;
 const MAX_NOTE_LENGTH = 2000;
@@ -49,6 +50,7 @@ export async function markDone(formData: FormData) {
       [W.completedBy]: [viewer.id],
       [W.notes]: history(task.notes, viewer.name, "Marked task as done."),
     });
+    scheduleCalendarSync(); // Google Calendar follows the change
   } catch (error) {
     fail(taskId, error);
   }
@@ -65,6 +67,7 @@ export async function reopenTask(formData: FormData) {
       [W.completedBy]: [],
       [W.notes]: history(task.notes, viewer.name, "Reopened task."),
     });
+    scheduleCalendarSync(); // Google Calendar follows the change
   } catch (error) {
     fail(taskId, error);
   }
@@ -185,6 +188,7 @@ export async function saveTaskDetails(_previous: TaskEditState, form: FormData):
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not update this task." };
   }
+  scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   redirect(`/tasks/${taskId}?saved=${encodeURIComponent("Task details saved. The project template was kept.")}`);
 }
