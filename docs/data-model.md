@@ -147,7 +147,7 @@ The team's earliest and complete data: 141 tasks, each with a Timeline label, a 
 - The app stores only Days, not the Timeline label. "4 months prior" is 112 days (16 weeks).
 
 ## Rules
-- **Deleting a project (Nov 6, Carmen):** only an Admin, and only in local development until sign-in exists. The app deletes the project's Work records first, then the Session, in batches of 10. It first asks the Admin to type the project name, and it refuses if any task is also linked to another project. Notes and completion history on those tasks are deleted with them. Deleting a project does not delete a Site record.
+- **Deleting a project (Nov 6, Carmen):** only an Admin, and only in local development until sign-in exists. The app deletes the project's Work records first, then the Session, in batches of 10. It first asks the Admin to type the word delete (the full project name until Nov 19), and it refuses if any task is also linked to another project. Notes and completion history on those tasks are deleted with them. Deleting a project does not delete a Site record.
 - **Generating tasks:**
   - An admin picks a Site, a Template and a Day 1 date. Only Admins may do this, and the server checks it.
   - Until sign-in exists (build stage 4), project creation works only in local development. It is turned off on Netlify.

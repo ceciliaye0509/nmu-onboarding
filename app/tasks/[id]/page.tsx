@@ -14,6 +14,7 @@ import TaskEditForm from "./edit-form";
 import { AttachmentUpload, DeleteAttachmentButton } from "./attachment-form";
 import { formatFileSize } from "@/lib/attachments";
 import { managementOpen } from "@/lib/management";
+import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
 
@@ -89,7 +90,7 @@ export default async function TaskPage({
         <Link href="/my-work">← My work</Link>
       </p>
 
-      {saved && <div className="notice">{saved}</div>}
+      {saved && <Toast>{saved}</Toast>}
       {error && <div className="error">{error}</div>}
 
       <h2>{task.name}</h2>

@@ -14,6 +14,7 @@ import SaveTemplateForm from "./save-template-form";
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
 import { managementOpen } from "@/lib/management";
+import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
 
@@ -48,13 +49,13 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   return <main>
     <p><Link href={canOpenProjectsPage(viewer) ? "/projects" : "/my-work"}>← {canOpenProjectsPage(viewer) ? "Projects" : "My work"}</Link></p>
     <h2>{project.name}</h2>
-    {saved === "details" && <p className="notice" role="status">
+    {saved === "details" && <Toast>
       {loc === "1" ? "Location updated. " : ""}
       {shift ? `Day 1 changed: ${Number(moved) || 0} open task(s) moved ${describeShift(Number(shift) || 0)}; ${Number(kept) || 0} completed task(s) kept their dates.` : ""}
-    </p>}
-    {saved === "template" && <p className="notice" role="status">Saved as a new template. It is now in the Profile list.{Number(skipped) > 0 ? ` ${Number(skipped)} task(s) without a due date were left out.` : ""}</p>}
-    {saved === "tasks-added" && <p className="notice" role="status">Added {Number(added) || 0} task(s).{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</p>}
-    {saved === "task-added" && <p className="notice" role="status">Task added to this project. The template was kept.</p>}
+    </Toast>}
+    {saved === "template" && <Toast>Saved as a new template. It is now in the Profile list.{Number(skipped) > 0 ? ` ${Number(skipped)} task(s) without a due date were left out.` : ""}</Toast>}
+    {saved === "tasks-added" && <Toast>Added {Number(added) || 0} task(s).{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</Toast>}
+    {saved === "task-added" && <Toast>Task added to this project. The template was kept.</Toast>}
     {/* Project details (Nov 17): Admins edit location and Day 1 in one form; everyone else reads them. */}
     <table className="facts"><tbody>
       <tr><th>Template</th><td>{project.templateName || "—"}</td></tr>

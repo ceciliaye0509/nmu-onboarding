@@ -61,9 +61,8 @@ export async function deleteProject(_previous: DeleteProjectState, form: FormDat
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const { viewer } = await freshViewerAndUsers();
     if (viewer.userType !== "Admin") throw new Error("Only an Admin can delete a project.");
-    const session = await getRecord(TABLES.session, projectId);
-    const name = fieldString(session.fields, FIELDS.session.name);
-    if (!confirmationMatches(name, String(form.get("confirmation") || ""))) throw new Error("The name you typed does not match this project. Nothing was deleted.");
+    await getRecord(TABLES.session, projectId); // the project must still exist
+    if (!confirmationMatches(String(form.get("confirmation") || ""))) throw new Error("Type the word delete to confirm. Nothing was deleted.");
     const tasks = (await listAllRecords(TABLES.work)).filter(r => fieldIds(r.fields, FIELDS.work.session).includes(projectId));
     if (sharedTaskCount(projectId, tasks.map(r => fieldIds(r.fields, FIELDS.work.session))) > 0) throw new Error("Some tasks are linked to more than one project. An Admin needs to check Airtable first. Nothing was deleted.");
     // Tasks first, then the project, so an interrupted delete can simply be repeated.

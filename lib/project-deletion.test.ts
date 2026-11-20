@@ -13,13 +13,12 @@ test("deletion summary counts tasks, completed tasks and tasks with notes", () =
   assert.deepEqual(summarizeProjectTasks([]), { total: 0, completed: 0, withNotes: 0 });
 });
 
-test("the confirmation must match the project name, ignoring case and extra spaces", () => {
-  const name = "09/17/2026 - Seattle WA - Seattle University";
-  assert.equal(confirmationMatches(name, name), true);
-  assert.equal(confirmationMatches(name, "  09/17/2026 - seattle wa -  SEATTLE UNIVERSITY "), true);
-  assert.equal(confirmationMatches(name, "09/17/2026 - Seattle WA"), false);
-  assert.equal(confirmationMatches(name, ""), false);
-  assert.equal(confirmationMatches("", ""), false);
+test("the confirmation is the word delete, ignoring case and extra spaces", () => {
+  assert.equal(confirmationMatches("delete"), true);
+  assert.equal(confirmationMatches("  DELETE "), true);
+  assert.equal(confirmationMatches("del"), false);
+  assert.equal(confirmationMatches("09/17/2026 - Seattle WA - Seattle University"), false);
+  assert.equal(confirmationMatches(""), false);
 });
 
 test("a task linked to another project blocks deletion", () => {

@@ -7,6 +7,8 @@ import LoadError from "../../_components/load-error";
 import LocationFields from "../../_components/location-fields";
 import ProfileSteps from "../../_components/profile-steps";
 import { createProject } from "./actions";
+import Toast from "@/app/_components/toast";
+import CreateButton from "./create-button";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +61,7 @@ export default async function NewProjectPage({
         development Airtable base.
       </p>
 
-      {saved && <div className="notice">{saved}</div>}
+      {saved && <Toast>{saved}</Toast>}
       {created && data.projects.some(p => p.id === created) && <div className="project-actions">
         <Link className="button-primary" href={`/projects/${created}`}>View the new project</Link>
       </div>}
@@ -98,9 +100,7 @@ export default async function NewProjectPage({
               </tr>
             </tbody>
           </table>
-          <button type="submit" className="button-primary">
-            Create project and tasks
-          </button>
+          <CreateButton />
           <p className="muted small">
             Submitting the same location, profile and Day 1 again keeps the existing project and its tasks unchanged.
           </p>
