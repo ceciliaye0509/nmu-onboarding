@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  REMINDER_MINUTES,
   buildEvent,
   diffCalendar,
   eventIdFor,
@@ -104,4 +105,19 @@ test("the diff creates missing events, updates changed ones and removes old ones
 test("people who have dated tasks but no email are listed so an Admin can add one", () => {
   const missing = usersMissingEmail([pm, noEmail], [task({ ownerIds: [noEmail.id] })]);
   assert.deepEqual(missing.map((u) => u.name), ["Nora Noemail"]);
+});
+
+test("open tasks get two email reminders: 9 AM seven days before, and the due date", () => {
+  const event = buildEvent(task(), options);
+  assert.deepEqual(REMINDER_MINUTES, [9540, 0]);
+  assert.deepEqual(event.reminders, {
+    useDefault: false,
+    overrides: [{ method: "email", minutes: 9540 }, { method: "email", minutes: 0 }],
+  });
+  // 9,540 minutes before 12 AM on Feb 28 is 9 AM on Feb 21.
+  assert.equal(7 * 24 * 60 - REMINDER_MINUTES[0], 9 * 60);
+});
+
+test("done tasks have no reminders", () => {
+  assert.deepEqual(buildEvent(task({ completedDate: "2027-02-20" }), options).reminders, { useDefault: false, overrides: [] });
 });

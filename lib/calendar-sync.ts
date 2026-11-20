@@ -9,7 +9,8 @@
 // - Each active person with an email gets every task assigned to them (Owner,
 //   Assigned Roles or Assigned User Type, the same rule as My work) that has a
 //   due date, as an all-day event on the due date in their own Google Calendar.
-// - Done tasks stay on the calendar with "✓" in front of the title.
+// - Google Calendar emails the person 7 days before and on the due date.
+// - Done tasks stay on the calendar with "✓" in front of the title, and no reminders.
 // - When a task's date, name, project or people change, its event changes too;
 //   when it is no longer assigned to someone, or is deleted, the event is removed.
 // - The app only touches events it created itself (marked with nmuSource).
@@ -32,6 +33,14 @@ export type SyncTask = PermissionTask & {
   state: string;
 };
 
+// Email reminders (Nov 19, Team 5): Google Calendar emails the person 7 days
+// before the due date and on the due date, as CLAUDE.md asks for reminder
+// emails. An all-day event starts at 12 AM on the due date and Google counts
+// reminders back from there, so 9,540 minutes = 9 AM seven days before and
+// 0 = 12 AM on the due date (in the person's calendar time zone).
+// Done tasks get no reminders.
+export const REMINDER_MINUTES = [7 * 24 * 60 - 9 * 60, 0];
+
 export type CalendarEvent = {
   id: string;
   summary: string;
@@ -39,6 +48,7 @@ export type CalendarEvent = {
   start: { date: string };
   end: { date: string };
   transparency: "transparent"; // shows as "free", so tasks do not block meetings
+  reminders: { useDefault: false; overrides: { method: "email"; minutes: number }[] };
   extendedProperties: { private: { nmuSource: string; nmuTask: string; nmuHash: string } };
 };
 
@@ -108,7 +118,11 @@ export function buildEvent(task: SyncTask, options: { source: string; appUrl: st
   ].join("\n");
   const start = { date: task.dueDate };
   const end = { date: addDays(task.dueDate, 1) }; // all-day events end on the next day
-  const hash = sha256(JSON.stringify({ summary, description, start, end })).slice(0, 16);
+  const reminders = {
+    useDefault: false as const,
+    overrides: done ? [] : REMINDER_MINUTES.map((minutes) => ({ method: "email" as const, minutes })),
+  };
+  const hash = sha256(JSON.stringify({ summary, description, start, end, reminders })).slice(0, 16);
   return {
     id: eventIdFor(options.source, task.id),
     summary,
@@ -116,6 +130,7 @@ export function buildEvent(task: SyncTask, options: { source: string; appUrl: st
     start,
     end,
     transparency: "transparent",
+    reminders,
     extendedProperties: { private: { nmuSource: options.source, nmuTask: task.id, nmuHash: hash } },
   };
 }
