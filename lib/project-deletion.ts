@@ -1,6 +1,7 @@
 // Rules for deleting a project, tested without Airtable.
 // Decided Nov 6 (Carmen): an Admin can permanently delete a project and all of its tasks
-// from the app, after typing the project name to confirm.
+// from the app, after confirming. Nov 19 (Cecilia Ye, tester feedback): the
+// Admin types the word "delete" instead of the whole project name.
 
 export type DeletableTask = { notes: string; completedDate: string };
 
@@ -17,10 +18,11 @@ function normalize(text: string): string {
   return text.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** The typed confirmation must equal the project name (ignoring case and extra spaces). */
-export function confirmationMatches(projectName: string, typed: string): boolean {
-  const expected = normalize(projectName);
-  return expected !== "" && expected === normalize(typed);
+export const CONFIRMATION_WORD = "delete";
+
+/** The typed confirmation must be the word "delete" (ignoring case and extra spaces). */
+export function confirmationMatches(typed: string): boolean {
+  return normalize(typed) === CONFIRMATION_WORD;
 }
 
 /** A task linked to more than one project would also be removed from the others. */

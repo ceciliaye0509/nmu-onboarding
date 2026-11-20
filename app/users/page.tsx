@@ -4,6 +4,7 @@ import { USER_STATUSES, USER_TYPES } from "@/lib/user-admin";
 import LoadError from "../_components/load-error";
 import { createRole, createUser, deleteRole, renameRole, updateUser } from "./actions";
 import { managementOpen } from "@/lib/management";
+import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,7 @@ export default async function UsersPage({
         change your own user type, and at least one active Admin must remain ({activeAdmins} now).
       </p>
       {blocked && <p className="notice">User changes are available in local development until secure sign-in is added.</p>}
-      {saved && <div className="notice" role="status">{saved}</div>}
+      {saved && <Toast>{saved}</Toast>}
       {error && <div className="error" role="alert">{error}</div>}
 
       <details className="overdue-details">

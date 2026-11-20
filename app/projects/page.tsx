@@ -4,6 +4,7 @@ import { loadAppData } from "@/lib/airtable/load-app-data";
 import { daysBetween, formatDate, isIsoDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
 import FilteredTasks from "../_components/filtered-tasks";
+import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +60,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         {/* Create project lives here instead of the top menu (Nov 19, Cecilia Ye). */}
         {viewer.userType === "Admin" && <Link href="/projects/new" className="button-primary">+ Create a project</Link>}
       </div>
-      {deleted === "1" && <p className="notice" role="status">Project and its tasks deleted.</p>}
+      {deleted === "1" && <Toast>Project and its tasks deleted.</Toast>}
       <p className="muted">
         Every active project, earliest Day 1 first.
         {viewer.userType !== "Admin" && " You can read everything here, but you can only change tasks you are allowed to edit."}
@@ -114,7 +115,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                   </td>
                   <td>
                     {r.overdue.length > 0 ? (
-                      <Link href={`/projects/${r.project.id}`} className="text-overdue">
+                      <Link href={`/projects/${r.project.id}?show=overdue`} className="text-overdue">
                         {r.overdue.length} overdue
                       </Link>
                     ) : (
