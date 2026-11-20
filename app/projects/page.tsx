@@ -115,7 +115,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                   </td>
                   <td>
                     {r.overdue.length > 0 ? (
-                      <Link href={`/projects/${r.project.id}`} className="text-overdue">
+                      <Link href={`/projects/${r.project.id}?show=overdue`} className="text-overdue">
                         {r.overdue.length} overdue
                       </Link>
                     ) : (

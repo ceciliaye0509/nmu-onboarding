@@ -18,9 +18,9 @@ import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; skipped?: string; added?: string; moved?: string; kept?: string; shift?: string; loc?: string }> }) {
+export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; skipped?: string; added?: string; moved?: string; kept?: string; shift?: string; loc?: string; show?: string }> }) {
   const { id } = await params;
-  const { saved, skipped, added, moved, kept, shift, loc } = await searchParams;
+  const { saved, skipped, added, moved, kept, shift, loc, show } = await searchParams;
   let data;
   try { data = await loadAppData(); }
   catch (error) { return <LoadError error={error} />; }
@@ -78,7 +78,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           ...(presets.length ? [{ key: "steps", label: "Add template steps", node: <BulkStepsForm {...addProps!} /> }] : []),
         ]} />
       : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
-    <FilteredTasks key={`${viewer.id}:${id}`} tasks={tasks} today={data.today} showProject={false} showCompleted scope="project tasks" />
+    <FilteredTasks key={`${viewer.id}:${id}`} tasks={tasks} today={data.today} showProject={false} showCompleted scope="project tasks" startWithOverdue={show === "overdue"} />
     <section><h3>Notes and completion history</h3>
       {history.length ? history.map(task => <details className="overdue-details" key={task.id}>
         <summary>{task.name}{task.completedDate ? ` · Done ${formatDate(task.completedDate)}` : " · Notes"}</summary>

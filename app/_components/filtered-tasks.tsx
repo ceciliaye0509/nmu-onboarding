@@ -5,12 +5,15 @@ import { formatDate } from "@/lib/dates";
 import { EMPTY_TASK_FILTERS, filterTasks, presetRange, taskFilterError, type DatePreset, type TaskFilterValues } from "@/lib/task-filters";
 import TaskTable from "./task-table";
 
-export default function FilteredTasks({ tasks, today, showCompleted = false, showProject = true, scope = "your assigned tasks" }: { tasks: Task[]; today: string; showCompleted?: boolean; showProject?: boolean; scope?: string }) {
-  const [filters, setFilters] = useState<TaskFilterValues>({ ...EMPTY_TASK_FILTERS });
+// startWithOverdue: opened from an "N overdue" link, so start on the Overdue filter.
+export default function FilteredTasks({ tasks, today, showCompleted = false, showProject = true, scope = "your assigned tasks", startWithOverdue = false }: { tasks: Task[]; today: string; showCompleted?: boolean; showProject?: boolean; scope?: string; startWithOverdue?: boolean }) {
+  const [filters, setFilters] = useState<TaskFilterValues>({ ...EMPTY_TASK_FILTERS, ...(startWithOverdue ? { dates: "overdue" as DatePreset } : {}) });
   const [doneVisible, setDoneVisible] = useState(showCompleted);
-  // Collapsible groups (Nov 17, Cecilia Ye): by default only Overdue and Due in
-  // the next 7 days are open, so new work is easy to find. Once a date filter
-  // is picked, every group opens, so nothing that matches is hidden.
+  // Collapsible groups (Nov 17, Cecilia Ye): by default only Due in the next
+  // 7 days is open. Overdue shows its count and opens with Show (Nov 19,
+  // Cecilia Ye, tester feedback: the overdue list filled the page on every
+  // visit). Once a date filter is picked, every group opens, so nothing that
+  // matches is hidden.
   const [opened, setOpened] = useState<Partial<Record<Task["status"], boolean>>>({});
   const [showAll, setShowAll] = useState<Partial<Record<Task["status"], boolean>>>({});
   const ROWS = 10;
@@ -36,7 +39,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const completed = filtered.filter(t => t.status === "done").sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   const visibleOpen = filtered.filter(t => t.status !== "done");
   const dateFiltered = (filters.dates || "all") !== "all";
-  const isOpen = (status: Task["status"]) => opened[status] ?? (dateFiltered || status === "overdue" || status === "due-soon");
+  const isOpen = (status: Task["status"]) => opened[status] ?? (dateFiltered || status === "due-soon");
   const toggle = (status: Task["status"]) => setOpened(current => ({ ...current, [status]: !isOpen(status) }));
   const rowsOf = (status: Task["status"], items: Task[]) => showAll[status] ? items : items.slice(0, ROWS);
   return <>
