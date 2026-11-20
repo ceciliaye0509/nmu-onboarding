@@ -2,10 +2,12 @@
 
 The app puts every task that has a due date on the Google Calendar of each person it is assigned to (Owner, Assigned Roles or Assigned User Type, the same rule as My work). Each task is an all-day event on its due date, titled `NMU: <task name>`, with the project, the location and a link back to the task.
 
+Each open task's event has two **email reminders** from Google Calendar: at 9 AM seven days before the due date, and at 12 AM on the due date (in the person's calendar time zone). Done tasks have none. This covers the reminder emails NMU asked for without a separate email service.
+
 The app keeps the events up to date by itself:
 
 - Changing a task's due date, name or owner, moving Day 1, adding tasks or creating a project changes the calendars too.
-- A task marked done stays on the calendar with a ✓ in front of the title. Reopening it removes the ✓.
+- A task marked done stays on the calendar with a ✓ in front of the title and its reminders are removed. Reopening it brings both back.
 - A task that is deleted, or no longer assigned to someone, is removed from that person's calendar.
 - Changing a person's email, roles or user type in Admin → Users moves their events. A person set to Inactive loses theirs.
 
