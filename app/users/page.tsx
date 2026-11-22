@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import Link from "next/link";
 import { getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
 import { USER_STATUSES, USER_TYPES } from "@/lib/user-admin";
@@ -45,32 +47,36 @@ export default async function UsersPage({
   const fields = (u?: AppUser) => {
     return (
       <>
+        <div className="user-form-row">
         <label>First name<input name="firstName" required maxLength={100} defaultValue={u?.firstName || ""} /></label>
         <label>Last name<input name="lastName" maxLength={100} defaultValue={u?.lastName || ""} /></label>
         <label>Email (used to sign in with Google)<input name="email" type="email" required maxLength={254} defaultValue={u?.email || ""} /></label>
+        </div>
+        <div className="user-form-row">
         <label>Access
           <select name="userType" required defaultValue={u?.userType || ""}>
             <option value="" disabled>Choose…</option>
             {USER_TYPES.map((t) => <option key={t} value={t}>{ACCESS_HELP[t] || t}</option>)}
           </select>
         </label>
-        <fieldset className="template-roles">
-          <legend>Job title (tasks for this job show on their My work)</legend>
-          {data.roles.map((r) => (
-            <label key={r.id}><input type="checkbox" name="roleId" value={r.id} defaultChecked={u?.roleIds.includes(r.id)} />{r.name}</label>
-          ))}
-        </fieldset>
-        {(!u || u.userType === "Staff") && leaders.length > 0 && <fieldset className="template-roles">
-          <legend>Reports to (Staff only: these leaders can help with their tasks)</legend>
-          {leaders.map((l) => (
-            <label key={l.id}><input type="checkbox" name="reportsTo" value={l.id} defaultChecked={u?.managedByIds.includes(l.id)} />{l.name}</label>
-          ))}
-        </fieldset>}
         <label>Status
           <select name="status" defaultValue={u ? (u.active ? "Active" : "Inactive") : "Active"}>
             {USER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
+        </div>
+        <fieldset className="checkbox-group">
+          <legend>Job title (tasks for this job show on their My work)</legend>
+          {data.roles.map((r) => (
+            <label key={r.id}><input type="checkbox" name="roleId" value={r.id} defaultChecked={u?.roleIds.includes(r.id)} />{r.name}</label>
+          ))}
+        </fieldset>
+        {(!u || u.userType === "Staff") && leaders.length > 0 && <fieldset className="checkbox-group">
+          <legend>Reports to (Staff only: these leaders can help with their tasks)</legend>
+          {leaders.map((l) => (
+            <label key={l.id}><input type="checkbox" name="reportsTo" value={l.id} defaultChecked={u?.managedByIds.includes(l.id)} />{l.name}</label>
+          ))}
+        </fieldset>}
       </>
     );
   };
@@ -90,41 +96,57 @@ export default async function UsersPage({
 
       <details className="overdue-details">
         <summary>Add a user</summary>
-        <form action={createUser} className="project-form">
+        <form action={createUser} className="user-form">
           {fields()}
-          <button type="submit" className="button-primary" disabled={blocked}>Add user</button>
+          <div className="user-form-actions">
+            <button type="submit" className="button-primary" disabled={blocked}>Add user</button>
+          </div>
         </form>
       </details>
 
-      <table>
+      {/* Each person is one row; "Edit" opens their form in a full-width row underneath,
+          so the fields are not squeezed into the Name column (Nov 22, Cecilia Ye). */}
+      <table className="users-table">
         <thead>
-          <tr><th>Name</th><th>Email</th><th>Access</th><th>Job title</th><th>Reports to</th><th>Status</th></tr>
+          <tr><th>Name</th><th>Email</th><th>Access</th><th>Job title</th><th>Reports to</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
           {users.map((u) => (
-            <tr key={u.id} className={u.active ? "" : "muted"}>
-              <td>
-                <details open={open === u.id}>
-                  <summary>{u.name}{u.id === viewer.id ? " (you)" : ""}</summary>
-                  <form action={updateUser} className="project-form">
-                    <input type="hidden" name="userId" value={u.id} />
-                    {fields(u)}
-                    <button type="submit" className="button-primary" disabled={blocked}>Save</button>
-                  </form>
-                </details>
-              </td>
-              <td>{u.email || <span className="muted">No email (cannot sign in)</span>}</td>
-              <td>{u.userType || "—"}</td>
-              <td>{u.roleIds.map((id) => roleName.get(id) || "Unknown job title").join(", ") || "—"}</td>
-              <td>
-                {u.userType === "Staff"
-                  ? leaders.filter((l) => u.managedByIds.includes(l.id)).map((l) => l.name).join(", ") || <span className="muted">No one yet</span>
-                  : u.userType === "Leadership"
-                    ? <span className="muted small">Manages: {data.users.filter((s) => s.userType === "Staff" && s.managedByIds.includes(u.id)).map((s) => nameOf.get(s.id)).join(", ") || "no one yet"}</span>
-                    : "—"}
-              </td>
-              <td>{u.active ? "Active" : "Inactive"}</td>
-            </tr>
+            <Fragment key={u.id}>
+              <tr id={u.id} className={u.active ? (open === u.id ? "row-editing" : "") : "muted"}>
+                <td><strong>{u.name}</strong>{u.id === viewer.id ? <span className="muted small"> (you)</span> : null}</td>
+                <td className="small">{u.email || <span className="muted">No email (cannot sign in)</span>}</td>
+                <td>{u.userType || "—"}</td>
+                <td>{u.roleIds.map((id) => roleName.get(id) || "Unknown job title").join(", ") || "—"}</td>
+                <td>
+                  {u.userType === "Staff"
+                    ? leaders.filter((l) => u.managedByIds.includes(l.id)).map((l) => l.name).join(", ") || <span className="muted">No one yet</span>
+                    : u.userType === "Leadership"
+                      ? <span className="muted small">Manages: {data.users.filter((s) => s.userType === "Staff" && s.managedByIds.includes(u.id)).map((s) => nameOf.get(s.id)).join(", ") || "no one yet"}</span>
+                      : "—"}
+                </td>
+                <td>{u.active ? "Active" : "Inactive"}</td>
+                <td className="num">
+                  {open === u.id
+                    ? <Link href="/users" className="button-secondary">Close</Link>
+                    : <Link href={`/users?open=${u.id}#${u.id}`} className="button-secondary">Edit</Link>}
+                </td>
+              </tr>
+              {open === u.id && (
+                <tr className="edit-row">
+                  <td colSpan={7}>
+                    <form action={updateUser} className="user-form">
+                      <input type="hidden" name="userId" value={u.id} />
+                      {fields(u)}
+                      <div className="user-form-actions">
+                        <button type="submit" className="button-primary" disabled={blocked}>Save {u.name}</button>
+                        <Link href="/users" className="button-secondary">Cancel</Link>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>

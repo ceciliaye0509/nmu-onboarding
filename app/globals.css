@@ -701,3 +701,17 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 600px) { .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
+
+/* Users page layout (Nov 22, Cecilia Ye): roomy table, edit form in its own full-width row. */
+.users-table td { vertical-align: middle; }
+.users-table td.num { text-align: right; white-space: nowrap; }
+.users-table tr.row-editing td { background: var(--sky-light); }
+.users-table tr.edit-row > td { background: #fff; padding: 20px 24px; border-bottom: 2px solid var(--sky); }
+.user-form { display: flex; flex-direction: column; gap: 18px; max-width: 960px; }
+.user-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.user-form-row label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; color: var(--navy); }
+.user-form-row input, .user-form-row select { width: 100%; font-weight: 400; color: var(--ink); }
+.checkbox-group { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.checkbox-group legend { font-weight: 700; color: var(--navy); padding: 0 6px; }
+.checkbox-group label { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+.user-form-actions { display: flex; gap: 12px; align-items: center; }
