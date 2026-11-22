@@ -111,7 +111,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   }
   const template = request.templateId ? templateRecords.find((r) => r.id === request.templateId) : null;
   if (request.templateId && (!template || fieldString(template.fields, FIELDS.templates.status) !== "Active")) {
-    throw new Error("That profile was not found or is not active.");
+    throw new Error("That task template was not found or is not active.");
   }
 
   const sessions: SessionInfo[] = sessionRecords.map((r) => ({
@@ -122,7 +122,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   }));
   const sameProject = findSameProject(sessions, request);
   if (sameProject.length > 1) {
-    throw new Error("More than one project already has this site, profile and Day 1. An admin needs to check Airtable first. Nothing was created.");
+    throw new Error("More than one project already has this site, task template and Day 1. An admin needs to check Airtable first. Nothing was created.");
   }
   if (sameProject.length === 1) {
     // Decided Nov 6 by Carmen: preserve all existing tasks, including when
@@ -145,7 +145,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   let steps: StepInfo[] = [];
   for (const stepId of fieldIds(template.fields, FIELDS.templates.steps)) {
     const r = stepById.get(stepId);
-    if (!r) throw new Error("The profile links to a Step that no longer exists. Nothing was created.");
+    if (!r) throw new Error("The task template links to a Step that no longer exists. Nothing was created.");
     const days = r.fields[FIELDS.steps.days];
     steps.push({
       id: r.id,
@@ -156,7 +156,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
     });
   }
   if (steps.length === 0) {
-    throw new Error("That profile has no steps yet.");
+    throw new Error("That task template has no steps yet.");
   }
   if (request.stepIds) steps = pickSteps(steps, request.stepIds);
   const noDays = stepsWithoutDays(steps);

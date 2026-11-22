@@ -9,6 +9,7 @@ import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "My team" };
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ leaderId?: string; saved?: string }> }) {
   const params = await searchParams;
   let data;

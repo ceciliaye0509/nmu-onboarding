@@ -95,7 +95,7 @@ test("invalid template edits are rejected before any records can be staged", () 
   const validate = (steps: TemplateStep[]) => validateTemplate(draft(steps), new Set(["rolePM"]), new Set(["external"]));
   assert.throws(() => validate([step("a", { days: null })]), /whole number/);
   assert.throws(() => validate([step("a", { days: 1.5 })]), /whole number/);
-  assert.throws(() => validate([step("a", { roleIds: ["deleted-role"] })]), /role no longer exists/);
+  assert.throws(() => validate([step("a", { roleIds: ["deleted-role"] })]), /job title no longer exists/);
   assert.throws(() => validate([step("a"), step("a")]), /Duplicate/);
   assert.throws(() => validate([step("a", { dependencyKeys: ["a"] })]), /dependency no longer exists/);
   assert.throws(() => validate([step("a", { dependencyKeys: ["missing"] })]), /dependency no longer exists/);

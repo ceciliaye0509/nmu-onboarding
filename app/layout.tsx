@@ -23,8 +23,9 @@ const lato = Lato({
   variable: "--font-lato",
 });
 
+// Each page sets its own title, shown as "My work – NMU Onboarding" in the browser tab.
 export const metadata: Metadata = {
-  title: "NMU Onboarding",
+  title: { default: "NMU Onboarding", template: "%s – NMU Onboarding" },
   description: "Onboarding management for No More Under",
 };
 

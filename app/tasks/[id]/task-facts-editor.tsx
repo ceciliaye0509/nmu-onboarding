@@ -30,12 +30,12 @@ export default function TaskFactsEditor({ task, users, categories, status, dayOn
           <th>Assigned to</th>
           <td>
             {assignedLabel || "—"}{" "}
-            {!changing && <button type="button" className="button-secondary" onClick={() => setChanging(true)}>Change…</button>}
+            {!changing && <button type="button" className="button-secondary button-small" onClick={() => setChanging(true)}>Change…</button>}
             {changing && <fieldset className="template-roles">
               <legend>Assign to these people instead</legend>
               <input type="hidden" name="replaceAssignments" value="on" />
               {users.map(u => <label key={u.id}><input type="checkbox" name="ownerIds" value={u.id} />{u.name}</label>)}
-              <p><button type="button" className="button-secondary" onClick={() => setChanging(false)}>Keep current assignment</button></p>
+              <p><button type="button" className="button-secondary button-small" onClick={() => setChanging(false)}>Keep current assignment</button></p>
             </fieldset>}
           </td>
         </tr>
@@ -49,7 +49,7 @@ export default function TaskFactsEditor({ task, users, categories, status, dayOn
         <tr><th>Project Day 1</th><td>{dayOne}</td></tr>
       </tbody>
     </table>
-    <p><button type="submit" className="button-primary" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>
-      <span className="small muted"> Changes apply to this task only; the template stays the same.</span></p>
+    <p className="form-actions"><button type="submit" className="button-primary" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>
+      <span className="small muted">Changes apply to this task only; the template stays the same.</span></p>
   </form>;
 }

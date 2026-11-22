@@ -7,6 +7,7 @@ import FilteredTasks from "../_components/filtered-tasks";
 import Toast from "@/app/_components/toast";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Projects" };
 
 // Projects: active launches at a glance, with progress and overdue tasks.
 // Every active user (Admin, Leadership, Staff) sees every project, read-only
@@ -140,7 +141,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         </table>
       )}
 
-      {rows.length > 0 && <details className="overdue-details">
+      {rows.length > 0 && <details className="fold">
         <summary>All tasks — everyone, every project <span className="muted small">Filter by date, place or task type</span></summary>
         <FilteredTasks key={viewer.id} tasks={data.tasks.filter(t => t.projectActive && visibleIds.has(t.projectId))} today={data.today} scope="tasks across your active projects" />
       </details>}

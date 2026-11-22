@@ -9,8 +9,10 @@ import ProfileSteps from "../../_components/profile-steps";
 import { createProject } from "./actions";
 import Toast from "@/app/_components/toast";
 import CreateButton from "./create-button";
+import Breadcrumbs from "@/app/_components/breadcrumbs";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Create a project" };
 
 // Stage 2: an Admin creates a project from a profile and a Day 1 date.
 // The server action checks everything again; this page only decides what to show.
@@ -54,10 +56,11 @@ export default async function NewProjectPage({
 
   return (
     <main>
+      <Breadcrumbs items={[{ label: "Projects", href: "/projects" }]} />
       <h2>Create a project</h2>
       <p className="muted">
         Type the location (city, state and venue), pick a task template (or none for an empty project) and enter the program&apos;s Day 1. The app creates the project and one
-        task for every step you keep in the template, with its due date and roles. This writes to the
+        task for every step you keep in the template, with its due date and job titles. This writes to the
         development Airtable base.
       </p>
 

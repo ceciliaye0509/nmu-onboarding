@@ -16,8 +16,22 @@ import { AttachmentUpload, DeleteAttachmentButton } from "./attachment-form";
 import { formatFileSize } from "@/lib/attachments";
 import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
+import Breadcrumbs from "@/app/_components/breadcrumbs";
+import SubmitButton from "@/app/_components/submit-button";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+// Browser tab title: the task name (loadAppData is shared with the page, so this reads Airtable once).
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const data = await loadAppData();
+    return { title: data.tasks.find((t) => t.id === id)?.name || "Task" };
+  } catch {
+    return { title: "Task" };
+  }
+}
 
 // Task page: details, mark done / reopen, notes, link and history.
 export default async function TaskPage({
@@ -87,25 +101,25 @@ export default async function TaskPage({
 
   return (
     <main className="task-page">
-      <p className="small">
-        <Link href="/my-work">← My work</Link>
-      </p>
+      <Breadcrumbs items={[
+        { label: "Projects", href: "/projects" },
+        { label: task.projectName, href: task.projectId ? `/projects/${task.projectId}` : undefined },
+      ]} />
 
       {saved && <Toast>{saved}</Toast>}
       {error && <div className="error">{error}</div>}
 
       <div className="page-heading">
-        <h2>{task.name}</h2>
+        <h2 className="title-name">{task.name}</h2>
         {mayUpdate && (
           <form action={isDone ? reopenTask : markDone} className="inline-form">
             <input type="hidden" name="taskId" value={task.id} />
-            <button type="submit" className={isDone ? "button-secondary" : "button-primary"}>
+            <SubmitButton className={isDone ? "button-secondary" : "button-primary"} pendingText={isDone ? "Reopening…" : "Marking as done…"}>
               {isDone ? "Reopen task" : "Mark as done"}
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>
-      <p className="muted"><Link href={`/projects/${task.projectId}`}>{task.projectName}</Link></p>
 
       {mayManage && managementOpen() ? (
         <TaskFactsEditor
@@ -207,9 +221,7 @@ export default async function TaskPage({
               placeholder="https://drive.google.com/…"
               aria-label="Link"
             />
-            <button type="submit" className="button-secondary">
-              Save link
-            </button>
+            <SubmitButton className="button-secondary">Save link</SubmitButton>
           </form>
         )}
       </section>
@@ -254,9 +266,7 @@ export default async function TaskPage({
           <form action={addNote} className="note-form">
             <input type="hidden" name="taskId" value={task.id} />
             <textarea name="note" rows={3} maxLength={2000} placeholder="Add a note…" required />
-            <button type="submit" className="button-secondary">
-              Add note
-            </button>
+            <SubmitButton className="button-secondary">Add note</SubmitButton>
           </form>
         )}
       </section>

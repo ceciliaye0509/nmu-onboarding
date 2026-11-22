@@ -135,7 +135,7 @@ test("pickSteps keeps the profile order and only the chosen steps", () => {
 });
 
 test("pickSteps rejects a step that is not in the profile", () => {
-  assert.throws(() => pickSteps(steps, ["stepA", "stepZ"]), /not part of this profile/);
+  assert.throws(() => pickSteps(steps, ["stepA", "stepZ"]), /not part of this task template/);
 });
 
 test("a project without a profile only matches projects without a profile", () => {

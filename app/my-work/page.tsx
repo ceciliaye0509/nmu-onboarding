@@ -5,6 +5,7 @@ import LoadError from "../_components/load-error";
 import FilteredTasks from "../_components/filtered-tasks";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "My work" };
 
 // My work list: one person's tasks across all active projects, earliest first.
 export default async function MyWorkPage({
@@ -50,9 +51,9 @@ export default async function MyWorkPage({
 
   return (
     <main>
-      <h2>My work: {viewer.name}</h2>
+      <h2>My work</h2>
       <p className="muted">
-        Open tasks assigned to you (directly, through your job title, or to everyone with your access) across all active projects, earliest first.
+        {viewer.name}: open tasks assigned to you (directly, through your job title, or to everyone with your access) across all active projects, earliest first.
       </p>
 
       <div className="summary">

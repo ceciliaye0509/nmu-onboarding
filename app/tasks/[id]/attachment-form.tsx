@@ -57,14 +57,14 @@ export function DeleteAttachmentButton({ taskId, attachmentId, filename }: { tas
   return (
     <form
       action={deleteTaskAttachment}
-      style={{ display: "inline" }}
+      className="inline"
       onSubmit={(event) => {
         if (!window.confirm(`Remove “${filename}” from this task?`)) event.preventDefault();
       }}
     >
       <input type="hidden" name="taskId" value={taskId} />
       <input type="hidden" name="attachmentId" value={attachmentId} />
-      <button type="submit" className="button-secondary">Remove</button>
+      <button type="submit" className="button-danger button-small">Remove</button>
     </form>
   );
 }

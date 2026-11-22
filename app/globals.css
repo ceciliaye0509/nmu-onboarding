@@ -18,9 +18,33 @@
   --red-light: #fde8e8;
   --green: #2e7d5b; /* completed only */
   --green-light: #e6f2ec;
+  --green-text: #276f50; /* green text on the light green badge (contrast 5.3:1) */
+  --line-strong: #848e9e; /* borders of inputs and selects (3.3:1 on white, so they can be seen) */
 
   --font-heading: var(--font-montserrat), Montserrat, Arial, Helvetica, sans-serif;
   --font-body: var(--font-lato), Lato, Arial, Helvetica, sans-serif;
+
+  /* Type scale (Nov 22, UI consistency pass). Use only these sizes. */
+  --text-xs: 12px; /* small notes, badges, table headers, buttons */
+  --text-sm: 13px; /* labels, menu, filters */
+  --text-md: 14px; /* tables */
+  --text-base: 15px; /* body text */
+  --text-lg: 20px; /* page titles (uppercase) */
+  --text-xl: 24px; /* names as titles (task, project), summary numbers */
+
+  /* Motion: short, and only to show that something changed (opened, saved, done). */
+  --motion-fast: 150ms;
+  --motion: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* People who ask their computer for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 * {
@@ -34,8 +58,20 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.45;
+  accent-color: var(--navy); /* checkboxes and radio buttons in NMU navy */
+}
+
+::selection {
+  background: var(--sky-light);
+  color: var(--ink);
+}
+
+/* One visible keyboard focus ring everywhere (navy on white is 11:1). */
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
 }
 
 main {
@@ -70,7 +106,7 @@ header {
   padding-left: 14px;
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--navy);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -80,26 +116,36 @@ header {
   display: block;
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--muted);
   text-transform: none;
   letter-spacing: 0;
 }
 
 /* ---- Headings ---- */
+/* Page titles are uppercase like the NMU site. A title that is a name (a task
+   or a project) uses .title-name instead: long names are hard to read in capitals. */
 h2 {
   font-family: var(--font-heading);
-  font-size: 20px;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--navy);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   margin: 8px 0 8px;
+  text-wrap: balance;
+}
+
+h2.title-name {
+  font-size: var(--text-xl);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 4px;
 }
 
 h3 {
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--navy);
   text-transform: uppercase;
@@ -115,10 +161,10 @@ h3 {
   margin: 16px 0 8px;
 }
 
+/* The number's colour carries the meaning (red overdue, green done), not a stripe on the box. */
 .summary div {
   background: var(--white);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--sky);
   border-radius: 6px;
   padding: 12px 16px;
   min-width: 150px;
@@ -127,27 +173,16 @@ h3 {
 .summary strong {
   display: block;
   font-family: var(--font-heading);
-  font-size: 26px;
+  font-size: var(--text-xl);
   color: var(--navy);
+  font-variant-numeric: tabular-nums;
 }
 
 .summary span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-}
-
-.summary .summary-overdue {
-  border-top-color: var(--red);
-}
-
-.summary .summary-open {
-  border-top-color: var(--navy);
-}
-
-.summary .summary-done {
-  border-top-color: var(--green);
 }
 
 .summary .summary-done strong {
@@ -159,7 +194,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   background: var(--white);
-  font-size: 14px;
+  font-size: var(--text-md);
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
@@ -177,10 +212,17 @@ th {
   background: var(--navy);
   color: var(--white);
   font-family: var(--font-heading);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+/* Dates and counts line up in columns. */
+.col-date,
+.num,
+.badge {
+  font-variant-numeric: tabular-nums;
 }
 
 tbody tr:hover {
@@ -201,7 +243,7 @@ tbody tr:hover {
   margin: 0 auto;
 }
 
-nav {
+header nav {
   display: flex;
   align-items: center;
   gap: 22px;
@@ -209,11 +251,11 @@ nav {
   flex-wrap: wrap;
 }
 
-nav a {
+header nav a {
   color: var(--ink);
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-decoration: none;
@@ -221,7 +263,7 @@ nav a {
   border-bottom: 2px solid transparent;
 }
 
-nav a:hover {
+header nav a:hover {
   color: var(--navy);
   border-bottom-color: var(--sky);
 }
@@ -240,7 +282,7 @@ nav a:hover {
   color: var(--ink);
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 4px 0;
@@ -248,6 +290,7 @@ nav a:hover {
 
 .nav-menu-button:hover,
 .nav-menu-button.active {
+  background: none;
   color: var(--navy);
   border-bottom-color: var(--sky);
 }
@@ -277,7 +320,7 @@ nav a:hover {
 }
 
 .view-as {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
@@ -301,7 +344,7 @@ a:hover {
 }
 
 .small {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .prewrap {
@@ -320,7 +363,7 @@ a:hover {
   background: var(--sky-light);
   border-bottom: 1px solid var(--sky);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-align: center;
   padding: 6px 16px;
   margin: 0;
@@ -363,7 +406,7 @@ a:hover {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   background: #eef1f5;
   color: var(--muted);
 }
@@ -382,7 +425,7 @@ a:hover {
 
 .badge-done {
   background: var(--green-light);
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 700;
 }
 
@@ -415,7 +458,7 @@ a:hover {
   background: var(--sky);
 }
 
-.overdue-details {
+.fold {
   margin-top: 16px;
   background: var(--white);
   border: 1px solid var(--line);
@@ -423,24 +466,17 @@ a:hover {
   padding: 10px 12px;
 }
 
-.overdue-details summary {
+.fold summary {
   cursor: pointer;
   font-weight: 700;
   color: var(--navy);
 }
 
-.overdue-details table {
+.fold table {
   margin-top: 10px;
 }
 
 /* ---- Task page ---- */
-.task-page h2 {
-  font-size: 24px;
-  margin-bottom: 4px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 table.facts {
   max-width: 640px;
   margin: 16px 0;
@@ -454,6 +490,8 @@ table.facts th {
 
 .inline-form {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 8px 0;
   max-width: 640px;
@@ -461,19 +499,15 @@ table.facts th {
 
 .inline-form input[type="url"] {
   flex: 1;
-  padding: 7px 10px;
-  font: inherit;
-  border: 1px solid var(--line);
-  border-radius: 6px;
 }
 
+/* Notes: a plain box with a full border (no coloured stripe down one side). */
 .notes {
   background: var(--white);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--sky);
   border-radius: 6px;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--text-md);
   max-width: 760px;
 }
 
@@ -485,36 +519,69 @@ table.facts th {
   margin-top: 10px;
 }
 
-.note-form textarea {
-  font: inherit;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
 .note-form button {
   align-self: flex-start;
 }
 
-/* ---- Buttons: rounded, uppercase, like the NMU site ---- */
-/* Links styled as buttons (a.button-primary / a.button-secondary) get the same pill shape. */
+/* ---- Inputs: one look everywhere ---- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--bg);
+  cursor: not-allowed;
+}
+
+/* ---- Buttons: rounded, uppercase, like the NMU site ----
+   button-primary   the one main action of a form or page (navy)
+   button-secondary every other action (white with a navy outline); also the default
+   button-danger    deletes something for good (red outline)
+   button-small     small buttons inside tables, lists and section headings */
 a.button-primary,
-a.button-secondary {
+a.button-secondary,
+a.button-danger {
   display: inline-block;
   text-decoration: none;
 }
 
 button,
 a.button-primary,
-a.button-secondary {
+a.button-secondary,
+a.button-danger {
   font-family: var(--font-heading);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  line-height: 1.2;
   padding: 9px 20px;
   cursor: pointer;
   border-radius: 999px;
+  background: var(--white);
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out, color var(--motion-fast) ease-out;
+}
+
+button:hover,
+.button-secondary:hover {
+  background: var(--sky-light);
 }
 
 .button-primary {
@@ -535,16 +602,34 @@ a.button-secondary {
   color: var(--navy);
 }
 
-.button-secondary:hover {
-  background: var(--sky-light);
+.button-danger {
+  background: var(--white);
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+
+.button-danger:hover {
+  background: var(--red-light);
+}
+
+.button-small,
+.template-step-tools button,
+.task-done-toggle {
+  padding: 5px 12px;
+  letter-spacing: 0.06em;
+}
+
+button:disabled,
+button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--white);
+  border-color: var(--line-strong);
+  color: var(--muted);
 }
 
 .project-form select,
 .project-form input[type="text"] {
-  font: inherit;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
   min-width: 260px;
 }
 
@@ -560,7 +645,7 @@ a.button-secondary {
     padding: 16px 12px 48px;
   }
   table {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .col-status,
   .col-date {
@@ -574,16 +659,15 @@ a.button-secondary {
 /* Template management and in-page task filters use the existing NMU theme. */
 .task-filters, .template-editor { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin: 20px 0; }
 .task-filter-fields, .template-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.task-filters label, .template-editor label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.task-filters input, .task-filters select, .template-editor input:not([type="checkbox"]), .template-editor select, .template-editor textarea { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); background: var(--white); }
+.task-filters label, .template-editor label { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-sm); }
+.task-filters input, .task-filters select, .template-editor input:not([type="checkbox"]), .template-editor select, .template-editor textarea { width: 100%; min-width: 0; }
 .task-filter-footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
 .template-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
 .template-step-list { list-style: none; padding: 0; }
 .template-step-list > li { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; }
 .template-step-heading { padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.template-step-heading .step-title { border: 0; border-radius: 3px; text-align: left; flex: 1; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.template-step-heading .step-title { border: 0; border-radius: 3px; text-align: left; flex: 1; text-transform: none; letter-spacing: 0; font-size: var(--text-sm); }
 .template-step-tools { display: flex; flex-wrap: wrap; gap: 6px; }
-.template-step-tools button, .task-done-toggle { font-size: 10px; padding: 6px 10px; }
 .template-step-body { padding: 14px; border-top: 1px solid var(--line); }
 .template-step-body > label { margin-top: 12px; }
 .template-roles { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; border: 1px solid var(--line); padding: 12px; }
@@ -591,23 +675,21 @@ a.button-secondary {
 .template-table-wrap { overflow-x: auto; }
 .template-editor button:disabled { opacity: .5; cursor: not-allowed; }
 .project-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
-.project-actions a { display: inline-block; padding: 9px 20px; border-radius: 999px; font-family: var(--font-heading); font-size: 12px; font-weight: 700; text-decoration: none; }
 .duplicate-project-choice { margin: 18px 0; padding: 16px; border: 1px solid var(--line); background: var(--white); border-radius: 6px; }
 .team-members { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
 .team-members label { flex-direction: row; align-items: center; gap: 8px; }
-.task-filters input:focus-visible, .task-filters select:focus-visible, .template-editor input:focus-visible, .template-editor select:focus-visible, .template-editor textarea:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 /* Filter layout (Nov 10, Cecilia Ye): due-date choices on the first row, the four lists and Clear on the second. */
 .task-filter-dates { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.task-filter-label { font-size: 13px; font-weight: 700; }
+.task-filter-label { font-size: var(--text-sm); font-weight: 700; }
 .date-presets { display: flex; gap: 6px; flex-wrap: wrap; }
-.date-preset { background: var(--white); border: 1px solid var(--line); color: var(--ink); padding: 6px 14px; font-size: 11px; }
+.date-preset { background: var(--white); border: 1px solid var(--line); color: var(--ink); padding: 6px 14px; font-size: var(--text-xs); }
 .date-preset:hover { border-color: var(--sky); background: var(--sky-light); }
 .date-preset.selected { background: var(--navy); border-color: var(--navy); color: var(--white); }
 /* Red is only for overdue tasks (CLAUDE.md > Design). */
 .date-preset.has-overdue { color: var(--red); border-color: var(--red); }
 .date-preset.has-overdue.selected { background: var(--red); border-color: var(--red); color: var(--white); }
 .date-range { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.task-filters .date-range label { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; }
+.task-filters .date-range label { flex-direction: row; align-items: center; gap: 6px; font-size: var(--text-sm); }
 .task-filters .date-range input { width: 130px; }
 .task-filter-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px; align-items: end; }
 .task-filter-clear { white-space: nowrap; }
@@ -622,7 +704,7 @@ a.button-secondary {
 @media (max-width: 1100px) {
   .header-row { row-gap: 10px; }
   .view-as { margin-left: auto; }
-  nav { order: 3; flex-basis: 100%; }
+  header nav { order: 3; flex-basis: 100%; }
 }
 
 /* Site suggestions are a list of places, not actions: plain text, left aligned. */
@@ -631,7 +713,7 @@ a.button-secondary {
   text-transform: none;
   letter-spacing: normal;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* Phones: wide tables scroll inside their own box instead of the whole page,
@@ -663,7 +745,7 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .nav-menu-list a { display: flex; flex-direction: column; gap: 2px; }
 .nav-menu-note {
   font-family: var(--font-body, inherit);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
@@ -671,7 +753,7 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .page-heading h2 { margin-bottom: 0; }
-.overdue-details summary .small { font-weight: 400; margin-left: 8px; }
+.fold summary .small { font-weight: 400; margin-left: 8px; }
 
 /* Pop-up confirmations (Nov 19, Cecilia Ye). */
 .toast {
@@ -690,7 +772,8 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
   box-shadow: 0 8px 24px rgba(24, 29, 38, 0.25);
   animation: toast-in 200ms ease-out;
 }
-.toast-close {
+.toast-close,
+.toast-close:hover {
   background: transparent;
   border: 0;
   color: var(--white);
@@ -724,4 +807,64 @@ table.facts-edit { max-width: 760px; }
 table.facts-edit td input:not([type="checkbox"]) { width: 100%; max-width: 480px; }
 .task-page .page-heading .inline-form { margin: 0; }
 .danger-zone { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
-.danger-zone .button-secondary { color: var(--red); border-color: var(--red); }
+
+
+/* ---- UI consistency pass (Nov 22, Cecilia Ye) ---- */
+
+/* "Projects › Seattle University › Task" at the top of a page. */
+.breadcrumbs { margin: 0 0 4px; font-size: var(--text-sm); color: var(--muted); }
+.breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.breadcrumbs li + li::before { content: "›"; margin-right: 6px; color: var(--muted); }
+.breadcrumbs [aria-current="page"] { color: var(--ink); }
+
+/* A scrolling list of tick boxes (choose steps, add template steps). */
+.check-list { max-height: 20rem; overflow-y: auto; border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 12px; background: var(--white); }
+.check-list label { display: block; padding: 3px 0; }
+
+/* Labels above their inputs, one under the other (location fields). */
+.stacked-fields label { display: block; margin-bottom: 10px; }
+.stacked-fields label > input { display: block; margin-top: 4px; }
+.stacked-fields .wide { width: 100%; max-width: 28rem; }
+.button-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Small box that opens at the mouse (delete a site). */
+.popover { position: fixed; z-index: 50; background: var(--white); border: 1px solid var(--line-strong); border-radius: 8px; padding: 12px; max-width: 22rem; box-shadow: 0 6px 18px rgba(24, 29, 38, 0.16); }
+
+/* Template steps while dragging. */
+.template-step-list > li.dragging { cursor: grabbing; opacity: 0.7; }
+.template-step-list > li.drop-target { outline: 2px dashed var(--navy); }
+
+/* Leadership team list. */
+.team-members { list-style: none; padding: 0; }
+.team-members li { display: flex; gap: 12px; align-items: center; padding: 4px 0; }
+
+/* Users table column widths (one long email cannot squeeze the others). */
+.users-table col.c-name { width: 15%; }
+.users-table col.c-email { width: 22%; }
+.users-table col.c-access { width: 10%; }
+.users-table col.c-job { width: 15%; }
+.users-table col.c-reports { width: 20%; }
+.users-table col.c-status { width: 8%; }
+.users-table col.c-edit { width: 10%; }
+.inline { display: inline; }
+table.facts-edit th, table.facts-edit td { vertical-align: middle; }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+
+/* ================================================================
+   Sections for the Nov 23–29 work. Add your styles under your own
+   heading only, so pull requests do not clash in this file.
+   ================================================================ */
+
+/* ---- Calendar (Bonnie) ---- */
+
+
+
+/* ---- Projects, templates and create project (Carmen) ---- */
+
+
+
+/* ---- Task page, My work and page states (Yurun) ---- */
+
+
+
+/* ---- Small animations (Cecilia) ---- */

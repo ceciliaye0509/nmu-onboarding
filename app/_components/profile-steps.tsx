@@ -31,7 +31,7 @@ export default function ProfileSteps({ templates, defaultTemplateId }: { templat
   return (
     <div>
       {/* Clearer wording (Nov 22, Cecilia Ye, NMU dry-run feedback: "Profile" was confusing). */}
-      <p className="small muted" style={{ marginTop: 0 }}>Which list of tasks this site needs, for example YMCA or NonYMCA. <a href="/templates">See or edit the task templates</a></p>
+      <p className="small muted">Which list of tasks this site needs, for example YMCA or NonYMCA. <a href="/templates">See or edit the task templates</a></p>
       <select id="templateId" name="templateId" required value={templateId} onChange={(e) => changeTemplate(e.target.value)}>
         <option value="" disabled>Choose a task template…</option>
         <option value="none">No template (empty project, add tasks yourself)</option>
@@ -53,12 +53,12 @@ export default function ProfileSteps({ templates, defaultTemplateId }: { templat
             <div>
               <p className="small">
                 {chosen.size} of {template.steps.length} steps selected.{chosen.size === 0 ? " With none selected, the project is created with no tasks." : ""}{" "}
-                <button type="button" className="button-secondary" onClick={() => setChosen(new Set(template.steps.map((s) => s.id)))}>Select all</button>{" "}
-                <button type="button" className="button-secondary" onClick={() => setChosen(new Set())}>Select none</button>
+                <button type="button" className="button-secondary button-small" onClick={() => setChosen(new Set(template.steps.map((s) => s.id)))}>Select all</button>{" "}
+                <button type="button" className="button-secondary button-small" onClick={() => setChosen(new Set())}>Select none</button>
               </p>
-              <div style={{ maxHeight: "20rem", overflowY: "auto", border: "1px solid #ccc", borderRadius: 8, padding: "0.5rem 0.75rem" }}>
+              <div className="check-list">
                 {template.steps.map((s) => (
-                  <label key={s.id} style={{ display: "block", padding: "0.15rem 0" }}>
+                  <label key={s.id}>
                     <input type="checkbox" name="stepIds" value={s.id} checked={chosen.has(s.id)} onChange={() => toggle(s.id)} /> {s.name || "(no name)"}
                     <span className="muted small"> {s.days === null ? "no Days value" : s.days >= 0 ? `${s.days} days before Day 1` : `${-s.days} days after Day 1`}{s.category ? ` · ${s.category}` : ""}</span>
                   </label>
