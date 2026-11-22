@@ -53,9 +53,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       {loc === "1" ? "Location updated. " : ""}
       {shift ? `Day 1 changed: ${Number(moved) || 0} open task(s) moved ${describeShift(Number(shift) || 0)}; ${Number(kept) || 0} completed task(s) kept their dates.` : ""}
     </Toast>}
-    {saved === "template" && <Toast>Saved as a new template. It is now in the Profile list.{Number(skipped) > 0 ? ` ${Number(skipped)} task(s) without a due date were left out.` : ""}</Toast>}
+    {saved === "template" && <Toast>Saved as a new template. It is now in the Task template list.{Number(skipped) > 0 ? ` ${Number(skipped)} task(s) without a due date were left out.` : ""}</Toast>}
     {saved === "tasks-added" && <Toast>Added {Number(added) || 0} task(s).{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</Toast>}
     {saved === "task-added" && <Toast>Task added to this project. The template was kept.</Toast>}
+    {saved === "task-deleted" && <Toast>Task deleted. The template and the other tasks were kept.</Toast>}
     {/* Project details (Nov 17): Admins edit location and Day 1 in one form; everyone else reads them. */}
     <table className="facts"><tbody>
       <tr><th>Template</th><td>{project.templateName || "—"}</td></tr>

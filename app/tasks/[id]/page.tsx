@@ -11,6 +11,7 @@ import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
 import TaskEditForm from "./edit-form";
+import DeleteTaskForm from "./delete-task-form";
 import { AttachmentUpload, DeleteAttachmentButton } from "./attachment-form";
 import { formatFileSize } from "@/lib/attachments";
 import { managementOpen } from "@/lib/management";
@@ -156,6 +157,7 @@ export default async function TaskPage({
       )}
 
       {mayManage && managementOpen() && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
+      {mayManage && managementOpen() && <DeleteTaskForm taskId={task.id} taskName={task.name} />}
 
       {task.longDescription && (
         <section>

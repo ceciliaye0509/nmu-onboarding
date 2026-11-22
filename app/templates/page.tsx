@@ -24,7 +24,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const blocked = !managementOpen();
   return <main>
     <h2>Task templates</h2>
-    <p>Create reusable templates and maintain their steps.</p>
+    <p>Each template is the list of tasks for one site type (for example YMCA or NonYMCA). Choose <strong>Edit template</strong> to add, change, remove or reorder its steps: drag a step, or use Up and Down.</p>
     {blocked && <p className="notice">Template saving is available in local development until secure sign-in is added.</p>}
     {params.saved === "1" && <Toast>Template saved. Existing project tasks were kept.</Toast>}
     <div className="template-table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Steps</th><th>Action</th></tr></thead><tbody>

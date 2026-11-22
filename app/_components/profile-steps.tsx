@@ -30,9 +30,11 @@ export default function ProfileSteps({ templates, defaultTemplateId }: { templat
 
   return (
     <div>
+      {/* Clearer wording (Nov 22, Cecilia Ye, NMU dry-run feedback: "Profile" was confusing). */}
+      <p className="small muted" style={{ marginTop: 0 }}>Which list of tasks this site needs, for example YMCA or NonYMCA. <a href="/templates">See or edit the task templates</a></p>
       <select id="templateId" name="templateId" required value={templateId} onChange={(e) => changeTemplate(e.target.value)}>
-        <option value="" disabled>Choose a profile…</option>
-        <option value="none">No profile (empty project, add tasks yourself)</option>
+        <option value="" disabled>Choose a task template…</option>
+        <option value="none">No template (empty project, add tasks yourself)</option>
         {templates.map((t) => (
           <option key={t.id} value={t.id}>{t.name} ({t.stepCount} steps)</option>
         ))}
