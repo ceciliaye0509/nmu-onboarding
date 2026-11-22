@@ -107,6 +107,10 @@ export default async function UsersPage({
       {/* Each person is one row; "Edit" opens their form in a full-width row underneath,
           so the fields are not squeezed into the Name column (Nov 22, Cecilia Ye). */}
       <table className="users-table">
+        <colgroup>
+          <col style={{ width: "15%" }} /><col style={{ width: "22%" }} /><col style={{ width: "10%" }} />
+          <col style={{ width: "15%" }} /><col style={{ width: "20%" }} /><col style={{ width: "8%" }} /><col style={{ width: "10%" }} />
+        </colgroup>
         <thead>
           <tr><th>Name</th><th>Email</th><th>Access</th><th>Job title</th><th>Reports to</th><th>Status</th><th></th></tr>
         </thead>
@@ -115,7 +119,7 @@ export default async function UsersPage({
             <Fragment key={u.id}>
               <tr id={u.id} className={u.active ? (open === u.id ? "row-editing" : "") : "muted"}>
                 <td><strong>{u.name}</strong>{u.id === viewer.id ? <span className="muted small"> (you)</span> : null}</td>
-                <td className="small">{u.email || <span className="muted">No email (cannot sign in)</span>}</td>
+                <td className="small email-cell" title={u.email || undefined}>{u.email || <span className="muted">No email (cannot sign in)</span>}</td>
                 <td>{u.userType || "—"}</td>
                 <td>{u.roleIds.map((id) => roleName.get(id) || "Unknown job title").join(", ") || "—"}</td>
                 <td>
