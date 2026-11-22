@@ -7,8 +7,10 @@ import LoadError from "../_components/load-error";
 import { createRole, createUser, deleteRole, renameRole, updateUser } from "./actions";
 import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
+import SubmitButton from "@/app/_components/submit-button";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Users" };
 
 // Users page (Admin only, Nov 11, Carmen): add people, change their access,
 // job titles and email, and deactivate them. Nobody is deleted here.
@@ -94,12 +96,12 @@ export default async function UsersPage({
       {saved && <Toast>{saved}</Toast>}
       {error && <div className="error" role="alert">{error}</div>}
 
-      <details className="overdue-details">
+      <details className="fold">
         <summary>Add a user</summary>
         <form action={createUser} className="user-form">
           {fields()}
           <div className="user-form-actions">
-            <button type="submit" className="button-primary" disabled={blocked}>Add user</button>
+            <SubmitButton disabled={blocked} pendingText="Adding…">Add user</SubmitButton>
           </div>
         </form>
       </details>
@@ -108,8 +110,8 @@ export default async function UsersPage({
           so the fields are not squeezed into the Name column (Nov 22, Cecilia Ye). */}
       <table className="users-table">
         <colgroup>
-          <col style={{ width: "15%" }} /><col style={{ width: "22%" }} /><col style={{ width: "10%" }} />
-          <col style={{ width: "15%" }} /><col style={{ width: "20%" }} /><col style={{ width: "8%" }} /><col style={{ width: "10%" }} />
+          <col className="c-name" /><col className="c-email" /><col className="c-access" />
+          <col className="c-job" /><col className="c-reports" /><col className="c-status" /><col className="c-edit" />
         </colgroup>
         <thead>
           <tr><th>Name</th><th>Email</th><th>Access</th><th>Job title</th><th>Reports to</th><th>Status</th><th></th></tr>
@@ -132,8 +134,8 @@ export default async function UsersPage({
                 <td>{u.active ? "Active" : "Inactive"}</td>
                 <td className="num">
                   {open === u.id
-                    ? <Link href="/users" className="button-secondary">Close</Link>
-                    : <Link href={`/users?open=${u.id}#${u.id}`} className="button-secondary">Edit</Link>}
+                    ? <Link href="/users" className="button-secondary button-small">Close</Link>
+                    : <Link href={`/users?open=${u.id}#${u.id}`} className="button-secondary button-small">Edit</Link>}
                 </td>
               </tr>
               {open === u.id && (
@@ -143,7 +145,7 @@ export default async function UsersPage({
                       <input type="hidden" name="userId" value={u.id} />
                       {fields(u)}
                       <div className="user-form-actions">
-                        <button type="submit" className="button-primary" disabled={blocked}>Save {u.name}</button>
+                        <SubmitButton disabled={blocked}>Save {u.name}</SubmitButton>
                         <Link href="/users" className="button-secondary">Cancel</Link>
                       </div>
                     </form>
@@ -155,7 +157,7 @@ export default async function UsersPage({
         </tbody>
       </table>
 
-      <details className="overdue-details">
+      <details className="fold">
       <summary>Job titles</summary>
       <p className="muted">
         A job title says who a task is for (for example Program Manager). Template steps and tasks are assigned to job
@@ -164,7 +166,7 @@ export default async function UsersPage({
       </p>
       <form action={createRole} className="inline-form">
         <input name="roleName" required maxLength={100} placeholder="New job title" aria-label="New job title" />
-        <button type="submit" className="button-primary" disabled={blocked}>Add job title</button>
+        <SubmitButton disabled={blocked} pendingText="Adding…">Add job title</SubmitButton>
       </form>
       <table>
         <thead>
@@ -180,13 +182,13 @@ export default async function UsersPage({
                 <form action={renameRole} className="inline-form">
                   <input type="hidden" name="roleId" value={r.id} />
                   <input name="roleName" required maxLength={100} defaultValue={r.name} aria-label={`New name for ${r.name}`} />
-                  <button type="submit" className="button-secondary" disabled={blocked}>Rename</button>
+                  <SubmitButton className="button-secondary button-small" disabled={blocked}>Rename</SubmitButton>
                 </form>
               </td>
               <td>
                 <form action={deleteRole}>
                   <input type="hidden" name="roleId" value={r.id} />
-                  <button type="submit" className="button-secondary" disabled={blocked}>Delete</button>
+                  <SubmitButton className="button-danger button-small" disabled={blocked} pendingText="Deleting…">Delete</SubmitButton>
                 </form>
               </td>
             </tr>

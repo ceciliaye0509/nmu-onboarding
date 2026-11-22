@@ -7,6 +7,7 @@ import LoadError from "../_components/load-error";
 import SyncForm from "./sync-form";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Calendar sync" };
 
 // Google Calendar sync (Admin only, Nov 19, Bonnie). Shows who gets calendar
 // events, what each person needs to do once, and a "Sync calendars now" button.

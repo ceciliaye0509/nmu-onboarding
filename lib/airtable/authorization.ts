@@ -16,7 +16,7 @@ export async function freshViewerAndUsers() {
   if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose a user from Viewing as first.");
   const users = (await listAllRecords(TABLES.users)).map(toAppUser);
   const viewer = users.find(u => u.id === viewerId);
-  if (!viewer?.active || !viewer.userType) throw new Error("This user is not active or has no valid user type.");
+  if (!viewer?.active || !viewer.userType) throw new Error("This user is not active or has no access type set (Admin, Leadership or Staff).");
   return { viewer, users, managementUsers: users };
 }
 

@@ -9,6 +9,6 @@ export default function CreateButton() {
     <button type="submit" className="button-primary" disabled={pending}>
       {pending ? "Creating the project and its tasks…" : "Create project and tasks"}
     </button>
-    {pending && <p className="small muted" role="status">This can take 10–20 seconds for a full profile. Please keep this page open.</p>}
+    {pending && <p className="small muted" role="status">This can take 10–20 seconds for a full task template. Please keep this page open.</p>}
   </>;
 }

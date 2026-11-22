@@ -74,7 +74,7 @@ export function findSameProject(sessions: SessionInfo[], request: ProjectRequest
 export function pickSteps(steps: StepInfo[], chosenIds: string[]): StepInfo[] {
   const known = new Set(steps.map((s) => s.id));
   if (chosenIds.some((id) => !known.has(id))) {
-    throw new Error("A chosen step is not part of this profile. Reload the page and try again. Nothing was created.");
+    throw new Error("A chosen step is not part of this task template. Reload the page and try again. Nothing was created.");
   }
   const chosen = new Set(chosenIds);
   return steps.filter((s) => chosen.has(s.id));

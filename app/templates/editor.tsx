@@ -9,7 +9,7 @@ function Controls({ blocked, children }: { blocked: boolean; children: ReactNode
   const { pending } = useFormStatus();
   return <fieldset disabled={blocked || pending} className="template-controls">
     {children}
-    <button className="button-primary" type="submit">{pending ? "Saving template…" : "Save template"}</button>
+    <button className="button-primary" type="submit" disabled={pending}>{pending ? "Saving template…" : "Save template"}</button>
   </fieldset>;
 }
 export default function TemplateEditor({ template, initial, roles, categories, blocked }: { template?: EditableTemplate; initial?: { name: string; steps: TemplateStep[] }; roles: TemplateRole[]; categories: string[]; blocked: boolean }) {
@@ -79,7 +79,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
           onDragOver={e => { if (dragKey.current) { e.preventDefault(); setOverKey(step.key); } }}
           onDrop={e => { e.preventDefault(); if (dragKey.current) moveTo(dragKey.current, step.key); endDrag(); }}
           onDragEnd={endDrag}
-          style={{ ...(armed === step.key ? { cursor: "grabbing", opacity: 0.7 } : {}), ...(overKey === step.key && dragKey.current && dragKey.current !== step.key ? { outline: "2px dashed #2b2a7e" } : {}) }}>
+          className={[armed === step.key && "dragging", overKey === step.key && dragKey.current && dragKey.current !== step.key && "drop-target"].filter(Boolean).join(" ") || undefined}>
           <div className="template-step-heading" onPointerDown={() => startHold(step.key)} onPointerUp={cancelHold} onPointerLeave={() => { if (!dragKey.current) cancelHold(); }}>
             <button className="button-secondary step-title" type="button" aria-expanded={expanded === step.key} onClick={() => setExpanded(expanded === step.key ? null : step.key)}>{index + 1}. {step.name || "New step"}</button>
             <div className="template-step-tools">
@@ -95,7 +95,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
               <label>Task type<input list="template-categories" maxLength={80} placeholder="Select or type a new type" value={step.category} onChange={e => update(step.key, { category: e.target.value })} /></label>
             </div>
             <label>Description<textarea rows={3} maxLength={10000} value={step.description} onChange={e => update(step.key, { description: e.target.value })} /></label>
-            <fieldset className="template-roles"><legend>Assigned roles</legend>{roles.map(role => <label key={role.id}><input type="checkbox" checked={step.roleIds.includes(role.id)} onChange={e => update(step.key, { roleIds: e.target.checked ? [...step.roleIds, role.id] : step.roleIds.filter(id => id !== role.id) })} />{role.name}</label>)}</fieldset>
+            <fieldset className="template-roles"><legend>Job titles (who does this step)</legend>{roles.map(role => <label key={role.id}><input type="checkbox" checked={step.roleIds.includes(role.id)} onChange={e => update(step.key, { roleIds: e.target.checked ? [...step.roleIds, role.id] : step.roleIds.filter(id => id !== role.id) })} />{role.name}</label>)}</fieldset>
             {step.dependencyKeys.length > 0 && <p className="small muted">{step.dependencyKeys.length} existing dependency link(s) will be preserved.</p>}
           </div>}
         </li>)}

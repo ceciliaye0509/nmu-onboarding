@@ -32,7 +32,7 @@ export function SingleTaskForm({ projectId, defaultOwnerId, users, categories, p
         </div>
         <datalist id="extra-task-types">{[...new Set([...DEFAULT_CATEGORIES, ...categories])].filter(Boolean).map(value => <option key={value} value={value} />)}</datalist>
         <p><label>Initial note (optional)<textarea name="note" rows={3} maxLength={10000} value={draft.note} onChange={e => setDraft(current => ({ ...current, note: e.target.value }))} /></label></p>
-        <button type="submit" className="button-primary">{pending ? "Adding task…" : "Add task"}</button>
+        <button type="submit" className="button-primary" disabled={pending}>{pending ? "Adding task…" : "Add task"}</button>
       </fieldset>
     </form>
   </>;
@@ -55,13 +55,13 @@ export function BulkStepsForm({ projectId, defaultOwnerId, users, presets }: Add
         <fieldset className="template-controls" disabled={bulkPending}>
           <label>Search steps<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type to filter the list" /></label>
           <p className="small">{picked.size} selected.{" "}
-            <button type="button" className="button-secondary" onClick={() => setPicked(current => new Set([...current, ...shown.map(p => p.id)]))}>Select all shown</button>{" "}
-            <button type="button" className="button-secondary" onClick={() => setPicked(new Set())}>Clear</button></p>
-          <div style={{ maxHeight: "20rem", overflowY: "auto", border: "1px solid #ccc", borderRadius: 8, padding: "0.5rem 0.75rem" }}>
-            {shown.map(p => <label key={p.id} style={{ display: "block", padding: "0.15rem 0" }}><input type="checkbox" checked={picked.has(p.id)} onChange={() => toggle(p.id)} /> {p.label}{p.dueDate ? <span className="muted small"> · due {p.dueDate}</span> : null}</label>)}
+            <button type="button" className="button-secondary button-small" onClick={() => setPicked(current => new Set([...current, ...shown.map(p => p.id)]))}>Select all shown</button>{" "}
+            <button type="button" className="button-secondary button-small" onClick={() => setPicked(new Set())}>Clear</button></p>
+          <div className="check-list">
+            {shown.map(p => <label key={p.id}><input type="checkbox" checked={picked.has(p.id)} onChange={() => toggle(p.id)} /> {p.label}{p.dueDate ? <span className="muted small"> · due {p.dueDate}</span> : null}</label>)}
           </div>
           <label>Owner for all of them<select name="ownerId" defaultValue={defaultOwnerId} required>{users.map(u => <option value={u.id} key={u.id}>{u.name}</option>)}</select></label>
-          <button type="submit" className="button-primary" disabled={picked.size === 0}>{bulkPending ? "Adding tasks…" : `Add ${picked.size} task(s)`}</button>
+          <button type="submit" className="button-primary" disabled={picked.size === 0 || bulkPending}>{bulkPending ? "Adding tasks…" : `Add ${picked.size} task(s)`}</button>
         </fieldset>
       </form>
   </>;

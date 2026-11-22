@@ -9,6 +9,7 @@ import DeleteTemplateButton from "./delete-template-button";
 import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Task templates" };
 export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ id?: string; saved?: string; copy?: string }> }) {
   const params = await searchParams;
   let data;

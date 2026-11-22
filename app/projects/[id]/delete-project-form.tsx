@@ -9,11 +9,11 @@ export default function DeleteProjectForm({ projectId, projectName, total, compl
   return <div className="template-editor">
     <form action={action}>
       <p><strong>This permanently deletes the project and all {total} of its tasks</strong>, including {completed} completed task(s) and {withNotes} task(s) with notes. It cannot be undone from this app.</p>
-      <p className="small muted">The location (site) is kept, because other projects can use it. If only the location is wrong, use Edit location instead.</p>
+      <p className="small muted">The location (site) is kept, because other projects can use it. If only the location is wrong, change it under Project details instead.</p>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <input type="hidden" name="projectId" value={projectId} />
       <label>Type <strong>delete</strong> to confirm <input name="confirmation" autoComplete="off" placeholder="delete" value={typed} onChange={e => setTyped(e.target.value)} /></label>
-      <button className="button-secondary" type="submit" disabled={pending || !confirmationMatches(typed)}>{pending ? "Deleting…" : `Delete ${projectName} and its ${total} task(s)`}</button>
+      <button className="button-danger" type="submit" disabled={pending || !confirmationMatches(typed)}>{pending ? "Deleting…" : `Delete ${projectName} and its ${total} task(s)`}</button>
     </form>
   </div>;
 }

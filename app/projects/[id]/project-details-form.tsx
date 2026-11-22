@@ -28,7 +28,7 @@ export default function ProjectDetailsForm({ projectId, program, state, city, cu
       {shift !== 0
         ? <p className="notice" role="status">{openTasks} open task(s) will move {describeShift(shift)}. {completedTasks} completed task(s) will keep their dates.</p>
         : <p className="small muted">Changing Day 1 moves every open task&apos;s due date by the same number of days. Completed tasks keep their dates. Changing the location does not change any task.</p>}
-      <button className="button-primary" type="submit">{pending ? "Saving…" : "Save changes"}</button>
+      <button className="button-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>
     </fieldset>
   </form>;
 }

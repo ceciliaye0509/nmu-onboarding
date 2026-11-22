@@ -15,8 +15,20 @@ import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
 import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
+import Breadcrumbs from "@/app/_components/breadcrumbs";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const data = await loadAppData();
+    return { title: data.projects.find((p) => p.id === id)?.name || "Project" };
+  } catch {
+    return { title: "Project" };
+  }
+}
 
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; skipped?: string; added?: string; moved?: string; kept?: string; shift?: string; loc?: string; show?: string }> }) {
   const { id } = await params;
@@ -47,8 +59,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const addProps = owners.length ? { projectId: id, defaultOwnerId: owners.find(u => u.id === viewer.id)?.id || owners[0].id, users: owners.map(u => ({ id: u.id, name: u.name })), categories: tasks.map(t => t.category), presets, ownTasksOnly: viewer.userType === "Staff" } : null;
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
-    <p><Link href={canOpenProjectsPage(viewer) ? "/projects" : "/my-work"}>← {canOpenProjectsPage(viewer) ? "Projects" : "My work"}</Link></p>
-    <h2>{project.name}</h2>
+    <Breadcrumbs items={[canOpenProjectsPage(viewer) ? { label: "Projects", href: "/projects" } : { label: "My work", href: "/my-work" }]} />
+    <h2 className="title-name">{project.name}</h2>
     {saved === "details" && <Toast>
       {loc === "1" ? "Location updated. " : ""}
       {shift ? `Day 1 changed: ${Number(moved) || 0} open task(s) moved ${describeShift(Number(shift) || 0)}; ${Number(kept) || 0} completed task(s) kept their dates.` : ""}
@@ -81,7 +93,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
     <FilteredTasks key={`${viewer.id}:${id}`} tasks={tasks} today={data.today} showProject={false} showCompleted scope="project tasks" startWithOverdue={show === "overdue"} />
     <section><h3>Notes and completion history</h3>
-      {history.length ? history.map(task => <details className="overdue-details" key={task.id}>
+      {history.length ? history.map(task => <details className="fold" key={task.id}>
         <summary>{task.name}{task.completedDate ? ` · Done ${formatDate(task.completedDate)}` : " · Notes"}</summary>
         {task.completedDate && <p>Completed on {formatDate(task.completedDate)}{task.completedByName ? ` by ${task.completedByName}` : ""}.</p>}
         {task.notes && <p className="notes prewrap">{task.notes}</p>}

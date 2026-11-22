@@ -209,7 +209,7 @@ async function readAppData(read: (tableId: string) => Promise<AirtableRecord[]>)
       ownerIds,
       ownerNames: ownerIds.map((id) => userName.get(id) || "Unknown user"),
       assignedRoleIds,
-      assignedRoleNames: assignedRoleIds.map((id) => roleName.get(id) || "Unknown role"),
+      assignedRoleNames: assignedRoleIds.map((id) => roleName.get(id) || "Unknown job title"),
       assignedUserTypes: fieldIds(r.fields, F.work.assignedUserType),
       program: project?.program || "",
       state: project?.state || "",
@@ -224,7 +224,7 @@ async function readAppData(read: (tableId: string) => Promise<AirtableRecord[]>)
 
   tasks.sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
 
-  const roles = roleRecords.map((r) => ({ id: r.id, name: roleName.get(r.id) || "Unnamed role" }));
+  const roles = roleRecords.map((r) => ({ id: r.id, name: roleName.get(r.id) || "Unnamed job title" }));
   return { today, users, roles, projects, tasks };
 }
 

@@ -72,17 +72,17 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
       if (!items.length) return null;
       const open = isOpen(section.status);
       return <section key={section.status} className={section.className}>
-        <h3>{section.title} ({items.length}) <button type="button" className="button-secondary task-done-toggle" onClick={() => toggle(section.status)} aria-expanded={open}>{open ? "Hide" : "Show"}</button></h3>
+        <h3>{section.title} ({items.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => toggle(section.status)} aria-expanded={open}>{open ? "Hide" : "Show"}</button></h3>
         {open && <>
           <div className="template-table-wrap"><TaskTable tasks={rowsOf(section.status, items)} today={today} showProject={showProject} /></div>
-          {items.length > ROWS && <button type="button" className="button-secondary show-all" onClick={() => setShowAll(current => ({ ...current, [section.status]: !current[section.status] }))}>{showAll[section.status] ? `Show the first ${ROWS}` : `Show all ${items.length}`}</button>}
+          {items.length > ROWS && <button type="button" className="button-secondary button-small show-all" onClick={() => setShowAll(current => ({ ...current, [section.status]: !current[section.status] }))}>{showAll[section.status] ? `Show the first ${ROWS}` : `Show all ${items.length}`}</button>}
         </>}
       </section>;
     })}
-    <section className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
+    <section className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
       {doneVisible && (completed.length ? <>
         <div className="template-table-wrap"><TaskTable tasks={rowsOf("done", completed)} today={today} showProject={showProject} /></div>
-        {completed.length > ROWS && <button type="button" className="button-secondary show-all" onClick={() => setShowAll(current => ({ ...current, done: !current.done }))}>{showAll.done ? `Show the first ${ROWS}` : `Show all ${completed.length}`}</button>}
+        {completed.length > ROWS && <button type="button" className="button-secondary button-small show-all" onClick={() => setShowAll(current => ({ ...current, done: !current.done }))}>{showAll.done ? `Show the first ${ROWS}` : `Show all ${completed.length}`}</button>}
       </> : <p className="muted">No completed tasks match these filters.</p>)}
     </section>
   </>;

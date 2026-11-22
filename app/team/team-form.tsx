@@ -25,10 +25,10 @@ export default function TeamForm({ leaderId, revision, staff, blocked }: {
     {selected.map(id => <input key={id} type="hidden" name="staffId" value={id} />)}
     <fieldset className="template-controls" disabled={blocked || pending}>
       {team.length === 0 && <p className="empty">No staff on this team yet. Add someone below.</p>}
-      <ul className="team-members" style={{ listStyle: "none", padding: 0 }}>
-        {team.map(s => <li key={s.id} style={{ display: "flex", gap: "0.75rem", alignItems: "center", padding: "0.25rem 0" }}>
+      <ul className="team-members">
+        {team.map(s => <li key={s.id}>
           <span>{s.name}{!s.active && " (Inactive)"}</span>
-          <button type="button" className="button-secondary" onClick={() => setSelected(current => current.filter(id => id !== s.id))}>Remove from my team</button>
+          <button type="button" className="button-secondary button-small" onClick={() => setSelected(current => current.filter(id => id !== s.id))}>Remove from my team</button>
         </li>)}
       </ul>
       {others.length > 0 && <p>
@@ -42,7 +42,7 @@ export default function TeamForm({ leaderId, revision, staff, blocked }: {
       {removed.length > 0 && <p className="notice" role="status">After you save, {removed.join(", ")} will no longer be on this team, so this leader <strong>will no longer be able to edit their tasks</strong>. Nothing is deleted, the tasks and their assignments stay as they are, and everyone can still see every task.</p>}
       {added > 0 && <p className="small muted">{added} person(s) will be added.</p>}
       <p className="small muted">One staff member can have several leaders. Other leaders&apos; lists are preserved.</p>
-      <button type="submit" className="button-primary">{pending ? "Saving team…" : "Save team"}</button>
+      <button type="submit" className="button-primary" disabled={pending}>{pending ? "Saving team…" : "Save team"}</button>
     </fieldset>
   </form>;
 }

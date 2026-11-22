@@ -18,7 +18,7 @@ function string(value: unknown, label: string, max: number, required = false): s
   return value.trim();
 }
 function strings(value: unknown): string[] {
-  if (!Array.isArray(value) || value.some(v => typeof v !== "string")) throw new Error("Invalid role or dependency selection.");
+  if (!Array.isArray(value) || value.some(v => typeof v !== "string")) throw new Error("Invalid job title or dependency selection.");
   return [...new Set(value)] as string[];
 }
 export function validateTemplate(value: unknown, roleIds: Set<string>, dependencyIds: Set<string>): TemplateDraft {
@@ -32,7 +32,7 @@ export function validateTemplate(value: unknown, roleIds: Set<string>, dependenc
     const s = raw as Record<string, unknown>;
     if (typeof s.days !== "number" || !Number.isInteger(s.days) || Math.abs(s.days) > 36500) throw new Error(`Step ${index + 1}: Days must be a whole number between -36500 and 36500.`);
     const roles = strings(s.roleIds);
-    if (roles.some(id => !roleIds.has(id))) throw new Error(`Step ${index + 1}: a selected role no longer exists. Reload before saving.`);
+    if (roles.some(id => !roleIds.has(id))) throw new Error(`Step ${index + 1}: a selected job title no longer exists. Reload before saving.`);
     return { key: string(s.key, "Step key", 100, true), name: string(s.name, `Step ${index + 1} name`, 300, true), description: string(s.description, "Description", 10000), days: s.days, roleIds: roles, category: string(s.category, "Task type", 80), dependencyKeys: strings(s.dependencyKeys) };
   });
   const keys = new Set(steps.map(s => s.key));
@@ -79,7 +79,7 @@ export const PROTECTED_TEMPLATE_NAMES = ["nonymca", "ymca"];
 
 /** Why a template cannot be deleted, or "" if it can. */
 export function templateDeletionBlockedReason(input: { name: string; projectCount: number; usedStepCount: number }): string {
-  if (PROTECTED_TEMPLATE_NAMES.includes(input.name.trim().toLowerCase())) return "This is a standard profile, so it cannot be deleted here.";
+  if (PROTECTED_TEMPLATE_NAMES.includes(input.name.trim().toLowerCase())) return "This is a standard task template, so it cannot be deleted here.";
   if (input.projectCount > 0) return `${input.projectCount} project(s) use this template. Delete or change them first. Nothing was deleted.`;
   if (input.usedStepCount > 0) return `${input.usedStepCount} of its steps are still linked to tasks in a project. Nothing was deleted.`;
   return "";

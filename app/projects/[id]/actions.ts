@@ -97,7 +97,7 @@ async function applyLocation(projectId: string, form: FormData): Promise<boolean
       siteIds: fieldIds(r.fields, FIELDS.session.site), templateIds: fieldIds(r.fields, FIELDS.session.template),
     }));
     const clash = findSameProject(sessions, { siteId: existing.id, templateId: fieldIds(session.fields, FIELDS.session.template)[0] || "", startDate: fieldString(session.fields, FIELDS.session.startDate) });
-    if (clash.length > 0) throw new Error("Another project already has that location, profile and Day 1. Nothing was changed.");
+    if (clash.length > 0) throw new Error("Another project already has that location, task template and Day 1. Nothing was changed.");
   }
   const { siteId } = await resolveSite(loc, form.get("confirmNew") === "on");
   await updateRecord(TABLES.session, projectId, { [FIELDS.session.site]: [siteId] });
@@ -226,7 +226,7 @@ async function applyDayOne(projectId: string, form: FormData): Promise<{ moved: 
   }));
   const siteId = fieldIds(session.fields, S.site)[0] || "";
   if (siteId && findSameProject(sessions, { siteId, templateId: fieldIds(session.fields, S.template)[0] || "", startDate: newDayOne }).length > 0) {
-    throw new Error("Another project already has this location, profile and Day 1. Nothing was changed.");
+    throw new Error("Another project already has this location, task template and Day 1. Nothing was changed.");
   }
 
   const work = (await listAllRecords(TABLES.work)).filter(r => fieldIds(r.fields, W.session).includes(projectId));

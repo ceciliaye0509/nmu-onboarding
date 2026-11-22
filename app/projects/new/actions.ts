@@ -55,7 +55,7 @@ export async function createProject(formData: FormData) {
     if (blocked) throw new Error(blocked);
     await requireAdmin();
     if ((templateId && !RECORD_ID.test(templateId)) || !profileChoice || !startDate) {
-      throw new Error("Choose a profile (or “No profile”) and enter Day 1 as MM/DD/YYYY.");
+      throw new Error("Choose a task template (or “No template”) and enter Day 1 as MM/DD/YYYY.");
     }
     if (stepIds && stepIds.some((id) => !RECORD_ID.test(id))) throw new Error("A chosen step is not valid. Reload the page and try again.");
 
