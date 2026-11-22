@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getViewer, leaderManagesTask } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { matrixRevision, teamRevision } from "@/lib/team-management";
@@ -14,6 +15,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   let data;
   try { data = await loadAppData(); } catch (error) { return <LoadError error={error} />; }
   const viewer = await getViewer(data.users);
+  // Admins edit Reports to on the Users page now (Nov 22, Cecilia Ye).
+  if (viewer?.userType === "Admin") redirect("/users");
   if (!viewer || (viewer.userType !== "Admin" && viewer.userType !== "Leadership")) return <main><h2>Who manages whom</h2><p>Only Admin and Leadership users can manage staff teams.</p></main>;
   const leaders = data.users.filter(u => u.active && u.userType === "Leadership");
   const leader = viewer.userType === "Leadership" ? viewer : leaders.find(u => u.id === params.leaderId) || leaders[0];

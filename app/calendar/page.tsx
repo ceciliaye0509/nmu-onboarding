@@ -62,7 +62,7 @@ export default async function CalendarPage() {
 
     <h3>People</h3>
     <table>
-      <thead><tr><th>Person</th><th>User type</th><th>Google Calendar (email)</th><th className="num">Tasks with a due date</th></tr></thead>
+      <thead><tr><th>Person</th><th>Access</th><th>Google Calendar (email)</th><th className="num">Tasks with a due date</th></tr></thead>
       <tbody>
         {people.map((p) => <tr key={p.id}>
           <td>{p.name}</td>

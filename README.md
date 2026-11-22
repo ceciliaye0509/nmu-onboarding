@@ -20,7 +20,7 @@ Open [http://localhost:3000](http://localhost:3000), pick a role from **Viewing 
 - `/projects/new`: create a project and its tasks from a profile (Admin only, opened with **+ Create a project** on the Projects page; works in local development only until sign-in is added)
 - `/projects/[id]`: project tasks, notes and completion history, subject to project access. Admins can permanently delete the project and its tasks (local development only)
 - `/templates`: create templates and edit, remove or reorder steps (Admin only; saving is local development only until sign-in is added)
-- `/users`: Admin only. Add users, change their email, user type, roles and status (Active or Inactive). Nobody is deleted; an Admin cannot deactivate or change themselves, and one active Admin always remains. Below the users, Admins add, rename or delete roles (a role in use cannot be deleted). Saving is local development only.
+- `/users`: Admin only. Add users, change their email, access (user type), job titles (roles), who they report to (Staff only) and status (Active or Inactive). Nobody is deleted; an Admin cannot deactivate or change themselves, and one active Admin always remains. Below the users, Admins add, rename or delete roles (a role in use cannot be deleted). Saving is local development only.
 - `/team`: Leadership's own Staff list and team tasks; Admin can manage any Leadership list. Saving is local development only.
 - `/calendar`: Admin only. Google Calendar sync: who gets calendar events, how each person connects their calendar, and **Sync calendars now**. See [Google Calendar setup](docs/google-calendar-setup.md).
 

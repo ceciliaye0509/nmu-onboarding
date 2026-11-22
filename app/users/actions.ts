@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { managersAfterEdit } from "@/lib/team-management";
 import { redirect } from "next/navigation";
 import { freshViewerAndUsers, requireLocalManagement } from "@/lib/airtable/authorization";
 import { createRecords, deleteRecords, fieldIds, fieldString, listAllRecords, updateRecord } from "@/lib/airtable/client";
@@ -32,6 +33,14 @@ async function freshAdminContext() {
   return { viewer, users, roleIds };
 }
 
+// Reports to (Nov 22, Cecilia Ye): Admins pick a Staff member's leaders on the
+// Users page instead of a separate "Who manages whom" grid. Saved in Users >
+// Managed By; only Leadership ids change, anything else in the field is kept.
+function reportsTo(form: FormData, users: { id: string; active: boolean; userType: string }[], current: string[]): string[] {
+  const leaderIds = users.filter((u) => u.active && u.userType === "Leadership").map((u) => u.id);
+  return managersAfterEdit(current, leaderIds, form.getAll("reportsTo").map(String));
+}
+
 function toFields(input: UserInput) {
   const U = FIELDS.users;
   return {
@@ -54,7 +63,8 @@ export async function createUser(form: FormData) {
     const { viewer, users, roleIds } = await freshAdminContext();
     const input = validateUserInput(readInput(form), { users, roleIds });
     checkAdminProtection(viewer.id, users, "", input);
-    await createRecords(TABLES.users, [toFields(input)]);
+    const managedBy = input.userType === "Staff" ? reportsTo(form, users, []) : [];
+    await createRecords(TABLES.users, [{ ...toFields(input), ...(managedBy.length ? { [FIELDS.users.managedBy]: managedBy } : {}) }]);
     name = `${input.firstName} ${input.lastName}`.trim();
   } catch (error) {
     back({ error: error instanceof Error ? error.message : "Could not add this user." });
@@ -73,7 +83,9 @@ export async function updateUser(form: FormData) {
     if (!users.some((u) => u.id === userId)) throw new Error("This user no longer exists. Reload the page.");
     const input = validateUserInput(readInput(form), { users, roleIds, editingId: userId });
     checkAdminProtection(viewer.id, users, userId, input);
-    await updateRecord(TABLES.users, userId, toFields(input));
+    const current = users.find((u) => u.id === userId)?.managedByIds || [];
+    const managedBy = input.userType === "Staff" ? { [FIELDS.users.managedBy]: reportsTo(form, users, current) } : {};
+    await updateRecord(TABLES.users, userId, { ...toFields(input), ...managedBy });
     name = `${input.firstName} ${input.lastName}`.trim();
   } catch (error) {
     back({ error: error instanceof Error ? error.message : "Could not save this user.", open: userId });

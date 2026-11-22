@@ -82,7 +82,7 @@ export default async function RootLayout({
             version with sample data. Remove before handoff, with the sample data
             (docs/sample-data.md). */}
         <p className="test-site-notice" role="note">
-          Test version: every project, person and task here is sample data. Use &ldquo;Viewing as&rdquo; at the top right to try each role.
+          Test version: every project, person and task here is sample data. Use &ldquo;Viewing as&rdquo; at the top right to try each job title.
         </p>
         {children}
       </body>

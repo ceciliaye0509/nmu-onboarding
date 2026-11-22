@@ -8,9 +8,8 @@ import { useEffect, useRef, useState } from "react";
 // pages themselves still check permissions on the server.
 // Each item has a one-line note so it is clear what the page is for (Nov 19, Cecilia Ye).
 const LINKS = [
-  { href: "/users", label: "Users", note: "Add people, change user type, roles or status" },
+  { href: "/users", label: "Users", note: "People, their access, job title and who they report to" },
   { href: "/templates", label: "Task templates", note: "The task list for each site type" },
-  { href: "/team", label: "Who manages whom", note: "Which Leadership can update which Staff's tasks" },
   { href: "/calendar", label: "Calendar sync", note: "Put tasks on people's Google Calendars" },
 ];
 

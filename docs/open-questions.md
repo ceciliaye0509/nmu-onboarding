@@ -49,7 +49,7 @@ Each item has a status:
   - A user's roles are matched by Role record ID: Users → Roles against Work → Assigned Roles.
   - ~~Leadership can add notes to any task.~~ Replaced Nov 6–7: Leadership can open every task and edits (including notes) their own tasks and their managed Staff's tasks (questions 13–15).
   - "Unassigned" on Projects means an open task with no Owner, no Assigned Roles and no Assigned User Type, so nobody sees it on My work.
-  - "Assigned to" lists people first, then roles, then user types. User types are shown as e.g. "Staff (user type)" so they are not mistaken for roles.
+  - "Assigned to" lists people first, then roles, then user types. User types are shown as e.g. "All Staff" so they are not mistaken for job titles (until Nov 22: "Staff (user type)").
   - Due date order: Work → Due Date (Saved), then Day 1 − the Step's Days, then the Due Date formula.
   - The task page no longer shows the Step's default roles. It shows what the task itself is assigned to, because that is what decides who sees it.
 
