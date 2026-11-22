@@ -31,6 +31,20 @@
   --text-base: 15px; /* body text */
   --text-lg: 20px; /* page titles (uppercase) */
   --text-xl: 24px; /* names as titles (task, project), summary numbers */
+
+  /* Motion: short, and only to show that something changed (opened, saved, done). */
+  --motion-fast: 150ms;
+  --motion: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* People who ask their computer for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 * {
@@ -562,7 +576,7 @@ a.button-danger {
   background: var(--white);
   border: 1px solid var(--navy);
   color: var(--navy);
-  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out, color var(--motion-fast) ease-out;
 }
 
 button:hover,
@@ -835,3 +849,20 @@ table.facts-edit td input:not([type="checkbox"]) { width: 100%; max-width: 480px
 .inline { display: inline; }
 table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+
+/* ================================================================
+   Sections for the Nov 23–29 work. Add your styles under your own
+   heading only, so pull requests do not clash in this file.
+   ================================================================ */
+
+/* ---- Calendar (Bonnie) ---- */
+
+
+
+/* ---- Projects, templates and create project (Carmen) ---- */
+
+
+
+/* ---- Task page, My work and page states (Yurun) ---- */
+
+
