@@ -23,7 +23,7 @@ export default function TaskEditForm({ task, users, categories }: {
         <datalist id="edit-task-types">{[...new Set([...DEFAULT_CATEGORIES, ...categories])].filter(Boolean).map(value => <option key={value} value={value} />)}</datalist>
         <p className="team-members"><label><input type="checkbox" name="replaceAssignments" checked={replace} onChange={e => setReplace(e.target.checked)} />Replace current assignments</label></p>
         {replace && <fieldset className="template-roles"><legend>New task owners</legend>
-          <p className="small muted">This replaces the current people, roles and user types with the selected owners.</p>
+          <p className="small muted">This replaces the current people, job titles and access groups with the selected owners.</p>
           {users.map(u => <label key={u.id}><input type="checkbox" name="ownerIds" value={u.id} />{u.name}</label>)}
         </fieldset>}
         <button type="submit" className="button-primary">{pending ? "Saving task…" : "Save task details"}</button>

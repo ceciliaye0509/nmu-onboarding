@@ -52,7 +52,7 @@ export default async function MyWorkPage({
     <main>
       <h2>My work: {viewer.name}</h2>
       <p className="muted">
-        Open tasks assigned to you (directly, through your role or your user type) across all active projects, earliest first.
+        Open tasks assigned to you (directly, through your job title, or to everyone with your access) across all active projects, earliest first.
       </p>
 
       <div className="summary">

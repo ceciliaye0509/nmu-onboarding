@@ -32,10 +32,10 @@ export default function ViewAsSelect({
         onChange={(e) => change(e.target.value)}
         title={current ? `Shown as ${current.userName}` : undefined}
       >
-        <option value="">Choose a role…</option>
+        <option value="">Choose a job title…</option>
         {options.map((o) => (
           <option key={o.roleId} value={o.userId} disabled={!o.userId}>
-            {o.roleName} ({o.userId ? o.userType || "no user type" : "no active user"})
+            {o.roleName} ({o.userId ? o.userType || "no access set" : "no active user"})
           </option>
         ))}
       </select>

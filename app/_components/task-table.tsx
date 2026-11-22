@@ -6,13 +6,13 @@ import { daysBetween, formatDate } from "@/lib/dates";
 /**
  * Everyone a task is assigned to: people (Owner), then roles (Assigned Roles),
  * then user types (Assigned User Type). See CLAUDE.md > Task assignment.
- * User types get "(user type)" after them so they are not mistaken for roles.
+ * Access groups show as "All Staff" etc. so they are not mistaken for job titles.
  */
 export function assignedToLabel(task: Task): string {
   const parts = [
     ...task.ownerNames,
     ...task.assignedRoleNames,
-    ...task.assignedUserTypes.map((type) => `${type} (user type)`),
+    ...task.assignedUserTypes.map((type) => `All ${type}`),
   ];
   return parts.join(", ") || "Unassigned";
 }

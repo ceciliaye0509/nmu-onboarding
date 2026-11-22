@@ -55,7 +55,7 @@ Local development only until secure sign-in is added.
 
 Selecting a template step does not widen the owner choices. Leadership can create tasks only for active Staff on their saved managed list, including when using a template preset. They cannot create tasks for themselves, other Leadership users, Admins or Staff outside their list. The server rechecks the list at submission time.
 
-Leadership opens **My team** to select Staff and save their own list. Admin opens **Admin → Who manages whom** and can select any active leader's list. **Select all staff** and **Clear selection** change the draft; **Save team** saves it. Clearing the entire list removes delegated editing access and does not change any task assignments. One Staff member can have multiple leaders. Saving one leader's list preserves the others.
+Leadership opens **My team** to select Staff and save their own list. Admin opens **Admin → Users**, clicks a Staff member's name and ticks who they **Report to** (since Nov 22 this replaces the separate Who manages whom page). **Select all staff** and **Clear selection** change the draft; **Save team** saves it. Clearing the entire list removes delegated editing access and does not change any task assignments. One Staff member can have multiple leaders. Saving one leader's list preserves the others.
 
 The app uses the existing Users.Managed By relationship. Current leaders and Staff are initialized once with all current Staff included; later reads never infer all Staff from an empty list. Newly added Staff must be selected explicitly. Inactive Staff keep their assignments for Admin handoff.
 
