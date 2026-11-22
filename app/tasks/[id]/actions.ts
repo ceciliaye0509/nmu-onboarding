@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask } from "@/lib/access";
 import { freshTaskContext, requireLocalManagement } from "@/lib/airtable/authorization";
-import { updateRecord, uploadAttachment } from "@/lib/airtable/client";
+import { deleteRecords, updateRecord, uploadAttachment } from "@/lib/airtable/client";
 import { attachmentProblem, cleanFileName, readAttachments, removalNote, uploadNote, withoutAttachment } from "@/lib/attachments";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { todayPacific } from "@/lib/dates";
@@ -191,4 +191,24 @@ export async function saveTaskDetails(_previous: TaskEditState, form: FormData):
   scheduleCalendarSync(); // Google Calendar follows the change
   revalidatePath("/", "layout");
   redirect(`/tasks/${taskId}?saved=${encodeURIComponent("Task details saved. The project template was kept.")}`);
+}
+
+// Deleting one task (Nov 22, Cecilia Ye, from NMU's dry-run feedback): Admin
+// only, after a confirm step. The template and every other task are kept.
+export async function deleteTask(_previous: TaskEditState, form: FormData): Promise<TaskEditState> {
+  let projectId = "";
+  try {
+    requireLocalManagement();
+    const taskId = readTaskId(form);
+    const { viewer, task } = await freshTaskContext(taskId);
+    if (!canAdministerTask(viewer)) throw new Error("Only an Admin can delete a task.");
+    if (form.get("confirmDelete") !== "on") throw new Error("Tick the box to confirm. Nothing was deleted.");
+    projectId = task.projectId;
+    await deleteRecords(TABLES.work, [taskId]);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not delete this task." };
+  }
+  scheduleCalendarSync(); // removes the task from Google Calendar too
+  revalidatePath("/", "layout");
+  redirect(projectId ? `/projects/${projectId}?saved=task-deleted` : "/my-work");
 }

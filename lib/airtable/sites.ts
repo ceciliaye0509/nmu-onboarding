@@ -54,7 +54,7 @@ export async function resolveSite(
   const similar = findSimilarSites(sites, loc);
   if (similar.length > 0 && !confirmNew) {
     throw new Error(
-      `Did you mean ${similar.map(label).join(" or ")}? Fix the venue name, or tick “This is a new site” to add “${loc.venue}” anyway. Nothing was created.`,
+      `Did you mean ${similar.map(label).join(" or ")}? Click it to use that site, or tick “No, … is a different site” to create “${loc.venue}” as a new site. Nothing was created.`,
     );
   }
 

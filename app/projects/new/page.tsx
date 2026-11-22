@@ -56,8 +56,8 @@ export default async function NewProjectPage({
     <main>
       <h2>Create a project</h2>
       <p className="muted">
-        Type the location (city, state and venue), pick a profile (or no profile for an empty project) and enter the program&apos;s Day 1. The app creates the project and one
-        task for every step you keep in the profile, with its due date and roles. This writes to the
+        Type the location (city, state and venue), pick a task template (or none for an empty project) and enter the program&apos;s Day 1. The app creates the project and one
+        task for every step you keep in the template, with its due date and roles. This writes to the
         development Airtable base.
       </p>
 
@@ -84,7 +84,7 @@ export default async function NewProjectPage({
               </tr>
               <tr>
                 <th>
-                  <label htmlFor="templateId">Profile</label>
+                  <label htmlFor="templateId">Task template</label>
                 </th>
                 <td>
                   <ProfileSteps templates={options.templates} defaultTemplateId={templateId} />
@@ -102,7 +102,7 @@ export default async function NewProjectPage({
           </table>
           <CreateButton />
           <p className="muted small">
-            Submitting the same location, profile and Day 1 again keeps the existing project and its tasks unchanged.
+            Submitting the same location, template and Day 1 again keeps the existing project and its tasks unchanged.
           </p>
         </form>
       )}

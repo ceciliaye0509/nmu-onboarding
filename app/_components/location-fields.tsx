@@ -54,7 +54,9 @@ export default function LocationFields({ sites, defaults, askConfirm = false }: 
     {exact && <p className="small" role="status">✓ This is an existing site. It will be reused.</p>}
     {!exact && venue.trim() && city.trim() && state.trim().length === 2 && similar.length === 0 && <p className="small muted" role="status">New site. It will be added automatically.</p>}
     {similar.length > 0 && <p className="small" role="status">Did you mean {similar.map((s, i) => <span key={s.id}>{i > 0 && " or "}<button type="button" className="button-secondary" onClick={() => pick(s)}>{s.program} ({s.city}, {s.state})</button></span>)}?</p>}
-    {askConfirm && !exact && <label className="small"><input type="checkbox" name="confirmNew" /> This is a new site</label>}
+    {/* Show the "new site" tick as soon as a similar name is found, not only after a failed submit
+        (Nov 22, Cecilia Ye, NMU dry-run feedback: a longer name like "Seattle University_Special Project" looked blocked). */}
+    {(askConfirm || similar.length > 0) && !exact && <label className="small"><input type="checkbox" name="confirmNew" /> No, “{venue.trim()}” is a different site. Create it as a new site.</label>}
 
     {list.length > 0 && <div>
       <p className="small muted">{matches.length === list.length ? "Existing sites. Click one to use it:" : matches.length ? "Matching existing sites. Click one to use it:" : "No existing site matches what you typed."}</p>
