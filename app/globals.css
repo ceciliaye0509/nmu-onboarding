@@ -719,3 +719,9 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .users-table { table-layout: fixed; width: 100%; }
 .users-table td.email-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .users-table th, .users-table td { overflow-wrap: anywhere; }
+/* Task page: edit in the facts table, Delete at the bottom (Nov 22, Cecilia Ye). */
+table.facts-edit { max-width: 760px; }
+table.facts-edit td input:not([type="checkbox"]) { width: 100%; max-width: 480px; }
+.task-page .page-heading .inline-form { margin: 0; }
+.danger-zone { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
+.danger-zone .button-secondary { color: var(--red); border-color: var(--red); }

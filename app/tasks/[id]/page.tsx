@@ -10,7 +10,7 @@ import { calendarSyncConfigured } from "@/lib/google/sync-calendars";
 import LoadError from "../../_components/load-error";
 import { StatusBadge, assignedToLabel } from "../../_components/task-table";
 import { addNote, markDone, reopenTask, saveLink } from "./actions";
-import TaskEditForm from "./edit-form";
+import TaskFactsEditor from "./task-facts-editor";
 import DeleteTaskForm from "./delete-task-form";
 import { AttachmentUpload, DeleteAttachmentButton } from "./attachment-form";
 import { formatFileSize } from "@/lib/attachments";
@@ -94,9 +94,38 @@ export default async function TaskPage({
       {saved && <Toast>{saved}</Toast>}
       {error && <div className="error">{error}</div>}
 
-      <h2>{task.name}</h2>
+      <div className="page-heading">
+        <h2>{task.name}</h2>
+        {mayUpdate && (
+          <form action={isDone ? reopenTask : markDone} className="inline-form">
+            <input type="hidden" name="taskId" value={task.id} />
+            <button type="submit" className={isDone ? "button-secondary" : "button-primary"}>
+              {isDone ? "Reopen task" : "Mark as done"}
+            </button>
+          </form>
+        )}
+      </div>
       <p className="muted"><Link href={`/projects/${task.projectId}`}>{task.projectName}</Link></p>
 
+      {mayManage && managementOpen() ? (
+        <TaskFactsEditor
+          key={`${task.id}:${task.name}:${task.dueDate}:${task.category}:${assignedToLabel(task)}`}
+          task={task}
+          users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))}
+          categories={data.tasks.map(t => t.category)}
+          status={<StatusBadge task={task} today={data.today} />}
+          assignedLabel={assignedToLabel(task)}
+          dayOne={<>{formatDate(project?.startDate || "")}
+              {project?.driveFolder && (
+                <>
+                  {" · "}
+                  <a href={project.driveFolder} target="_blank" rel="noreferrer">
+                    Project Drive folder
+                  </a>
+                </>
+              )}</>}
+        />
+      ) : (
       <table className="facts">
         <tbody>
           <tr>
@@ -129,15 +158,8 @@ export default async function TaskPage({
           </tr>
         </tbody>
       </table>
-
-      {mayUpdate && (
-        <form action={isDone ? reopenTask : markDone} className="inline-form">
-          <input type="hidden" name="taskId" value={task.id} />
-          <button type="submit" className={isDone ? "button-secondary" : "button-primary"}>
-            {isDone ? "Reopen task" : "Mark as done"}
-          </button>
-        </form>
       )}
+
 
       {autoCalendar && isIsoDate(task.dueDate) && (
         <p className="muted small">
@@ -156,8 +178,6 @@ export default async function TaskPage({
         </p>
       )}
 
-      {mayManage && managementOpen() && <TaskEditForm key={`${task.id}:${task.name}:${task.dueDate}:${task.category}`} task={task} users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))} categories={data.tasks.map(t => t.category)} />}
-      {mayManage && managementOpen() && <DeleteTaskForm taskId={task.id} taskName={task.name} />}
 
       {task.longDescription && (
         <section>
@@ -175,7 +195,7 @@ export default async function TaskPage({
             </a>
           </p>
         ) : (
-          <p className="muted">No link yet.</p>
+          <p className="muted small">No link yet.</p>
         )}
         {mayEditContent && (
           <form action={saveLink} className="inline-form">
@@ -207,7 +227,7 @@ export default async function TaskPage({
             ))}
           </ul>
         ) : (
-          <p className="muted">No files yet.</p>
+          <p className="muted small">No files yet.</p>
         )}
         {mayEditContent && (
           <>
@@ -228,7 +248,7 @@ export default async function TaskPage({
         {task.notes ? (
           <div className="notes prewrap">{task.notes}</div>
         ) : (
-          <p className="muted">No notes yet.</p>
+          <p className="muted small">No notes yet.</p>
         )}
         {mayNote && (
           <form action={addNote} className="note-form">
@@ -240,6 +260,8 @@ export default async function TaskPage({
           </form>
         )}
       </section>
+
+      {mayManage && managementOpen() && <DeleteTaskForm taskId={task.id} taskName={task.name} />}
 
       {/* For admins matching a task to its Airtable Step. Kept small on purpose. */}
       <p className="muted small step-reference">{task.stepReference}</p>
