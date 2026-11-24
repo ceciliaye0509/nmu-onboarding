@@ -11,11 +11,11 @@ The app keeps the events up to date by itself:
 - A task that is deleted, or no longer assigned to someone, is removed from that person's calendar.
 - Changing a person's email, roles or user type in Admin → Users moves their events. A person set to Inactive loses theirs.
 
-The sync runs right after each change in the app (it usually takes a few seconds to a minute). Changes typed straight into Airtable are picked up the next time anyone changes something in the app, or when an Admin selects **Sync calendars now** on Admin → Google Calendar.
+The sync runs right after each change in the app (it usually takes a few seconds to a minute). Changes typed straight into Airtable are picked up the next time anyone changes something in the app, or when an Admin selects **Sync calendars now** on Admin → Calendar sync (`/calendar/sync`).
 
 The app only touches the events it created. Each event is marked with the Airtable base it came from, so the test base and NMU's real base never remove each other's events. Edits made to these events in Google Calendar are replaced at the next sync: change the task in the app instead.
 
-Code: rules in `lib/calendar-sync.ts` (tested in `calendar-sync.test.ts`), Google calls in `lib/google/`, Admin page in `app/calendar/`.
+Code: rules in `lib/calendar-sync.ts` (tested in `calendar-sync.test.ts`), Google calls in `lib/google/`, Admin page in `app/calendar/sync/`.
 
 ## 1. Create the app's Google account (a service account), once
 

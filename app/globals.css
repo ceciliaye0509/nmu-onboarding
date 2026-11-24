@@ -857,6 +857,55 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 /* ---- Calendar (Bonnie) ---- */
 
+/* Month calendar page, /calendar (Nov 24, Bonnie). Task colors reuse the status
+   badges above (.badge-overdue, .badge-due-soon, .badge-done); upcoming tasks are grey. */
+.cal-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; }
+.cal-switch { display: inline-flex; border: 1px solid var(--navy); border-radius: 999px; overflow: hidden; }
+.cal-switch a { padding: 7px 16px; font-family: var(--font-heading); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--navy); text-decoration: none; background: var(--white); transition: background-color var(--motion-fast) ease-out; }
+.cal-switch a + a { border-left: 1px solid var(--navy); }
+.cal-switch a:hover { background: var(--sky-light); }
+.cal-switch a[aria-current] { background: var(--navy); color: var(--white); }
+.cal-month-nav { display: flex; align-items: center; gap: 8px; }
+.cal-month-nav .button-small { min-width: 2.5rem; text-align: center; }
+.cal-month { margin: 0; min-width: 10.5rem; text-align: center; font-size: var(--text-lg); text-transform: none; letter-spacing: 0; }
+.cal-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 10px; font-size: var(--text-sm); color: var(--muted); }
+.cal-legend { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-weekdays span { padding: 4px 8px; font-family: var(--font-heading); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.cal-grid { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--white); }
+.cal-day { min-height: 7.5rem; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
+.cal-outside { background: var(--bg); }
+.cal-outside .cal-date-num { color: var(--muted); }
+.cal-date { margin-bottom: 4px; font-size: var(--text-sm); font-weight: 700; }
+.cal-date-num { display: inline-block; min-width: 1.75rem; height: 1.75rem; line-height: 1.75rem; padding: 0 6px; border-radius: 999px; text-align: center; }
+.cal-today .cal-date-num { background: var(--navy); color: var(--white); }
+.cal-date-full, .cal-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cal-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.cal-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs); line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; transition: filter var(--motion-fast) ease-out; }
+.cal-task.badge-upcoming, .cal-task.badge-no-date { background: #eef1f5; color: var(--muted); }
+.cal-task:hover { filter: brightness(0.95); text-decoration: underline; }
+.cal-task.badge-done { font-weight: 400; }
+.cal-more { margin-top: 3px; font-size: var(--text-xs); }
+.cal-more summary { cursor: pointer; color: var(--navy); font-weight: 700; padding: 1px 6px; }
+.cal-more[open] summary { margin-bottom: 3px; }
+.cal-none { margin-top: 10px; }
+
+/* Phones: seven columns are too narrow, so the month becomes a list of the days that have tasks. */
+@media (max-width: 700px) {
+  .cal-weekdays { display: none; }
+  .cal-grid { display: block; border: 0; background: none; }
+  .cal-day { min-height: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: var(--white); }
+  .cal-empty, .cal-outside { display: none; }
+  .cal-date-num { display: none; }
+  .cal-date-full { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  .cal-today { border-color: var(--navy); }
+  .cal-today .cal-date-full { color: var(--navy); }
+  .cal-task { font-size: var(--text-sm); padding: 5px 8px; -webkit-line-clamp: 3; }
+  .cal-month { min-width: 0; }
+}
+
 
 
 /* ---- Projects, templates and create project (Carmen) ---- */

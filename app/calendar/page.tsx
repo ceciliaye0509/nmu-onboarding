@@ -1,79 +1,160 @@
-import { getViewer, isAssigned } from "@/lib/access";
-import { loadAppData } from "@/lib/airtable/load-app-data";
-import { isEmail } from "@/lib/calendar-sync";
+import Link from "next/link";
+
+import { canViewTask, getViewer, isAssigned } from "@/lib/access";
+import { loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import { isIsoDate } from "@/lib/dates";
-import { calendarDelegation, calendarServiceEmail, calendarSyncConfigured } from "@/lib/google/sync-calendars";
+import { chooseMonth, monthTitle, monthWeeks, shiftMonth, tasksByDay } from "@/lib/month-calendar";
+import { plural } from "@/lib/plural";
 import LoadError from "../_components/load-error";
-import SyncForm from "./sync-form";
+import { assignedToLabel, statusLabel } from "../_components/task-table";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Calendar sync" };
+export const metadata = { title: "Calendar" };
 
-// Google Calendar sync (Admin only, Nov 19, Bonnie). Shows who gets calendar
-// events, what each person needs to do once, and a "Sync calendars now" button.
-// The rules are in lib/calendar-sync.ts; setup is in docs/google-calendar-setup.md.
-export default async function CalendarPage() {
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// A day shows this many tasks; the rest open with "+N more".
+const SHOWN_PER_DAY = 4;
+
+type Who = "mine" | "everyone";
+
+function calendarHref(month: string, who: Who): string {
+  return who === "everyone" ? `/calendar?month=${month}&who=everyone` : `/calendar?month=${month}`;
+}
+
+// Month calendar (Nov 24, Bonnie). Everyone can open it. Each task sits on its due
+// date in the same status colors as the badges elsewhere (red = overdue, green =
+// done); selecting a task opens its task page. "My tasks" uses the My work rule
+// (CLAUDE.md > Task assignment); "Everyone" shows every task in active projects,
+// which everyone may already see read-only (CLAUDE.md > Project visibility).
+// The Admin's Google Calendar sync page is at /calendar/sync.
+export default async function CalendarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string; who?: string }>;
+}) {
+  const { month: requestedMonth, who: requestedWho } = await searchParams;
+
   let data;
   try {
     data = await loadAppData();
-  } catch (loadError) {
-    return <LoadError error={loadError} />;
+  } catch (error) {
+    return <LoadError error={error} />;
   }
+
   const viewer = await getViewer(data.users);
-  if (viewer?.userType !== "Admin") {
-    return <main><h2>Calendar sync</h2><p>Only Admins can manage the calendar sync.</p></main>;
+  if (!viewer) {
+    return (
+      <main>
+        <h2>Calendar</h2>
+        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
+        <p className="muted small">This menu is temporary. Google sign-in will replace it.</p>
+      </main>
+    );
   }
 
-  const configured = calendarSyncConfigured();
-  const delegation = calendarDelegation();
-  const serviceEmail = calendarServiceEmail();
-  const people = data.users
-    .filter((u) => u.active && u.userType)
-    .map((u) => ({ ...u, taskCount: data.tasks.filter((t) => isIsoDate(t.dueDate) && isAssigned(u, t)).length }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const who: Who = requestedWho === "everyone" ? "everyone" : "mine";
+  const month = chooseMonth(requestedMonth, data.today);
+  const thisMonth = data.today.slice(0, 7);
+  const weeks = monthWeeks(month);
+  const tasks = data.tasks.filter((t) =>
+    t.projectActive && (who === "everyone" ? canViewTask(viewer, t, data.tasks, data.users) : isAssigned(viewer, t)));
+  const byDay = tasksByDay(tasks, weeks[0][0], weeks[weeks.length - 1][6]);
+  const dueThisMonth = tasks.filter((t) => t.dueDate.startsWith(month)).length;
+  const withoutDate = tasks.filter((t) => !isIsoDate(t.dueDate)).length;
 
-  return <main>
-    <h2>Calendar sync</h2>
-    <p>
-      Every task with a due date goes on the Google Calendar of each person it is assigned to, as an all-day
-      event on the due date. When a task&apos;s due date, name or people change, or Day 1 moves, the event moves
-      with it. Done tasks stay on the calendar with a ✓. Tasks without a due date are not added.
-    </p>
+  const taskLink = (task: Task) => (
+    <li key={task.id}>
+      <Link
+        href={`/tasks/${task.id}`}
+        className={`cal-task badge-${task.status}`}
+        title={`${task.name}\n${task.projectName} · ${assignedToLabel(task)} · ${statusLabel(task, data.today)}`}
+      >
+        {task.status === "done" && <span aria-hidden="true">✓ </span>}
+        {task.name}
+        <span className="cal-sr"> ({statusLabel(task, data.today)}, {task.projectName})</span>
+      </Link>
+    </li>
+  );
 
-    {!configured && <p className="notice">
-      Calendar sync is not set up yet. A developer needs to add the app&apos;s Google key
-      (GOOGLE_SERVICE_ACCOUNT_JSON; see docs/google-calendar-setup.md). Until then, each task page has an
-      Add to Google Calendar button instead.
-    </p>}
+  return (
+    <main className="cal-page">
+      <h2>Calendar</h2>
+      <p className="muted">
+        {who === "everyone"
+          ? "Every task in active projects, on its due date."
+          : `${viewer.name}: tasks assigned to you (directly, through your job title, or to everyone with your access), on their due dates.`}
+        {" "}Select a task to open it.
+      </p>
 
-    {configured && !delegation && <section>
-      <h3>What each person does once</h3>
-      <ol>
-        <li>Open Google Calendar on a computer, then Settings (the gear icon) → Settings.</li>
-        <li>Under <strong>Settings for my calendars</strong>, pick your own calendar (your name).</li>
-        <li>In <strong>Share with specific people or groups</strong>, select Add people and groups and add <code>{serviceEmail}</code>.</li>
-        <li>Choose <strong>Make changes to events</strong>, then Send. You can ignore the warning that the address is outside your organization.</li>
+      <div className="cal-toolbar">
+        <div className="cal-switch" role="group" aria-label="Whose tasks">
+          <Link href={calendarHref(month, "mine")} aria-current={who === "mine" ? "true" : undefined}>My tasks</Link>
+          <Link href={calendarHref(month, "everyone")} aria-current={who === "everyone" ? "true" : undefined}>Everyone</Link>
+        </div>
+        <div className="cal-month-nav">
+          <Link href={calendarHref(shiftMonth(month, -1), who)} className="button-secondary button-small" aria-label="Previous month">‹</Link>
+          <h3 className="cal-month" aria-live="polite">{monthTitle(month)}</h3>
+          <Link href={calendarHref(shiftMonth(month, 1), who)} className="button-secondary button-small" aria-label="Next month">›</Link>
+          {month !== thisMonth && <Link href={calendarHref(thisMonth, who)} className="button-secondary button-small">Today</Link>}
+        </div>
+      </div>
+
+      <p className="cal-summary">
+        <span>{plural(dueThisMonth, "task")} due in {monthTitle(month).split(" ")[0]}</span>
+        <span className="cal-legend" aria-label="Colors">
+          <span className="badge badge-overdue">Overdue</span>
+          <span className="badge badge-due-soon">Due in 7 days</span>
+          <span className="badge badge-upcoming">Upcoming</span>
+          <span className="badge badge-done">Done</span>
+        </span>
+      </p>
+
+      <div className="cal-weekdays" aria-hidden="true">
+        {WEEKDAYS.map((day) => <span key={day}>{day.slice(0, 3)}</span>)}
+      </div>
+      <ol className="cal-grid" aria-label={monthTitle(month)}>
+        {weeks.flat().map((date, index) => {
+          const dayTasks = byDay.get(date) || [];
+          const [, m, d] = date.split("-").map(Number);
+          const classes = [
+            "cal-day",
+            date.startsWith(month) ? "" : "cal-outside",
+            date === data.today ? "cal-today" : "",
+            dayTasks.length ? "" : "cal-empty",
+          ].filter(Boolean).join(" ");
+          return (
+            <li key={date} className={classes} aria-current={date === data.today ? "date" : undefined}>
+              <div className="cal-date">
+                <span className="cal-date-num" aria-hidden="true">{d === 1 ? `${MONTHS_SHORT[m - 1]} 1` : d}</span>
+                <span className="cal-date-full">
+                  {WEEKDAYS[index % 7]}, {MONTHS_SHORT[m - 1]} {d}
+                  {date === data.today && " · Today"}
+                </span>
+              </div>
+              {dayTasks.length > 0 && <ul className="cal-tasks">{dayTasks.slice(0, SHOWN_PER_DAY).map(taskLink)}</ul>}
+              {dayTasks.length > SHOWN_PER_DAY && (
+                <details className="cal-more">
+                  <summary>+{dayTasks.length - SHOWN_PER_DAY} more</summary>
+                  <ul className="cal-tasks">{dayTasks.slice(SHOWN_PER_DAY).map(taskLink)}</ul>
+                </details>
+              )}
+            </li>
+          );
+        })}
       </ol>
-      <p className="muted small">The app only adds, changes and removes the NMU task events it created. It does not read or change anything else in the calendar.</p>
-    </section>}
+      {dueThisMonth === 0 && (
+        <p className="cal-none muted">
+          No {who === "mine" ? "tasks of yours are" : "tasks are"} due in {monthTitle(month)}.
+        </p>
+      )}
 
-    {configured && delegation && <p className="notice">
-      NMU&apos;s Google Workspace lets the app write to everyone&apos;s calendar directly, so nobody needs to share anything.
-    </p>}
-
-    <h3>People</h3>
-    <table>
-      <thead><tr><th>Person</th><th>Access</th><th>Google Calendar (email)</th><th className="num">Tasks with a due date</th></tr></thead>
-      <tbody>
-        {people.map((p) => <tr key={p.id}>
-          <td>{p.name}</td>
-          <td>{p.userType}</td>
-          <td>{isEmail(p.email) ? p.email : <span className="text-overdue">No email. Add one in Admin → Users.</span>}</td>
-          <td className="num">{p.taskCount}</td>
-        </tr>)}
-      </tbody>
-    </table>
-
-    <SyncForm disabled={!configured} />
-  </main>;
+      {withoutDate > 0 && (
+        <p className="muted small">
+          {plural(withoutDate, "task")} {withoutDate === 1 ? "has" : "have"} no due date and {withoutDate === 1 ? "is" : "are"} not on the calendar.
+          {who === "mine" ? <> See <Link href="/my-work">My work</Link>.</> : null}
+        </p>
+      )}
+    </main>
+  );
 }
