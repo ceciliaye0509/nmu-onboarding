@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 const LINKS = [
   { href: "/users", label: "Users", note: "People, their access, job title and who they report to" },
   { href: "/templates", label: "Task templates", note: "The task list for each site type" },
-  { href: "/calendar", label: "Calendar sync", note: "Put tasks on people's Google Calendars" },
+  { href: "/calendar/sync", label: "Calendar sync", note: "Put tasks on people's Google Calendars" },
 ];
 
 export default function AdminMenu() {

@@ -22,7 +22,8 @@ Open [http://localhost:3000](http://localhost:3000), pick a role from **Viewing 
 - `/templates`: create templates and edit, remove or reorder steps (Admin only; saving is local development only until sign-in is added)
 - `/users`: Admin only. Add users, change their email, access (user type), job titles (roles), who they report to (Staff only) and status (Active or Inactive). Nobody is deleted; an Admin cannot deactivate or change themselves, and one active Admin always remains. Below the users, Admins add, rename or delete roles (a role in use cannot be deleted). Saving is local development only.
 - `/team`: Leadership's own Staff list and team tasks; Admin can manage any Leadership list. Saving is local development only.
-- `/calendar`: Admin only. Google Calendar sync: who gets calendar events, how each person connects their calendar, and **Sync calendars now**. See [Google Calendar setup](docs/google-calendar-setup.md).
+- `/calendar`: everyone. A month calendar with each task on its due date, in the status colors; **My tasks** (the My work rule) or **Everyone** (every task in active projects). Selecting a task opens its task page.
+- `/calendar/sync`: Admin only (Admin → Calendar sync). Google Calendar sync: who gets calendar events, how each person connects their calendar, and **Sync calendars now**. See [Google Calendar setup](docs/google-calendar-setup.md).
 
 See [the template and task guide](docs/template-and-task-guide.md) for the save behavior, filters and duplicate-project flow.
 
