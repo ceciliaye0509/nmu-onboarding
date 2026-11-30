@@ -28,7 +28,7 @@ After **Mark as done** on a task page, the pop-up "Marked as done." has an **Und
 
 ## Filter tasks
 
-Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. Program, State, City and Task type open under **More filters**, and stay open while any of them is set. **Clear filters** appears once any filter is on. Every selected condition must match.
+Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. Program, State, City and Task type open under **More filters**; when they are closed, the button says how many are on. **Clear filters** appears once any filter is on. Every selected condition must match.
 
 **Today**, **This week** and **This month** start today and show what is still to do, so a long overdue list never pushes the to-do list down. Earlier days are covered by **Overdue**. **Overdue** shows only open tasks past their due date; its button shows the count in red, so late work stays visible. **Custom** shows From and To boxes on the same line; pick each date from the calendar, both boundary dates are included, and a custom range shows exactly that range. A date range excludes tasks without a due date. Invalid dates and reversed ranges show an error. **Clear filters** restores the list.
 

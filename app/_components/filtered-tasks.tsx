@@ -24,7 +24,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   // The group someone just opened slides open; nothing moves on page load (Nov 30, Cecilia Ye).
   const [justOpened, setJustOpened] = useState<Task["status"] | null>(null);
   // Program, State, City and Task type sit behind "More filters" so the list starts
-  // higher on the page; they stay open while any of them is set (Nov 30, Cecilia Ye).
+  // higher on the page; the button says how many are on while they are closed (Nov 30, Cecilia Ye).
   const [moreFilters, setMoreFilters] = useState(false);
   const ROWS = 10;
   const filtered = filterTasks(tasks, filters, today);
@@ -52,7 +52,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const isOpen = (status: Task["status"]) => opened[status] ?? (dateFiltered || status === "due-soon");
   const toggle = (status: Task["status"]) => { setJustOpened(isOpen(status) ? null : status); setOpened(current => ({ ...current, [status]: !isOpen(status) })); };
   const placeFilters = selects.filter(({ key }) => filters[key]).length;
-  const showPlaceFilters = moreFilters || placeFilters > 0;
+  const showPlaceFilters = moreFilters;
   const anyFilter = dateFiltered || placeFilters > 0;
   const rowsOf = (status: Task["status"], items: Task[]) => showAll[status] ? items : items.slice(0, ROWS);
   return <>
@@ -69,7 +69,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
         {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}</span>}
       </div>
       <div className="task-filter-more">
-        <button type="button" className="button-secondary button-small task-done-toggle" aria-expanded={showPlaceFilters} aria-controls="task-filter-row" onClick={() => setMoreFilters(value => !value)} disabled={placeFilters > 0}>
+        <button type="button" className="button-secondary button-small task-done-toggle" aria-expanded={showPlaceFilters} aria-controls="task-filter-row" onClick={() => setMoreFilters(value => !value)}>
           More filters{placeFilters > 0 ? ` (${placeFilters} on)` : ""}
         </button>
         {anyFilter && <button className="button-secondary button-small task-filter-clear" type="button" onClick={() => { setFilters({ ...EMPTY_TASK_FILTERS }); setMoreFilters(false); }}>Clear filters</button>}
