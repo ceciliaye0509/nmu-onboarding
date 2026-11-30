@@ -17,7 +17,6 @@ export default function TaskFactsEditor({ task, users, categories, status, dayOn
 }) {
   const [state, action, pending] = useActionState(saveTaskDetails, {});
   const [changing, setChanging] = useState(false);
-  const date = task.dueDate ? `${task.dueDate.slice(5, 7)}/${task.dueDate.slice(8, 10)}/${task.dueDate.slice(0, 4)}` : "";
   return <form action={action}>
     {state.error && <p role="alert" className="error">{state.error}</p>}
     <input type="hidden" name="taskId" value={task.id} />
@@ -25,7 +24,7 @@ export default function TaskFactsEditor({ task, users, categories, status, dayOn
       <tbody>
         <tr><th>Status</th><td>{status}</td></tr>
         <tr><th><label htmlFor="task-name">Task name</label></th><td><input id="task-name" name="name" required maxLength={300} defaultValue={task.name} /></td></tr>
-        <tr><th><label htmlFor="task-due">Due date</label></th><td><input id="task-due" name="dueDate" type="text" inputMode="numeric" placeholder="MM/DD/YYYY" defaultValue={date} /></td></tr>
+        <tr><th><label htmlFor="task-due">Due date</label></th><td><input id="task-due" name="dueDate" type="date" defaultValue={task.dueDate} /></td></tr>
         <tr>
           <th>Assigned to</th>
           <td>

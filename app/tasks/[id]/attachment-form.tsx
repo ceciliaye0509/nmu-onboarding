@@ -53,18 +53,29 @@ export function AttachmentUpload({ taskId }: { taskId: string }) {
   );
 }
 
+// Remove asks in the page instead of a browser pop-up: the button turns into
+// "Remove this file? Yes, remove / Cancel". The server checks permission again.
 export function DeleteAttachmentButton({ taskId, attachmentId, filename }: { taskId: string; attachmentId: string; filename: string }) {
+  const [asking, setAsking] = useState(false);
+  const [sending, setSending] = useState(false);
+  if (!asking) {
+    return (
+      <button type="button" className="button-danger button-small" onClick={() => setAsking(true)} aria-label={`Remove ${filename}`}>
+        Remove
+      </button>
+    );
+  }
   return (
-    <form
-      action={deleteTaskAttachment}
-      className="inline"
-      onSubmit={(event) => {
-        if (!window.confirm(`Remove “${filename}” from this task?`)) event.preventDefault();
-      }}
-    >
+    <form action={deleteTaskAttachment} className="confirm-inline" onSubmit={() => setSending(true)}>
       <input type="hidden" name="taskId" value={taskId} />
       <input type="hidden" name="attachmentId" value={attachmentId} />
-      <button type="submit" className="button-danger button-small">Remove</button>
+      <span className="small" role="status">Remove this file from the task?</span>
+      <button type="submit" className="button-danger button-small" disabled={sending} autoFocus>
+        {sending ? "Removing…" : "Yes, remove"}
+      </button>
+      <button type="button" className="button-secondary button-small" disabled={sending} onClick={() => setAsking(false)}>
+        Cancel
+      </button>
     </form>
   );
 }

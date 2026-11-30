@@ -50,8 +50,8 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
           {presets.map(p => <button key={p.value} type="button" className={["date-preset", dates === p.value && "selected", p.value === "overdue" && overdueCount > 0 && "has-overdue"].filter(Boolean).join(" ")} aria-pressed={dates === p.value} onClick={() => choosePreset(p.value)}>{p.label}{p.value === "overdue" && ` (${overdueCount})`}</button>)}
         </div>
         {dates === "custom" && <span className="date-range">
-          <label>From <input type="text" inputMode="numeric" placeholder="MM/DD/YYYY" aria-label="Due from" value={filters.from} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} /></label>
-          <label>to <input type="text" inputMode="numeric" placeholder="MM/DD/YYYY" aria-label="Due through" value={filters.through} onChange={event => setFilters(current => ({ ...current, through: event.target.value }))} /></label>
+          <label>From <input type="date" aria-label="Due from" value={filters.from} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} /></label>
+          <label>to <input type="date" aria-label="Due through" value={filters.through} onChange={event => setFilters(current => ({ ...current, through: event.target.value }))} /></label>
         </span>}
         {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}</span>}
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { canCreateTaskForOwner, canOpenProjectsPage, canViewProject, getViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { dueDateFrom, formatDate, isIsoDate } from "@/lib/dates";
@@ -39,7 +40,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   catch (error) { return <LoadError error={error} />; }
   const viewer = await getViewer(data.users);
   const project = data.projects.find(p => p.id === id);
-  if (!viewer || !project || !canViewProject(viewer, id, data.tasks, data.users)) return <main>
+  // A project that does not exist (wrong link, or deleted) shows the 404 page (app/not-found.tsx).
+  if (!project) notFound();
+  if (!viewer || !canViewProject(viewer, id, data.tasks, data.users)) return <main>
     <h2>Project details</h2><p>This project was not found, or you don’t have access to it.</p>
     <Link href="/my-work">Back to My work</Link>
   </main>;

@@ -45,7 +45,7 @@ export function parseFilterDate(text: string): string {
 export function taskFilterError(filters: TaskFilterValues): string {
   if (isPreset(filters)) return "";
   const from = parseFilterDate(filters.from), through = parseFilterDate(filters.through);
-  if ((filters.from.trim() && !from) || (filters.through.trim() && !through)) return "Enter dates in MM/DD/YYYY format, for example 11/06/2026.";
+  if ((filters.from.trim() && !from) || (filters.through.trim() && !through)) return "Pick real dates from the calendar.";
   if (from && through && from > through) return "Due from must be on or before Due through.";
   return "";
 }

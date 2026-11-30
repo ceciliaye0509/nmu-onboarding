@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
@@ -62,10 +63,12 @@ export default async function TaskPage({
       </main>
     );
   }
-  if (!task || !canViewTask(viewer, task, data.tasks, data.users)) {
+  // A task that does not exist (wrong link, or deleted) shows the 404 page (app/not-found.tsx).
+  if (!task) notFound();
+  if (!canViewTask(viewer, task, data.tasks, data.users)) {
     return (
       <main>
-        <p>This task was not found, or you don’t have access to it.</p>
+        <p>You don’t have access to this task.</p>
         <p>
           <Link href="/my-work">Back to My work</Link>
         </p>
@@ -273,8 +276,13 @@ export default async function TaskPage({
 
       {mayManage && managementOpen() && <DeleteTaskForm taskId={task.id} taskName={task.name} />}
 
-      {/* For admins matching a task to its Airtable Step. Kept small on purpose. */}
-      <p className="muted small step-reference">{task.stepReference}</p>
+      {/* For Admins matching a task to its Airtable Step: Admins only, folded by default. */}
+      {mayManage && task.stepReference && (
+        <details className="muted small step-reference">
+          <summary>Step reference</summary>
+          <p>{task.stepReference}</p>
+        </details>
+      )}
     </main>
   );
 }
