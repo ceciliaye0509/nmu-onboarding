@@ -7,7 +7,7 @@ Choose an Admin role (Program Manager or Program Assistant) in the temporary **V
 1. Enter a name to create a template, or select **Edit template** in the list.
 2. Use **Add step** to add tasks. Select a step's title to expand its fields.
 3. Edit its task name, instructions, days offset, task type and assigned roles.
-4. Use **Up** and **Down** to reorder, or **Remove** to remove a step from the draft.
+4. To reorder, drag a step by its ⠿ handle (it appears when you point at the step; a line shows where it will drop), or use **Up** and **Down**. **Remove** removes a step from the draft.
 5. Select **Save template** to publish the changes. Navigating away without saving discards the draft.
 
 Positive days offsets are before Day 1; zero is Day 1; negative values are after Day 1. The four suggested task types are Administrative, Funding, Shipping and Materials. Typing a new type is allowed. Existing types are offered again when editing templates.

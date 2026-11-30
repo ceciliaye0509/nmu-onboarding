@@ -69,7 +69,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       </p>
 
       {rows.length === 0 ? (
-        <p className="empty">There are no active projects.</p>
+        // Empty state: one sentence, and the Create button for Admins (Nov 29, Carmen).
+        <div className="empty projects-empty">
+          <p>There are no active projects yet.</p>
+          {viewer.userType === "Admin" && <Link href="/projects/new" className="button-primary">+ Create a project</Link>}
+        </div>
       ) : (
         <table className="projects-table">
           <thead>
@@ -86,6 +90,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               // Venue on top, "City, ST · template" underneath; the date is already in Day 1 (Nov 19, Cecilia Ye).
               const place = [r.project.city, r.project.state].filter(Boolean).join(", ");
               const details = [place, r.project.templateName].filter(Boolean).join(" · ");
+              // The whole row opens the project: the venue link stretches over it (CSS),
+              // so keyboard users still Tab to a real link (Nov 29, Carmen).
               return (
                 <tr key={r.project.id} className={r.overdue.length ? "row-overdue" : undefined}>
                   <td>
