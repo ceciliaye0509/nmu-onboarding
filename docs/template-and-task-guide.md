@@ -7,7 +7,7 @@ Choose an Admin role (Program Manager or Program Assistant) in the temporary **V
 1. Enter a name to create a template, or select **Edit template** in the list.
 2. Use **Add step** to add tasks. Select a step's title to expand its fields.
 3. Edit its task name, instructions, days offset, task type and assigned roles.
-4. Use **Up** and **Down** to reorder, or **Remove** to remove a step from the draft.
+4. To reorder, drag a step by its ⠿ handle (it appears when you point at the step; a line shows where it will drop), or use **Up** and **Down**. **Remove** removes a step from the draft.
 5. Select **Save template** to publish the changes. Navigating away without saving discards the draft.
 
 Positive days offsets are before Day 1; zero is Day 1; negative values are after Day 1. The four suggested task types are Administrative, Funding, Shipping and Materials. Typing a new type is allowed. Existing types are offered again when editing templates.
@@ -34,7 +34,7 @@ When the same Site, Template and Day 1 already exist, the app creates nothing an
 
 If task generation was interrupted, inspect the existing project and add missing tasks explicitly; submitting the creation form again preserves what is already there.
 
-On a project page, click **Add a task** above the task list (or **Add template steps** to add several steps at once). Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, optional date in MM/DD/YYYY, type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
+On a project page, click **Add a task** above the task list (or **Add template steps** to add several steps at once). Admin can choose any active owner. Staff can add a task for themselves in a project they participate in. Leadership cannot add tasks (Nov 7). Enter a name, an optional due date (pick it from the calendar), type and initial note. You can also select **Start from a template step** to copy its name, instructions, type and calculated date, then adjust them before adding the task. The new task is saved without a Step link, so its template and other projects stay unchanged. Its initial history records who created it.
 
 ## Changes made directly in Airtable
 

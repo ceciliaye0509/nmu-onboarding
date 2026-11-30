@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { DEFAULT_CATEGORIES } from "@/lib/templates/rules";
+import { plural } from "@/lib/plural";
+import { formatDate } from "@/lib/dates";
 import { addProjectTask, addProjectTasks } from "./actions";
 
 export type TaskPreset = { id: string; label: string; name: string; dueDate: string; category: string; note: string };
@@ -26,7 +28,7 @@ export function SingleTaskForm({ projectId, defaultOwnerId, users, categories, p
         }}><option value="">Enter a task manually</option>{presets.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label></p>}
         <div className="template-fields">
           <label>Task name<input name="name" maxLength={300} required value={draft.name} onChange={e => setDraft(current => ({ ...current, name: e.target.value }))} /></label>
-          <label>Due date (optional)<input name="dueDate" type="text" inputMode="numeric" placeholder="MM/DD/YYYY" value={draft.dueDate} onChange={e => setDraft(current => ({ ...current, dueDate: e.target.value }))} /></label>
+          <label>Due date (optional)<input name="dueDate" type="date" value={draft.dueDate} onChange={e => setDraft(current => ({ ...current, dueDate: e.target.value }))} /></label>
           <label>Owner<select name="ownerId" defaultValue={defaultOwnerId} required>{users.map(u => <option value={u.id} key={u.id}>{u.name}</option>)}</select></label>
           <label>Task type<input name="category" maxLength={80} list="extra-task-types" placeholder="Select or type a new type" value={draft.category} onChange={e => setDraft(current => ({ ...current, category: e.target.value }))} /></label>
         </div>
@@ -58,10 +60,10 @@ export function BulkStepsForm({ projectId, defaultOwnerId, users, presets }: Add
             <button type="button" className="button-secondary button-small" onClick={() => setPicked(current => new Set([...current, ...shown.map(p => p.id)]))}>Select all shown</button>{" "}
             <button type="button" className="button-secondary button-small" onClick={() => setPicked(new Set())}>Clear</button></p>
           <div className="check-list">
-            {shown.map(p => <label key={p.id}><input type="checkbox" checked={picked.has(p.id)} onChange={() => toggle(p.id)} /> {p.label}{p.dueDate ? <span className="muted small"> · due {p.dueDate}</span> : null}</label>)}
+            {shown.map(p => <label key={p.id}><input type="checkbox" checked={picked.has(p.id)} onChange={() => toggle(p.id)} /> {p.label}{p.dueDate ? <span className="muted small"> · due {formatDate(p.dueDate)}</span> : null}</label>)}
           </div>
           <label>Owner for all of them<select name="ownerId" defaultValue={defaultOwnerId} required>{users.map(u => <option value={u.id} key={u.id}>{u.name}</option>)}</select></label>
-          <button type="submit" className="button-primary" disabled={picked.size === 0 || bulkPending}>{bulkPending ? "Adding tasks…" : `Add ${picked.size} task(s)`}</button>
+          <button type="submit" className="button-primary" disabled={picked.size === 0 || bulkPending}>{bulkPending ? "Adding tasks…" : `Add ${plural(picked.size, "task")}`}</button>
         </fieldset>
       </form>
   </>;

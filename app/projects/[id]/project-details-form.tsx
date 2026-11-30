@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { daysBetween, isIsoDate } from "@/lib/dates";
 import { describeShift } from "@/lib/day-one";
+import { plural } from "@/lib/plural";
 import type { SiteLite } from "@/lib/site-location";
 import LocationFields from "../../_components/location-fields";
 import { saveProjectDetails } from "./actions";
@@ -26,7 +27,7 @@ export default function ProjectDetailsForm({ projectId, program, state, city, cu
       <LocationFields sites={sites} defaults={{ city, state, venue: program }} askConfirm={Boolean(result.error?.startsWith("Did you mean"))} />
       <p><label>Day 1<input type="date" name="newDayOne" required value={newDayOne} onChange={event => setNewDayOne(event.target.value)} /></label></p>
       {shift !== 0
-        ? <p className="notice" role="status">{openTasks} open task(s) will move {describeShift(shift)}. {completedTasks} completed task(s) will keep their dates.</p>
+        ? <p className="notice" role="status">{plural(openTasks, "open task")} will move {describeShift(shift)}. {plural(completedTasks, "completed task")} will keep {completedTasks === 1 ? "its date" : "their dates"}.</p>
         : <p className="small muted">Changing Day 1 moves every open task&apos;s due date by the same number of days. Completed tasks keep their dates. Changing the location does not change any task.</p>}
       <button className="button-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>
     </fieldset>

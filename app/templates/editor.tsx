@@ -3,6 +3,7 @@ import { useActionState, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { EditableTemplate, TemplateRole } from "@/lib/templates/data";
 import { DEFAULT_CATEGORIES, type TemplateStep } from "@/lib/templates/rules";
+import { plural } from "@/lib/plural";
 import { saveTemplate } from "./actions";
 
 function Controls({ blocked, children }: { blocked: boolean; children: ReactNode }) {
@@ -18,7 +19,8 @@ export default function TemplateEditor({ template, initial, roles, categories, b
   const [steps, setSteps] = useState<TemplateStep[]>(template?.steps || initial?.steps || []);
   const [expanded, setExpanded] = useState<string | null>((template?.steps || initial?.steps)?.[0]?.key || null);
   const [state, action] = useActionState(saveTemplate, {});
-  // Long-press a step title (about 0.4 s) to pick it up, then drag it to a new place.
+  // Drag a step by its handle (shown on hover), or long-press its title (about 0.4 s),
+  // then drop it: a line shows where it will land (Nov 29, Carmen).
   const [armed, setArmed] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,6 +28,8 @@ export default function TemplateEditor({ template, initial, roles, categories, b
   function startHold(key: string) { cancelHold(); holdTimer.current = setTimeout(() => setArmed(key), 400); }
   function cancelHold() { if (holdTimer.current) clearTimeout(holdTimer.current); holdTimer.current = null; }
   function endDrag() { cancelHold(); dragKey.current = null; setArmed(null); setOverKey(null); }
+  // Where the dragged step will land: after the target when moving down, before it when moving up (same as moveTo).
+  const dragFrom = dragKey.current ? steps.findIndex(s => s.key === dragKey.current) : -1;
   function moveTo(fromKey: string, toKey: string) {
     if (fromKey === toKey) return;
     setSteps(items => {
@@ -71,7 +75,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
       <h3>Steps ({steps.length})</h3>
       {!steps.length && <p className="empty">No steps yet. Add your first step below.</p>}
       <p className="small muted">Days offset: positive = before Day 1, zero = Day 1, negative = after Day 1.</p>
-      <p className="small muted">To reorder: press and hold a step title for about half a second, then drag it to a new place. You can also use Up and Down.</p>
+      <p className="small muted">To reorder, drag a step by its ⠿ handle, or use Up and Down.</p>
       <ol className="template-step-list">
         {steps.map((step, index) => <li key={step.key}
           draggable={armed === step.key}
@@ -79,8 +83,9 @@ export default function TemplateEditor({ template, initial, roles, categories, b
           onDragOver={e => { if (dragKey.current) { e.preventDefault(); setOverKey(step.key); } }}
           onDrop={e => { e.preventDefault(); if (dragKey.current) moveTo(dragKey.current, step.key); endDrag(); }}
           onDragEnd={endDrag}
-          className={[armed === step.key && "dragging", overKey === step.key && dragKey.current && dragKey.current !== step.key && "drop-target"].filter(Boolean).join(" ") || undefined}>
+          className={[armed === step.key && "dragging", overKey === step.key && dragFrom >= 0 && dragFrom !== index && (index > dragFrom ? "drop-after" : "drop-before")].filter(Boolean).join(" ") || undefined}>
           <div className="template-step-heading" onPointerDown={() => startHold(step.key)} onPointerUp={cancelHold} onPointerLeave={() => { if (!dragKey.current) cancelHold(); }}>
+            <span className="drag-handle" aria-hidden="true" title="Drag to reorder" onPointerDown={e => { e.stopPropagation(); cancelHold(); setArmed(step.key); }} onPointerUp={() => { if (!dragKey.current) setArmed(null); }}>⠿</span>
             <button className="button-secondary step-title" type="button" aria-expanded={expanded === step.key} onClick={() => setExpanded(expanded === step.key ? null : step.key)}>{index + 1}. {step.name || "New step"}</button>
             <div className="template-step-tools">
               <button className="button-secondary" type="button" aria-label={`Move step ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>Up</button>
@@ -96,7 +101,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
             </div>
             <label>Description<textarea rows={3} maxLength={10000} value={step.description} onChange={e => update(step.key, { description: e.target.value })} /></label>
             <fieldset className="template-roles"><legend>Job titles (who does this step)</legend>{roles.map(role => <label key={role.id}><input type="checkbox" checked={step.roleIds.includes(role.id)} onChange={e => update(step.key, { roleIds: e.target.checked ? [...step.roleIds, role.id] : step.roleIds.filter(id => id !== role.id) })} />{role.name}</label>)}</fieldset>
-            {step.dependencyKeys.length > 0 && <p className="small muted">{step.dependencyKeys.length} existing dependency link(s) will be preserved.</p>}
+            {step.dependencyKeys.length > 0 && <p className="small muted">{plural(step.dependencyKeys.length, "existing dependency link")} will be preserved.</p>}
           </div>}
         </li>)}
       </ol>

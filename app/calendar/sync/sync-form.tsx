@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { plural } from "@/lib/plural";
 
 import { syncCalendarsNow } from "./actions";
 
@@ -18,7 +19,7 @@ export default function SyncForm({ disabled }: { disabled: boolean }) {
     {report?.error && <p className="error" role="alert">{report.error}</p>}
     {report && !report.error && <>
       <p className="notice" role="status">
-        Sync finished. {report.results.filter((r) => !r.error).length} of {report.results.length} calendar(s) are up to date.
+        Sync finished. {report.results.filter((r) => !r.error).length} of {plural(report.results.length, "calendar")} {report.results.length === 1 ? "is" : "are"} up to date.
       </p>
       <table>
         <thead><tr><th>Calendar</th><th>People</th><th className="num">Added</th><th className="num">Updated</th><th className="num">Removed</th><th className="num">Already right</th><th>Problem</th></tr></thead>

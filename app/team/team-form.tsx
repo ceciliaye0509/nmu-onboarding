@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { plural } from "@/lib/plural";
 import { saveTeam } from "./actions";
 
 type Member = { id: string; name: string; active: boolean; selected: boolean };
@@ -40,7 +41,7 @@ export default function TeamForm({ leaderId, revision, staff, blocked }: {
         <button type="button" className="button-secondary" onClick={() => setSelected(staff.map(s => s.id))}>Add all staff</button>
       </p>}
       {removed.length > 0 && <p className="notice" role="status">After you save, {removed.join(", ")} will no longer be on this team, so this leader <strong>will no longer be able to edit their tasks</strong>. Nothing is deleted, the tasks and their assignments stay as they are, and everyone can still see every task.</p>}
-      {added > 0 && <p className="small muted">{added} person(s) will be added.</p>}
+      {added > 0 && <p className="small muted">{plural(added, "person", "people")} will be added.</p>}
       <p className="small muted">One staff member can have several leaders. Other leaders&apos; lists are preserved.</p>
       <button type="submit" className="button-primary" disabled={pending}>{pending ? "Saving team…" : "Save team"}</button>
     </fieldset>

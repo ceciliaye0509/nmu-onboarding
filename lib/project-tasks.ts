@@ -7,7 +7,7 @@ export function validateExtraTask(input: ExtraTaskDraft): ExtraTaskDraft {
   const name = input.name.trim(), category = input.category.trim(), note = input.note.trim();
   if (!name || name.length > 300) throw new Error("Task name must contain 1–300 characters.");
   const dueDate = parseFilterDate(input.dueDate);
-  if (input.dueDate.trim() && !dueDate) throw new Error("Enter a real due date in MM/DD/YYYY format.");
+  if (input.dueDate.trim() && !dueDate) throw new Error("Enter a real due date.");
   if (category.length > 80) throw new Error("Task type can be at most 80 characters.");
   if (note.length > 10000) throw new Error("The initial note can be at most 10000 characters.");
   if (!/^rec[A-Za-z0-9]{14}$/.test(input.ownerId)) throw new Error("Choose a task owner.");

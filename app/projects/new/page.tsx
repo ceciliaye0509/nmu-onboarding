@@ -3,6 +3,7 @@ import { getViewer } from "@/lib/access";
 import { creationBlockedReason, loadProjectOptions } from "@/lib/airtable/generate-project";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { loadSites } from "@/lib/airtable/sites";
+import { parseFilterDate } from "@/lib/task-filters";
 import LoadError from "../../_components/load-error";
 import LocationFields from "../../_components/location-fields";
 import ProfileSteps from "../../_components/profile-steps";
@@ -58,10 +59,9 @@ export default async function NewProjectPage({
     <main>
       <Breadcrumbs items={[{ label: "Projects", href: "/projects" }]} />
       <h2>Create a project</h2>
+      {/* One sentence (Nov 29, Carmen). */}
       <p className="muted">
-        Type the location (city, state and venue), pick a task template (or none for an empty project) and enter the program&apos;s Day 1. The app creates the project and one
-        task for every step you keep in the template, with its due date and job titles. This writes to the
-        development Airtable base.
+        Enter the location, pick a task template and Day 1, and the app creates the project with a task for every step you keep.
       </p>
 
       {saved && <Toast>{saved}</Toast>}
@@ -98,7 +98,8 @@ export default async function NewProjectPage({
                   <label htmlFor="startDate">Day 1</label>
                 </th>
                 <td>
-                  <input id="startDate" name="startDate" type="text" inputMode="numeric" placeholder="MM/DD/YYYY" required defaultValue={startDate} />
+                  {/* A date picker sends "YYYY-MM-DD"; the server also accepts MM/DD/YYYY (Nov 29, Carmen). */}
+                  <input id="startDate" name="startDate" type="date" required defaultValue={parseFilterDate(startDate)} />
                 </td>
               </tr>
             </tbody>

@@ -910,7 +910,35 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 /* ---- Projects, templates and create project (Carmen) ---- */
 
+/* Task templates: "Create a new template" dropdown and Start button on one line (Nov 29). */
+.template-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0; }
+.template-start label { font-weight: 700; }
+.template-start select { width: auto; max-width: 100%; }
 
+
+
+/* Template steps (Nov 29): a drag handle that shows on hover, and a line where the step will drop. */
+.template-step-heading .drag-handle { flex: none; padding: 4px 2px; color: var(--muted); font-size: var(--text-lg); line-height: 1; cursor: grab; user-select: none; touch-action: none; opacity: 0; transition: opacity var(--motion-fast) ease-out; }
+.template-step-list > li:hover .drag-handle,
+.template-step-list > li:focus-within .drag-handle,
+.template-step-list > li.dragging .drag-handle { opacity: 1; }
+@media (hover: none) { .template-step-heading .drag-handle { opacity: 1; } }
+.template-step-list > li { position: relative; }
+.template-step-list > li.drop-before::before,
+.template-step-list > li.drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--navy); pointer-events: none; }
+.template-step-list > li.drop-before::before { top: -7px; }
+.template-step-list > li.drop-after::after { bottom: -7px; }
+/* Phones: the title takes its own line (see max-width 700px above); keep the handle next to it. */
+@media (max-width: 700px) { .template-step-heading .drag-handle + .step-title { flex-basis: calc(100% - 40px); } }
+
+/* Projects page (Nov 29): no projects yet, and rows that open the project. */
+.projects-empty p { margin: 0 0 12px; }
+.projects-empty p:last-child { margin-bottom: 0; }
+.projects-table tbody tr { position: relative; cursor: pointer; }
+.projects-table .project-title::after { content: ""; position: absolute; inset: 0; }
+.projects-table tbody td a:not(.project-title) { position: relative; z-index: 1; }
+.projects-table tbody tr:hover .project-title,
+.projects-table tbody tr:focus-within .project-title { text-decoration: underline; }
 
 /* ---- Task page, My work and page states (Yurun) ---- */
 

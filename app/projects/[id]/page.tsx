@@ -3,6 +3,7 @@ import { canCreateTaskForOwner, canOpenProjectsPage, canViewProject, getViewer }
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { dueDateFrom, formatDate, isIsoDate } from "@/lib/dates";
 import { describeShift } from "@/lib/day-one";
+import { plural } from "@/lib/plural";
 import { loadTemplates } from "@/lib/templates/data";
 import FilteredTasks from "../../_components/filtered-tasks";
 import LoadError from "../../_components/load-error";
@@ -50,7 +51,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       const templates = await loadTemplates();
       presets = templates.templates.filter(t => t.status === "Active").flatMap(t => t.steps.map((s, i) => {
         const date = isIsoDate(project.startDate) && s.days !== null ? dueDateFrom(project.startDate, s.days) : "";
-        return { id: `${t.id}:${s.key}`, label: `${t.name} · ${i + 1}. ${s.name}`, name: s.name, dueDate: date ? `${date.slice(5, 7)}/${date.slice(8, 10)}/${date.slice(0, 4)}` : "", category: s.category, note: s.description };
+        return { id: `${t.id}:${s.key}`, label: `${t.name} · ${i + 1}. ${s.name}`, name: s.name, dueDate: date /* "YYYY-MM-DD" for the date picker in Add a task (Nov 29, Carmen) */, category: s.category, note: s.description };
       }));
     } catch { /* A broken preset must not prevent reviewing a project or adding a manual task. */ }
   }
@@ -63,10 +64,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     <h2 className="title-name">{project.name}</h2>
     {saved === "details" && <Toast>
       {loc === "1" ? "Location updated. " : ""}
-      {shift ? `Day 1 changed: ${Number(moved) || 0} open task(s) moved ${describeShift(Number(shift) || 0)}; ${Number(kept) || 0} completed task(s) kept their dates.` : ""}
+      {shift ? `Day 1 changed: ${plural(Number(moved) || 0, "open task")} moved ${describeShift(Number(shift) || 0)}; ${plural(Number(kept) || 0, "completed task")} kept ${Number(kept) === 1 ? "its date" : "their dates"}.` : ""}
     </Toast>}
-    {saved === "template" && <Toast>Saved as a new template. It is now in the Task template list.{Number(skipped) > 0 ? ` ${Number(skipped)} task(s) without a due date were left out.` : ""}</Toast>}
-    {saved === "tasks-added" && <Toast>Added {Number(added) || 0} task(s).{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</Toast>}
+    {saved === "template" && <Toast>Saved as a new template. It is now in the Task template list.{Number(skipped) > 0 ? ` ${plural(Number(skipped), "task")} without a due date ${Number(skipped) === 1 ? "was" : "were"} left out.` : ""}</Toast>}
+    {saved === "tasks-added" && <Toast>Added {plural(Number(added) || 0, "task")}.{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</Toast>}
     {saved === "task-added" && <Toast>Task added to this project. The template was kept.</Toast>}
     {saved === "task-deleted" && <Toast>Task deleted. The template and the other tasks were kept.</Toast>}
     {/* Project details (Nov 17): Admins edit location and Day 1 in one form; everyone else reads them. */}

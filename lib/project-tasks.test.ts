@@ -7,6 +7,11 @@ test("extra tasks accept an explicit owner, custom type and English date", () =>
   assert.deepEqual(validateExtraTask({ ...draft, category: "Partnerships" }), { ...draft, name: "Confirm supplies", category: "Partnerships", dueDate: "2026-11-06" });
   assert.equal(validateExtraTask({ ...draft, dueDate: "" }).dueDate, "");
 });
+test("extra tasks accept the date picker's YYYY-MM-DD as well as MM/DD/YYYY", () => {
+  assert.equal(validateExtraTask({ ...draft, dueDate: "2026-11-06" }).dueDate, "2026-11-06");
+  assert.equal(validateExtraTask({ ...draft, dueDate: "11/6/2026" }).dueDate, "2026-11-06");
+  assert.throws(() => validateExtraTask({ ...draft, dueDate: "2026-02-30" }), /real due date/);
+});
 test("invalid extra tasks fail before a write can be made", () => {
   assert.throws(() => validateExtraTask({ ...draft, name: " " }), /Task name/);
   assert.throws(() => validateExtraTask({ ...draft, dueDate: "02/30/2026" }), /real due date/);

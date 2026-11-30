@@ -106,7 +106,8 @@ import { templateDeletionBlockedReason } from "./rules.ts";
 
 test("standard templates, templates in use and templates with used steps cannot be deleted", () => {
   assert.match(templateDeletionBlockedReason({ name: "NonYMCA", projectCount: 0, usedStepCount: 0 }), /standard/);
-  assert.match(templateDeletionBlockedReason({ name: "Summer Camp", projectCount: 2, usedStepCount: 0 }), /2 project/);
+  assert.match(templateDeletionBlockedReason({ name: "Summer Camp", projectCount: 2, usedStepCount: 0 }), /^2 projects use this template/);
+  assert.match(templateDeletionBlockedReason({ name: "Summer Camp", projectCount: 1, usedStepCount: 0 }), /^1 project uses this template/);
   assert.match(templateDeletionBlockedReason({ name: "Summer Camp", projectCount: 0, usedStepCount: 3 }), /3 of its steps/);
   assert.equal(templateDeletionBlockedReason({ name: "Summer Camp", projectCount: 0, usedStepCount: 0 }), "");
 });
