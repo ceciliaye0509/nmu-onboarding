@@ -997,7 +997,7 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
    150–250 ms and never runs on page load. The reduced-motion rule near the top of
    this file turns them all off for people who ask their computer for less motion. */
 
-/* Something just opened: a task group, a template step, More filters. */
+/* Something just opened: a task group or a template step. */
 @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .reveal { animation: reveal var(--motion) var(--ease-out); }
 
@@ -1036,7 +1036,3 @@ button:active:not(:disabled), a.button-primary:active, a.button-secondary:active
 
 /* Project page: city and Day 1 under the venue name. */
 .title-sub { margin: 0 0 12px; }
-
-/* More filters / Clear filters sit on one line under the date buttons. */
-.task-filter-more { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
-.task-filter-more + .task-filter-row { margin-top: 12px; }

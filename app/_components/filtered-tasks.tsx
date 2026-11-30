@@ -23,9 +23,6 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const [showAll, setShowAll] = useState<Partial<Record<Task["status"], boolean>>>({});
   // The group someone just opened slides open; nothing moves on page load (Nov 30, Cecilia Ye).
   const [justOpened, setJustOpened] = useState<Task["status"] | null>(null);
-  // Program, State, City and Task type sit behind "More filters" so the list starts
-  // higher on the page; the button says how many are on while they are closed (Nov 30, Cecilia Ye).
-  const [moreFilters, setMoreFilters] = useState(false);
   const ROWS = 10;
   const filtered = filterTasks(tasks, filters, today);
   const error = taskFilterError(filters);
@@ -52,7 +49,6 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const isOpen = (status: Task["status"]) => opened[status] ?? (dateFiltered || status === "due-soon");
   const toggle = (status: Task["status"]) => { setJustOpened(isOpen(status) ? null : status); setOpened(current => ({ ...current, [status]: !isOpen(status) })); };
   const placeFilters = selects.filter(({ key }) => filters[key]).length;
-  const showPlaceFilters = moreFilters;
   const anyFilter = dateFiltered || placeFilters > 0;
   const rowsOf = (status: Task["status"], items: Task[]) => showAll[status] ? items : items.slice(0, ROWS);
   return <>
@@ -68,19 +64,14 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
         </span>}
         {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}</span>}
       </div>
-      <div className="task-filter-more">
-        <button type="button" className="button-secondary button-small task-done-toggle" aria-expanded={showPlaceFilters} aria-controls="task-filter-row" onClick={() => setMoreFilters(value => !value)}>
-          More filters{placeFilters > 0 ? ` (${placeFilters} on)` : ""}
-        </button>
-        {anyFilter && <button className="button-secondary button-small task-filter-clear" type="button" onClick={() => { setFilters({ ...EMPTY_TASK_FILTERS }); setMoreFilters(false); }}>Clear filters</button>}
-      </div>
-      {showPlaceFilters && <div className="task-filter-row reveal" id="task-filter-row">
+      <div className="task-filter-row">
         {selects.map(({ key, label }) => <label key={key}>{label}<select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}>
           <option value="">All {key === "category" ? "task types" : key === "city" ? "cities" : `${label.toLowerCase()}s`}</option>
           {tasks.some(t => !t[key]) && <option value="__none__">{key === "category" ? "Uncategorized" : "Not set"}</option>}
           {options(key).map(value => <option key={value} value={value}>{value}</option>)}
         </select></label>)}
-      </div>}
+        <button className="button-secondary task-filter-clear" type="button" onClick={() => setFilters({ ...EMPTY_TASK_FILTERS })}>Clear filters</button>
+      </div>
     </form>
     {error && <p className="error" role="alert">{error}</p>}
     {anyFilter && <p className="small muted" role="status">{filtered.length} of {tasks.length} {scope} match these filters ({visibleOpen.length} open, {completed.length} completed).</p>}
