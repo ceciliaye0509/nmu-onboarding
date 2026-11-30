@@ -13,7 +13,7 @@ export default function SyncForm({ disabled }: { disabled: boolean }) {
       <button type="submit" className="button-primary" disabled={disabled || pending}>
         {pending ? "Syncing…" : "Sync calendars now"}
       </button>{" "}
-      <span className="muted small">The app also syncs by itself after every change. Use this after changing tasks straight in Airtable, or to check that everything worked.</span>
+      <span className="muted small">The app also syncs after every change. Use this after editing tasks straight in Airtable.</span>
     </p>
     {state.error && <p className="error" role="alert">{state.error}</p>}
     {report?.error && <p className="error" role="alert">{report.error}</p>}
