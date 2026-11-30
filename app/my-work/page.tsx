@@ -1,8 +1,11 @@
-
-import { getViewer, isAssigned } from "@/lib/access";
+import Link from "next/link";
+import { canOpenProjectsPage, canViewProject, getViewer, isAssigned } from "@/lib/access";
 import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-data";
+import { formatDate } from "@/lib/dates";
+import { firstName, greeting, hourPacific, longDate, nextLaunches } from "@/lib/my-work-home";
+import { plural } from "@/lib/plural";
 import LoadError from "../_components/load-error";
-import FilteredTasks from "../_components/filtered-tasks";
+import FilteredTasks, { type OpenGroup } from "../_components/filtered-tasks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My work" };
@@ -11,10 +14,13 @@ export const metadata = { title: "My work" };
 export default async function MyWorkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string }>;
+  searchParams: Promise<{ done?: string; open?: string }>;
 }) {
-  const { done } = await searchParams;
+  const { done, open: openParam } = await searchParams;
   const showDone = done === "1";
+  // A number at the top was clicked: open that task group (Nov 30, Yurun).
+  const groups: OpenGroup[] = ["overdue", "due-soon", "open", "done"];
+  const openGroup = groups.find((g) => g === openParam);
 
   let data;
   try {
@@ -47,35 +53,81 @@ export default async function MyWorkPage({
   const completed = mine
     .filter((t) => t.status === "done")
     .sort((a, b) => b.completedDate.localeCompare(a.completedDate));
+  // "Open in total" jumps to the first group that has tasks.
+  const firstOpen = (["overdue", "due-soon", "upcoming", "no-date"] as const).find((s) => open.some((t) => t.status === s));
 
+  // Next launches: active projects whose Day 1 is today or later (lib/my-work-home.ts).
+  const launches = nextLaunches(
+    data.projects.filter((p) => canViewProject(viewer, p.id, data.tasks, data.users)),
+    data.tasks, data.today,
+  );
+
+  // Each number opens its task group; a zero stays plain text, since there is nothing to open.
+  const numbers = [
+    { key: "overdue", count: overdue.length, label: "Overdue", className: overdue.length ? "summary-overdue" : "", target: "group-overdue" },
+    { key: "due-soon", count: dueSoon.length, label: `Due in ${DUE_SOON_DAYS} days`, className: "", target: "group-due-soon" },
+    { key: "open", count: open.length, label: "Open in total", className: "summary-open", target: firstOpen ? `group-${firstOpen}` : "" },
+    { key: "done", count: completed.length, label: "Done", className: "summary-done", target: "group-done" },
+  ];
 
   return (
     <main>
       <h2>My work</h2>
+      <p className="greeting">
+        <strong>{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</strong>{" "}
+        Today is {longDate(data.today)}.
+      </p>
       <p className="muted">
         {viewer.name}: open tasks assigned to you (directly, through your job title, or to everyone with your access) across all active projects, earliest first.
       </p>
 
       <div className="summary">
-        <div className={overdue.length ? "summary-overdue" : ""}>
-          <strong>{overdue.length}</strong>
-          <span>Overdue</span>
-        </div>
-        <div>
-          <strong>{dueSoon.length}</strong>
-          <span>Due in {DUE_SOON_DAYS} days</span>
-        </div>
-        <div className="summary-open">
-          <strong>{open.length}</strong>
-          <span>Open in total</span>
-        </div>
-        <div className="summary-done">
-          <strong>{completed.length}</strong>
-          <span>Done</span>
-        </div>
+        {numbers.map((n) => (
+          <div key={n.key} className={n.className}>
+            {n.count > 0 && n.target ? (
+              <Link href={`/my-work?open=${n.key}#${n.target}`} className="summary-link">
+                <strong>{n.count}</strong>
+                <span>{n.label}</span>
+              </Link>
+            ) : (
+              <>
+                <strong>{n.count}</strong>
+                <span>{n.label}</span>
+              </>
+            )}
+          </div>
+        ))}
       </div>
 
-      <FilteredTasks key={viewer.id} tasks={mine} today={data.today} showCompleted={showDone} />
+      <section className="next-launches">
+        <h3>Next launches</h3>
+        {launches.length ? (
+          <div className="template-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Project</th><th>Day 1</th><th>Progress</th></tr>
+              </thead>
+              <tbody>
+                {launches.map(({ project, daysAway, done: doneCount, total }) => (
+                  <tr key={project.id}>
+                    <td><Link href={`/projects/${project.id}`}>{project.name}</Link></td>
+                    <td>
+                      {formatDate(project.startDate)}{" "}
+                      <span className="muted small">{daysAway === 0 ? "today" : `in ${plural(daysAway, "day")}`}</span>
+                    </td>
+                    <td>{doneCount} of {plural(total, "task")} done</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="muted small">No project has a Day 1 coming up.</p>
+        )}
+        {canOpenProjectsPage(viewer) && <p className="small"><Link href="/projects">See all projects</Link></p>}
+      </section>
+
+      <FilteredTasks key={`${viewer.id}:${openGroup || ""}`} tasks={mine} today={data.today} showCompleted={showDone} openGroup={openGroup} />
     </main>
   );
 }

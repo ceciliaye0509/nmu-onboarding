@@ -6,15 +6,20 @@ import { EMPTY_TASK_FILTERS, filterTasks, presetRange, taskFilterError, type Dat
 import TaskTable from "./task-table";
 
 // startWithOverdue: opened from an "N overdue" link, so start on the Overdue filter.
-export default function FilteredTasks({ tasks, today, showCompleted = false, showProject = true, scope = "your assigned tasks", startWithOverdue = false }: { tasks: Task[]; today: string; showCompleted?: boolean; showProject?: boolean; scope?: string; startWithOverdue?: boolean }) {
+// openGroup: opened from a number on My work (Nov 30, Yurun), so start with that group open:
+// "overdue", "due-soon", "done", or "open" for every group of open tasks.
+export type OpenGroup = "overdue" | "due-soon" | "open" | "done";
+export default function FilteredTasks({ tasks, today, showCompleted = false, showProject = true, scope = "your assigned tasks", startWithOverdue = false, openGroup }: { tasks: Task[]; today: string; showCompleted?: boolean; showProject?: boolean; scope?: string; startWithOverdue?: boolean; openGroup?: OpenGroup }) {
   const [filters, setFilters] = useState<TaskFilterValues>({ ...EMPTY_TASK_FILTERS, ...(startWithOverdue ? { dates: "overdue" as DatePreset } : {}) });
-  const [doneVisible, setDoneVisible] = useState(showCompleted);
+  const [doneVisible, setDoneVisible] = useState(showCompleted || openGroup === "done");
   // Collapsible groups (Nov 17, Cecilia Ye): by default only Due in the next
   // 7 days is open. Overdue shows its count and opens with Show (Nov 19,
   // Cecilia Ye, tester feedback: the overdue list filled the page on every
   // visit). Once a date filter is picked, every group opens, so nothing that
   // matches is hidden.
-  const [opened, setOpened] = useState<Partial<Record<Task["status"], boolean>>>({});
+  const [opened, setOpened] = useState<Partial<Record<Task["status"], boolean>>>(
+    openGroup === "open" ? { overdue: true, "due-soon": true, upcoming: true, "no-date": true }
+      : openGroup === "overdue" || openGroup === "due-soon" ? { [openGroup]: true } : {});
   const [showAll, setShowAll] = useState<Partial<Record<Task["status"], boolean>>>({});
   const ROWS = 10;
   const filtered = filterTasks(tasks, filters, today);
@@ -71,7 +76,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
       const items = filtered.filter(t => t.status === section.status);
       if (!items.length) return null;
       const open = isOpen(section.status);
-      return <section key={section.status} className={section.className}>
+      return <section key={section.status} id={`group-${section.status}`} className={section.className}>
         <h3>{section.title} ({items.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => toggle(section.status)} aria-expanded={open}>{open ? "Hide" : "Show"}</button></h3>
         {open && <>
           <div className="template-table-wrap"><TaskTable tasks={rowsOf(section.status, items)} today={today} showProject={showProject} /></div>
@@ -79,7 +84,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
         </>}
       </section>;
     })}
-    <section className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
+    <section id="group-done" className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
       {doneVisible && (completed.length ? <>
         <div className="template-table-wrap"><TaskTable tasks={rowsOf("done", completed)} today={today} showProject={showProject} /></div>
         {completed.length > ROWS && <button type="button" className="button-secondary button-small show-all" onClick={() => setShowAll(current => ({ ...current, done: !current.done }))}>{showAll.done ? `Show the first ${ROWS}` : `Show all ${completed.length}`}</button>}

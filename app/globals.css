@@ -972,6 +972,24 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 /* Step reference on the task page: Admins only, folded by default. */
 .step-reference summary { cursor: pointer; }
 
+/* My work home page (Nov 30): greeting, numbers that open their task group, Next launches. */
+.greeting { font-size: var(--text-base); margin: 4px 0 6px; }
+.greeting strong { color: var(--navy); }
+.summary div { position: relative; }
+.summary div:has(.summary-link):hover { border-color: var(--sky); }
+.summary-link { color: inherit; text-decoration: none; }
+/* The link covers the whole box, so the box is clickable but keyboard users still Tab to one link. */
+.summary-link::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+.summary-link:focus-visible { outline: none; }
+.summary-link:focus-visible::after { outline: 2px solid var(--navy); outline-offset: 2px; }
+.next-launches table { max-width: 760px; }
+
+/* Undo in the "Marked as done." pop-up: a white outline button on the navy pop-up. */
+.toast-undo { display: inline; margin-left: 4px; }
+.toast-undo button,
+.toast-undo button:hover { background: transparent; color: var(--white); border-color: var(--white); }
+.toast-undo button:hover { background: rgba(255, 255, 255, 0.15); }
+
 
 
 /* ---- Small animations (Cecilia) ---- */

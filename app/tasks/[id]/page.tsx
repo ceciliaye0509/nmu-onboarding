@@ -109,7 +109,17 @@ export default async function TaskPage({
         { label: task.projectName, href: task.projectId ? `/projects/${task.projectId}` : undefined },
       ]} />
 
-      {saved && <Toast>{saved}</Toast>}
+      {/* Just marked as done (Nov 30, Yurun): the message offers Undo for 10 seconds,
+          which runs the same Reopen as the Reopen task button. */}
+      {saved === "Marked as done." && isDone && mayUpdate ? (
+        <Toast seconds={10}>
+          Marked as done.{" "}
+          <form action={reopenTask} className="toast-undo">
+            <input type="hidden" name="taskId" value={task.id} />
+            <SubmitButton className="button-small" pendingText="Undoing…">Undo</SubmitButton>
+          </form>
+        </Toast>
+      ) : saved && <Toast>{saved}</Toast>}
       {error && <div className="error">{error}</div>}
 
       <div className="page-heading">
