@@ -527,7 +527,12 @@ table.facts th {
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 select,
 textarea {
-  font: inherit;
+  /* Not "font: inherit": a field inside a bold or small label used to take that
+     label's size and weight, so fields looked different on every page (Nov 30). */
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--ink);
   background: var(--white);
   padding: 7px 10px;
@@ -792,7 +797,7 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .users-table tr.edit-row > td { background: #fff; padding: 20px 24px; border-bottom: 2px solid var(--sky); }
 .user-form { display: flex; flex-direction: column; gap: 18px; max-width: 960px; }
 .user-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.user-form-row label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; color: var(--navy); }
+.user-form-row label { display: flex; flex-direction: column; gap: 6px; }
 .user-form-row input, .user-form-row select { width: 100%; font-weight: 400; color: var(--ink); }
 .checkbox-group { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .checkbox-group legend { font-weight: 700; color: var(--navy); padding: 0 6px; }
@@ -918,7 +923,7 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 /* Task templates: "Create a new template" dropdown and Start button on one line (Nov 29). */
 .template-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0; }
-.template-start label { font-weight: 700; }
+.template-start label { font-size: var(--text-sm); font-weight: 700; }
 .template-start select { width: auto; max-width: 100%; }
 
 
@@ -1036,3 +1041,12 @@ button:active:not(:disabled), a.button-primary:active, a.button-secondary:active
 
 /* Project page: city and Day 1 under the venue name. */
 .title-sub { margin: 0 0 12px; }
+
+/* One look for form labels (Nov 30, Cecilia Ye): a label that holds a text field,
+   date, select or text box is 13 px bold, whatever page it is on. Tick-box labels
+   stay plain body text. */
+main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), > select, > textarea) {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
