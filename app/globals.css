@@ -948,6 +948,30 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 /* ---- Task page, My work and page states (Yurun) ---- */
 
+/* Text for screen readers only. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Loading placeholders (app/loading.tsx): grey rows shaped like a task list. */
+.skeleton { display: block; background: var(--line); border-radius: 4px; animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.skeleton-title { width: 220px; height: 22px; margin-bottom: 14px; }
+.skeleton-line { width: 55%; height: 12px; margin-bottom: 20px; }
+.skeleton-table { background: var(--white); border: 1px solid var(--line); border-radius: 6px; }
+.skeleton-row { display: flex; gap: 24px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.skeleton-row:last-child { border-bottom: 0; }
+.skeleton-cell-wide { flex: 3; height: 12px; }
+.skeleton-cell { flex: 1; height: 12px; }
+@keyframes skeleton-pulse { 50% { opacity: 0.45; } }
+
+/* Error, not-found and load-failure states (app/error.tsx, app/not-found.tsx, load-error.tsx). */
+.page-state p { max-width: 640px; }
+.page-state-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* Remove a file: the confirmation appears in place of the Remove button. */
+.confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Step reference on the task page: Admins only, folded by default. */
+.step-reference summary { cursor: pointer; }
+
 
 
 /* ---- Small animations (Cecilia) ---- */

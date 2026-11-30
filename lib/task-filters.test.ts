@@ -36,7 +36,7 @@ test("US and ISO dates validate real calendar days independently of browser loca
 test("invalid or reversed ranges show an error rather than silently ignoring the dates", () => {
   const invalid = { ...EMPTY_TASK_FILTERS, from: "02/30/2026" };
   const reversed = { ...EMPTY_TASK_FILTERS, from: "11/08/2026", through: "11/06/2026" };
-  assert.match(taskFilterError(invalid), /MM\/DD\/YYYY/);
+  assert.match(taskFilterError(invalid), /Pick real dates/);
   assert.match(taskFilterError(reversed), /on or before/);
   assert.deepEqual(filterTasks(tasks, invalid), []);
   assert.deepEqual(filterTasks(tasks, reversed), []);
