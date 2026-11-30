@@ -18,6 +18,14 @@ Changing a template's steps affects future projects. Existing project tasks keep
 
 Template saving is available only in local development until secure sign-in replaces the demo user selector. Staff and Leadership cannot manage templates. The server checks the active Admin again on every save.
 
+## My work home page
+
+**My work** is the first page after you open the app. It greets you by first name and shows today's date (Pacific time). The four numbers at the top open their task group when you select them: **Overdue**, **Due in 7 days**, **Open in total** (every group of open tasks) and **Done**. A number that is 0 has nothing to open.
+
+**Next launches** lists up to five active projects whose Day 1 is today or later, earliest first, with how many days away Day 1 is and how many of the project's tasks are done. Projects that have already started are not listed; **See all projects** opens the full Projects page.
+
+After **Mark as done** on a task page, the pop-up "Marked as done." has an **Undo** button for 10 seconds. Undo is the same as **Reopen task**: the task becomes open again, and the task's Notes record both steps.
+
 ## Filter tasks
 
 Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match.
