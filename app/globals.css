@@ -906,6 +906,12 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
   .cal-month { min-width: 0; }
 }
 
+/* Calendar sync page, /calendar/sync (Nov 29, Bonnie): one status line above the people table. */
+.sync-status { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); }
+.sync-status .badge { flex: none; }
+.sync-status code { overflow-wrap: anywhere; }
+/* Long group-calendar IDs wrap instead of pushing the task count off narrow screens. */
+.sync-people td:nth-child(3) { overflow-wrap: anywhere; min-width: 10rem; }
 
 
 /* ---- Projects, templates and create project (Carmen) ---- */

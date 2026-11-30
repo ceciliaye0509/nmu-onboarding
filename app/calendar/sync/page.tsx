@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { getViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { isEmail } from "@/lib/calendar-sync";
 import { isIsoDate } from "@/lib/dates";
+import { plural } from "@/lib/plural";
 import { calendarDelegation, calendarServiceEmail, calendarSyncConfigured } from "@/lib/google/sync-calendars";
 import LoadError from "../../_components/load-error";
 import SyncForm from "./sync-form";
@@ -9,9 +12,12 @@ import SyncForm from "./sync-form";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Calendar sync" };
 
-// Google Calendar sync (Admin only, Nov 19, Bonnie). Shows who gets calendar
-// events, what each person needs to do once, and a "Sync calendars now" button.
-// The rules are in lib/calendar-sync.ts; setup is in docs/google-calendar-setup.md.
+const SETUP_GUIDE = "https://github.com/ceciliaye0509/nmu-onboarding/blob/main/docs/google-calendar-setup.md";
+
+// Google Calendar sync (Admin only, Nov 19, Bonnie; compacted Nov 29). One status
+// line, the people who get calendar events, and "Sync calendars now". How the sync
+// works and the setup steps are in docs/google-calendar-setup.md (the Setup guide
+// link); the rules are in lib/calendar-sync.ts.
 export default async function CalendarSyncPage() {
   let data;
   try {
@@ -32,43 +38,31 @@ export default async function CalendarSyncPage() {
     .map((u) => ({ ...u, taskCount: data.tasks.filter((t) => isIsoDate(t.dueDate) && isAssigned(u, t)).length }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const noEmail = people.filter((p) => !isEmail(p.email)).length;
+  const withCalendar = people.length - noEmail;
+
   return <main>
     <h2>Calendar sync</h2>
-    <p>
-      Every task with a due date goes on the Google Calendar of each person it is assigned to, as an all-day
-      event on the due date. When a task&apos;s due date, name or people change, or Day 1 moves, the event moves
-      with it. Done tasks stay on the calendar with a ✓. Tasks without a due date are not added.
+    <p className="sync-status">
+      {configured
+        ? <span className="badge badge-done">On</span>
+        : <span className="badge badge-overdue">Off</span>}
+      <span>
+        {!configured && <>Not set up: the app&apos;s Google key (GOOGLE_SERVICE_ACCOUNT_JSON) is missing, so task pages show an Add to Google Calendar button instead.</>}
+        {configured && delegation && <>Tasks go on the Google Calendars of {plural(withCalendar, "person", "people")} through NMU&apos;s Google Workspace. Nobody needs to share anything.</>}
+        {configured && !delegation && <>Tasks go on the Google Calendars of {plural(withCalendar, "person", "people")}. Each person shares their calendar once with <code>{serviceEmail}</code> (Make changes to events).</>}
+        {noEmail > 0 && <> {plural(noEmail, "person", "people")} without an email get{noEmail === 1 ? "s" : ""} none.</>}
+        {" "}<a href={SETUP_GUIDE} target="_blank" rel="noreferrer">Setup guide</a>
+      </span>
     </p>
 
-    {!configured && <p className="notice">
-      Calendar sync is not set up yet. A developer needs to add the app&apos;s Google key
-      (GOOGLE_SERVICE_ACCOUNT_JSON; see docs/google-calendar-setup.md). Until then, each task page has an
-      Add to Google Calendar button instead.
-    </p>}
-
-    {configured && !delegation && <section>
-      <h3>What each person does once</h3>
-      <ol>
-        <li>Open Google Calendar on a computer, then Settings (the gear icon) → Settings.</li>
-        <li>Under <strong>Settings for my calendars</strong>, pick your own calendar (your name).</li>
-        <li>In <strong>Share with specific people or groups</strong>, select Add people and groups and add <code>{serviceEmail}</code>.</li>
-        <li>Choose <strong>Make changes to events</strong>, then Send. You can ignore the warning that the address is outside your organization.</li>
-      </ol>
-      <p className="muted small">The app only adds, changes and removes the NMU task events it created. It does not read or change anything else in the calendar.</p>
-    </section>}
-
-    {configured && delegation && <p className="notice">
-      NMU&apos;s Google Workspace lets the app write to everyone&apos;s calendar directly, so nobody needs to share anything.
-    </p>}
-
-    <h3>People</h3>
-    <table>
+    <table className="sync-people">
       <thead><tr><th>Person</th><th>Access</th><th>Google Calendar (email)</th><th className="num">Tasks with a due date</th></tr></thead>
       <tbody>
         {people.map((p) => <tr key={p.id}>
           <td>{p.name}</td>
           <td>{p.userType}</td>
-          <td>{isEmail(p.email) ? p.email : <span className="text-overdue">No email. Add one in Admin → Users.</span>}</td>
+          <td>{isEmail(p.email) ? p.email : <span className="text-overdue">No email: <Link href="/users">add one in Users</Link></span>}</td>
           <td className="num">{p.taskCount}</td>
         </tr>)}
       </tbody>
