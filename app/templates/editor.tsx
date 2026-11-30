@@ -18,6 +18,10 @@ export default function TemplateEditor({ template, initial, roles, categories, b
   const [status, setStatus] = useState(template?.status || "Active");
   const [steps, setSteps] = useState<TemplateStep[]>(template?.steps || initial?.steps || []);
   const [expanded, setExpanded] = useState<string | null>((template?.steps || initial?.steps)?.[0]?.key || null);
+  // Small animations (Nov 30, Cecilia Ye): a step opened by a click slides open, and a
+  // moved step flashes light blue once. Nothing moves when the page first loads.
+  const [openedByClick, setOpenedByClick] = useState(false);
+  const [movedKey, setMovedKey] = useState<string | null>(null);
   const [state, action] = useActionState(saveTemplate, {});
   // Drag a step by its handle (shown on hover), or long-press its title (about 0.4 s),
   // then drop it: a line shows where it will land (Nov 29, Carmen).
@@ -32,6 +36,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
   const dragFrom = dragKey.current ? steps.findIndex(s => s.key === dragKey.current) : -1;
   function moveTo(fromKey: string, toKey: string) {
     if (fromKey === toKey) return;
+    setMovedKey(fromKey);
     setSteps(items => {
       const from = items.findIndex(s => s.key === fromKey), to = items.findIndex(s => s.key === toKey);
       if (from < 0 || to < 0) return items;
@@ -45,6 +50,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
     setSteps(items => items.map(s => s.key === key ? { ...s, ...patch } : s));
   }
   function move(index: number, delta: number) {
+    setMovedKey(steps[index]?.key || null);
     setSteps(items => {
       const result = [...items];
       [result[index], result[index + delta]] = [result[index + delta], result[index]];
@@ -55,6 +61,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
     const key = `new-${crypto.randomUUID()}`;
     setSteps(items => [...items, { key, name: "", description: "", days: 0, roleIds: [], category: "", dependencyKeys: [] }]);
     setExpanded(key);
+    setOpenedByClick(true);
   }
   return <form action={action} className="template-editor">
     <h3>{template ? "Edit template" : initial ? "Create template (copy)" : "Create template"}</h3>
@@ -83,17 +90,18 @@ export default function TemplateEditor({ template, initial, roles, categories, b
           onDragOver={e => { if (dragKey.current) { e.preventDefault(); setOverKey(step.key); } }}
           onDrop={e => { e.preventDefault(); if (dragKey.current) moveTo(dragKey.current, step.key); endDrag(); }}
           onDragEnd={endDrag}
-          className={[armed === step.key && "dragging", overKey === step.key && dragFrom >= 0 && dragFrom !== index && (index > dragFrom ? "drop-after" : "drop-before")].filter(Boolean).join(" ") || undefined}>
+          onAnimationEnd={e => { if (e.target === e.currentTarget) setMovedKey(null); }}
+          className={[armed === step.key && "dragging", movedKey === step.key && "just-moved", overKey === step.key && dragFrom >= 0 && dragFrom !== index && (index > dragFrom ? "drop-after" : "drop-before")].filter(Boolean).join(" ") || undefined}>
           <div className="template-step-heading" onPointerDown={() => startHold(step.key)} onPointerUp={cancelHold} onPointerLeave={() => { if (!dragKey.current) cancelHold(); }}>
             <span className="drag-handle" aria-hidden="true" title="Drag to reorder" onPointerDown={e => { e.stopPropagation(); cancelHold(); setArmed(step.key); }} onPointerUp={() => { if (!dragKey.current) setArmed(null); }}>⠿</span>
-            <button className="button-secondary step-title" type="button" aria-expanded={expanded === step.key} onClick={() => setExpanded(expanded === step.key ? null : step.key)}>{index + 1}. {step.name || "New step"}</button>
+            <button className="button-secondary step-title" type="button" aria-expanded={expanded === step.key} onClick={() => { setOpenedByClick(true); setExpanded(expanded === step.key ? null : step.key); }}>{index + 1}. {step.name || "New step"}</button>
             <div className="template-step-tools">
               <button className="button-secondary" type="button" aria-label={`Move step ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>Up</button>
               <button className="button-secondary" type="button" aria-label={`Move step ${index + 1} down`} disabled={index === steps.length - 1} onClick={() => move(index, 1)}>Down</button>
               <button className="button-secondary" type="button" aria-label={`Remove step ${index + 1}`} onClick={() => setSteps(items => items.filter(s => s.key !== step.key).map(s => ({ ...s, dependencyKeys: s.dependencyKeys.filter(key => key !== step.key) })))}>Remove</button>
             </div>
           </div>
-          {expanded === step.key && <div className="template-step-body">
+          {expanded === step.key && <div className={openedByClick ? "template-step-body reveal" : "template-step-body"}>
             <div className="template-fields">
               <label>Task name<input required maxLength={300} value={step.name} onChange={e => update(step.key, { name: e.target.value })} /></label>
               <label>Days offset<input type="number" step={1} min={-36500} max={36500} required value={step.days ?? ""} onChange={e => update(step.key, { days: e.target.value === "" ? null : Number(e.target.value) })} /></label>

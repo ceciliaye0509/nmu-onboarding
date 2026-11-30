@@ -4,6 +4,7 @@ import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-d
 import { formatDate } from "@/lib/dates";
 import { firstName, greeting, hourPacific, longDate, nextLaunches } from "@/lib/my-work-home";
 import { plural } from "@/lib/plural";
+import { projectLabel } from "@/lib/project-label";
 import LoadError from "../_components/load-error";
 import FilteredTasks, { type OpenGroup } from "../_components/filtered-tasks";
 
@@ -77,8 +78,8 @@ export default async function MyWorkPage({
         <strong>{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</strong>{" "}
         Today is {longDate(data.today)}.
       </p>
-      <p className="muted">
-        {viewer.name}: open tasks assigned to you (directly, through your job title, or to everyone with your access) across all active projects, earliest first.
+      <p className="muted small">
+        Your tasks in every active project: assigned to you, your job title or everyone with your access.
       </p>
 
       <div className="summary">
@@ -110,7 +111,7 @@ export default async function MyWorkPage({
               <tbody>
                 {launches.map(({ project, daysAway, done: doneCount, total }) => (
                   <tr key={project.id}>
-                    <td><Link href={`/projects/${project.id}`}>{project.name}</Link></td>
+                    <td><Link href={`/projects/${project.id}`} title={project.name}>{projectLabel(project)}</Link>{project.city && <span className="muted small"> · {project.city}, {project.state}</span>}</td>
                     <td>
                       {formatDate(project.startDate)}{" "}
                       <span className="muted small">{daysAway === 0 ? "today" : `in ${plural(daysAway, "day")}`}</span>

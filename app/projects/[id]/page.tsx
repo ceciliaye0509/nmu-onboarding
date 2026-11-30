@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { projectLabel } from "@/lib/project-label";
 import { canCreateTaskForOwner, canOpenProjectsPage, canViewProject, getViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { dueDateFrom, formatDate, isIsoDate } from "@/lib/dates";
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   try {
     const data = await loadAppData();
-    return { title: data.projects.find((p) => p.id === id)?.name || "Project" };
+    const project = data.projects.find((p) => p.id === id);
+    return { title: project ? projectLabel(project) : "Project" };
   } catch {
     return { title: "Project" };
   }
@@ -64,7 +66,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
     <Breadcrumbs items={[canOpenProjectsPage(viewer) ? { label: "Projects", href: "/projects" } : { label: "My work", href: "/my-work" }]} />
-    <h2 className="title-name">{project.name}</h2>
+    <h2 className="title-name">{projectLabel(project)}</h2>
+    <p className="muted title-sub">{[project.city && project.state ? `${project.city}, ${project.state}` : "", project.startDate ? `Day 1 ${formatDate(project.startDate)}` : ""].filter(Boolean).join(" · ")}</p>
     {saved === "details" && <Toast>
       {loc === "1" ? "Location updated. " : ""}
       {shift ? `Day 1 changed: ${plural(Number(moved) || 0, "open task")} moved ${describeShift(Number(shift) || 0)}; ${plural(Number(kept) || 0, "completed task")} kept ${Number(kept) === 1 ? "its date" : "their dates"}.` : ""}

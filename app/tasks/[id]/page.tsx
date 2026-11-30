@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { projectLabel } from "@/lib/project-label";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
@@ -106,7 +107,7 @@ export default async function TaskPage({
     <main className="task-page">
       <Breadcrumbs items={[
         { label: "Projects", href: "/projects" },
-        { label: task.projectName, href: task.projectId ? `/projects/${task.projectId}` : undefined },
+        { label: projectLabel(task), href: task.projectId ? `/projects/${task.projectId}` : undefined },
       ]} />
 
       {/* Just marked as done (Nov 30, Yurun): the message offers Undo for 10 seconds,

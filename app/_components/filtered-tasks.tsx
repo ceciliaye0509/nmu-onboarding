@@ -21,6 +21,11 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
     openGroup === "open" ? { overdue: true, "due-soon": true, upcoming: true, "no-date": true }
       : openGroup === "overdue" || openGroup === "due-soon" ? { [openGroup]: true } : {});
   const [showAll, setShowAll] = useState<Partial<Record<Task["status"], boolean>>>({});
+  // The group someone just opened slides open; nothing moves on page load (Nov 30, Cecilia Ye).
+  const [justOpened, setJustOpened] = useState<Task["status"] | null>(null);
+  // Program, State, City and Task type sit behind "More filters" so the list starts
+  // higher on the page; they stay open while any of them is set (Nov 30, Cecilia Ye).
+  const [moreFilters, setMoreFilters] = useState(false);
   const ROWS = 10;
   const filtered = filterTasks(tasks, filters, today);
   const error = taskFilterError(filters);
@@ -45,7 +50,10 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const visibleOpen = filtered.filter(t => t.status !== "done");
   const dateFiltered = (filters.dates || "all") !== "all";
   const isOpen = (status: Task["status"]) => opened[status] ?? (dateFiltered || status === "due-soon");
-  const toggle = (status: Task["status"]) => setOpened(current => ({ ...current, [status]: !isOpen(status) }));
+  const toggle = (status: Task["status"]) => { setJustOpened(isOpen(status) ? null : status); setOpened(current => ({ ...current, [status]: !isOpen(status) })); };
+  const placeFilters = selects.filter(({ key }) => filters[key]).length;
+  const showPlaceFilters = moreFilters || placeFilters > 0;
+  const anyFilter = dateFiltered || placeFilters > 0;
   const rowsOf = (status: Task["status"], items: Task[]) => showAll[status] ? items : items.slice(0, ROWS);
   return <>
     <form className="task-filters" onSubmit={event => event.preventDefault()}>
@@ -60,17 +68,22 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
         </span>}
         {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}</span>}
       </div>
-      <div className="task-filter-row">
+      <div className="task-filter-more">
+        <button type="button" className="button-secondary button-small task-done-toggle" aria-expanded={showPlaceFilters} aria-controls="task-filter-row" onClick={() => setMoreFilters(value => !value)} disabled={placeFilters > 0}>
+          More filters{placeFilters > 0 ? ` (${placeFilters} on)` : ""}
+        </button>
+        {anyFilter && <button className="button-secondary button-small task-filter-clear" type="button" onClick={() => { setFilters({ ...EMPTY_TASK_FILTERS }); setMoreFilters(false); }}>Clear filters</button>}
+      </div>
+      {showPlaceFilters && <div className="task-filter-row reveal" id="task-filter-row">
         {selects.map(({ key, label }) => <label key={key}>{label}<select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}>
           <option value="">All {key === "category" ? "task types" : key === "city" ? "cities" : `${label.toLowerCase()}s`}</option>
           {tasks.some(t => !t[key]) && <option value="__none__">{key === "category" ? "Uncategorized" : "Not set"}</option>}
           {options(key).map(value => <option key={value} value={value}>{value}</option>)}
         </select></label>)}
-        <button className="button-secondary task-filter-clear" type="button" onClick={() => setFilters({ ...EMPTY_TASK_FILTERS })}>Clear filters</button>
-      </div>
+      </div>}
     </form>
     {error && <p className="error" role="alert">{error}</p>}
-    <p className="small muted" role="status">{filtered.length} of {tasks.length} {scope} match these filters ({visibleOpen.length} open, {completed.length} completed).</p>
+    {anyFilter && <p className="small muted" role="status">{filtered.length} of {tasks.length} {scope} match these filters ({visibleOpen.length} open, {completed.length} completed).</p>}
     {!visibleOpen.length && !error && <p className="empty">No open tasks match these filters.</p>}
     {sections.map(section => {
       const items = filtered.filter(t => t.status === section.status);
@@ -78,17 +91,17 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
       const open = isOpen(section.status);
       return <section key={section.status} id={`group-${section.status}`} className={section.className}>
         <h3>{section.title} ({items.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => toggle(section.status)} aria-expanded={open}>{open ? "Hide" : "Show"}</button></h3>
-        {open && <>
+        {open && <div className={justOpened === section.status ? "group-body reveal" : "group-body"}>
           <div className="template-table-wrap"><TaskTable tasks={rowsOf(section.status, items)} today={today} showProject={showProject} /></div>
           {items.length > ROWS && <button type="button" className="button-secondary button-small show-all" onClick={() => setShowAll(current => ({ ...current, [section.status]: !current[section.status] }))}>{showAll[section.status] ? `Show the first ${ROWS}` : `Show all ${items.length}`}</button>}
-        </>}
+        </div>}
       </section>;
     })}
-    <section id="group-done" className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => setDoneVisible(value => !value)} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
-      {doneVisible && (completed.length ? <>
+    <section id="group-done" className="section-done"><h3>Done ({completed.length}) <button type="button" className="button-secondary button-small task-done-toggle" onClick={() => { setJustOpened(doneVisible ? null : "done"); setDoneVisible(value => !value); }} aria-expanded={doneVisible}>{doneVisible ? "Hide" : "Show"}</button></h3>
+      {doneVisible && (completed.length ? <div className={justOpened === "done" ? "group-body reveal" : "group-body"}>
         <div className="template-table-wrap"><TaskTable tasks={rowsOf("done", completed)} today={today} showProject={showProject} /></div>
         {completed.length > ROWS && <button type="button" className="button-secondary button-small show-all" onClick={() => setShowAll(current => ({ ...current, done: !current.done }))}>{showAll.done ? `Show the first ${ROWS}` : `Show all ${completed.length}`}</button>}
-      </> : <p className="muted">No completed tasks match these filters.</p>)}
+      </div> : <p className="muted">No completed tasks match these filters.</p>)}
     </section>
   </>;
 }

@@ -993,3 +993,50 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 
 /* ---- Small animations (Cecilia) ---- */
+/* Every animation shows that something changed (opened, moved, pressed), takes
+   150–250 ms and never runs on page load. The reduced-motion rule near the top of
+   this file turns them all off for people who ask their computer for less motion. */
+
+/* Something just opened: a task group, a template step, More filters. */
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.reveal { animation: reveal var(--motion) var(--ease-out); }
+
+/* Show / Hide buttons carry a small chevron that turns when the section opens. */
+.task-done-toggle[aria-expanded]::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--motion) var(--ease-out);
+}
+.task-done-toggle[aria-expanded="true"]::after { transform: translateY(1px) rotate(-135deg); }
+
+/* A template step that was just moved flashes light blue once. */
+@keyframes moved-flash { from { background: var(--sky-light); } to { background: transparent; } }
+.template-step-list > li.just-moved { animation: moved-flash 900ms var(--ease-out); }
+
+/* Buttons press down slightly. */
+button, a.button-primary, a.button-secondary, a.button-danger { transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out, color var(--motion-fast) ease-out, transform 100ms ease-out; }
+button:active:not(:disabled), a.button-primary:active, a.button-secondary:active, a.button-danger:active { transform: translateY(1px) scale(0.98); }
+
+/* The Admin menu fades in. */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.nav-menu-list { animation: menu-in var(--motion-fast) var(--ease-out); }
+
+/* Progress bars slide to a new width when progress changes (not on load: a bar
+   that is first drawn has nothing to slide from). */
+.progress div { transition: width var(--motion) var(--ease-out); }
+
+/* Rows and summary numbers that open something answer the pointer. */
+.summary-link { transition: background-color var(--motion-fast) ease-out; }
+
+/* Project page: city and Day 1 under the venue name. */
+.title-sub { margin: 0 0 12px; }
+
+/* More filters / Clear filters sit on one line under the date buttons. */
+.task-filter-more { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.task-filter-more + .task-filter-row { margin-top: 12px; }
