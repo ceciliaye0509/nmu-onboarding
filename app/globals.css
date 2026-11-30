@@ -910,6 +910,11 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 /* ---- Projects, templates and create project (Carmen) ---- */
 
+/* Task templates: "Create a new template" dropdown and Start button on one line (Nov 29). */
+.template-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0; }
+.template-start label { font-weight: 700; }
+.template-start select { width: auto; max-width: 100%; }
+
 
 
 /* ---- Task page, My work and page states (Yurun) ---- */

@@ -9,6 +9,7 @@ import { creationBlockedReason, generateProject } from "@/lib/airtable/generate-
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { resolveSite } from "@/lib/airtable/sites";
 import { parseFilterDate } from "@/lib/task-filters";
+import { plural } from "@/lib/plural";
 import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 
 const RECORD_ID = /^rec[A-Za-z0-9]{14}$/;
@@ -55,7 +56,7 @@ export async function createProject(formData: FormData) {
     if (blocked) throw new Error(blocked);
     await requireAdmin();
     if ((templateId && !RECORD_ID.test(templateId)) || !profileChoice || !startDate) {
-      throw new Error("Choose a task template (or “No template”) and enter Day 1 as MM/DD/YYYY.");
+      throw new Error("Choose a task template (or “No template”) and pick Day 1.");
     }
     if (stepIds && stepIds.some((id) => !RECORD_ID.test(id))) throw new Error("A chosen step is not valid. Reload the page and try again.");
 
@@ -92,7 +93,7 @@ export async function deleteSite(siteId: string): Promise<{ error?: string }> {
     if (!RECORD_ID.test(siteId)) throw new Error("Choose a valid site.");
     const sessions = await listAllRecords(TABLES.session);
     const used = sessions.filter((r) => fieldIds(r.fields, FIELDS.session.site).includes(siteId)).length;
-    if (used > 0) throw new Error(`${used} project(s) still use this site. Delete or move them first. Nothing was deleted.`);
+    if (used > 0) throw new Error(`${plural(used, "project")} still ${used === 1 ? "uses" : "use"} this site. Delete or move them first. Nothing was deleted.`);
     // The Site's Instructors link has no field ID in ids.ts yet, so read it by name.
     const site = (await listRecordsByName(TABLES.site)).find((r) => r.id === siteId);
     if (!site) throw new Error("That site no longer exists. Reload the page.");

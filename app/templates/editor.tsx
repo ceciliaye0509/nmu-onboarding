@@ -3,6 +3,7 @@ import { useActionState, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { EditableTemplate, TemplateRole } from "@/lib/templates/data";
 import { DEFAULT_CATEGORIES, type TemplateStep } from "@/lib/templates/rules";
+import { plural } from "@/lib/plural";
 import { saveTemplate } from "./actions";
 
 function Controls({ blocked, children }: { blocked: boolean; children: ReactNode }) {
@@ -96,7 +97,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
             </div>
             <label>Description<textarea rows={3} maxLength={10000} value={step.description} onChange={e => update(step.key, { description: e.target.value })} /></label>
             <fieldset className="template-roles"><legend>Job titles (who does this step)</legend>{roles.map(role => <label key={role.id}><input type="checkbox" checked={step.roleIds.includes(role.id)} onChange={e => update(step.key, { roleIds: e.target.checked ? [...step.roleIds, role.id] : step.roleIds.filter(id => id !== role.id) })} />{role.name}</label>)}</fieldset>
-            {step.dependencyKeys.length > 0 && <p className="small muted">{step.dependencyKeys.length} existing dependency link(s) will be preserved.</p>}
+            {step.dependencyKeys.length > 0 && <p className="small muted">{plural(step.dependencyKeys.length, "existing dependency link")} will be preserved.</p>}
           </div>}
         </li>)}
       </ol>

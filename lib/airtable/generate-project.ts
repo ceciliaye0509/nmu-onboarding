@@ -16,6 +16,7 @@ import {
 import { createRecords, fieldIds, fieldString, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
 import { managementOpen } from "@/lib/management";
+import { plural } from "@/lib/plural";
 
 // Stage 2: create a project (Session) and its tasks (Work) from a Template.
 // The rules live in lib/task-generation.ts; this file reads and writes Airtable.
@@ -175,7 +176,7 @@ export async function planProject(request: ProjectRequest): Promise<ProjectPlan>
   const plan = planMissingTasks("(new)", request.startDate, steps, works);
   if (plan.duplicateStepIds.length > 0) {
     throw new Error(
-      `This project already has ${plan.duplicateStepIds.length} step(s) with more than one task. An admin needs to fix that in Airtable first. Nothing was created.`,
+      `This project already has ${plural(plan.duplicateStepIds.length, "step")} with more than one task. An admin needs to fix that in Airtable first. Nothing was created.`,
     );
   }
 

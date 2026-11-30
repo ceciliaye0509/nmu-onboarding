@@ -5,6 +5,7 @@ import { daysBetween, formatDate, isIsoDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
 import FilteredTasks from "../_components/filtered-tasks";
 import Toast from "@/app/_components/toast";
+import { plural } from "@/lib/plural";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Projects" };
@@ -50,7 +51,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
     // How far Day 1 is, so the launches that are closest stand out (Nov 17, Cecilia Ye).
     const untilDayOne = isIsoDate(project.startDate) ? daysBetween(data.today, project.startDate) : null;
-    const dayOneLabel = untilDayOne === null ? "" : untilDayOne > 0 ? `in ${untilDayOne} day${untilDayOne === 1 ? "" : "s"}` : untilDayOne === 0 ? "today" : `started ${-untilDayOne} day${untilDayOne === -1 ? "" : "s"} ago`;
+    const dayOneLabel = untilDayOne === null ? "" : untilDayOne > 0 ? `in ${plural(untilDayOne, "day")}` : untilDayOne === 0 ? "today" : `started ${plural(-untilDayOne, "day")} ago`;
     return { project, tasks, done, overdue, dueSoon, unassigned, next, percent, dayOneLabel };
   });
 
@@ -62,10 +63,9 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         {viewer.userType === "Admin" && <Link href="/projects/new" className="button-primary">+ Create a project</Link>}
       </div>
       {deleted === "1" && <Toast>Project and its tasks deleted.</Toast>}
+      {/* One sentence (Nov 29, Carmen). */}
       <p className="muted">
-        Every active project, earliest Day 1 first.
-        {viewer.userType !== "Admin" && " You can read everything here, but you can only change tasks you are allowed to edit."}
-        {closedCount > 0 && ` ${closedCount} completed project(s) are hidden.`}
+        Every active project, earliest Day 1 first{closedCount > 0 && ` (${plural(closedCount, "completed project")} ${closedCount === 1 ? "is" : "are"} hidden)`}.
       </p>
 
       {rows.length === 0 ? (

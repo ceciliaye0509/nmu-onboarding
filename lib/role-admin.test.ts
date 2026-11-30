@@ -32,6 +32,7 @@ test("usage counts people, template steps and tasks that link to the role", () =
 
 test("a role can be deleted only when nothing uses it", () => {
   assert.doesNotThrow(() => checkRoleCanBeDeleted("Unused", { users: 0, steps: 0, tasks: 0 }));
-  assert.throws(() => checkRoleCanBeDeleted("Grant Writer", { users: 1, steps: 2, tasks: 0 }), /1 user\(s\), 2 template step\(s\)/);
-  assert.throws(() => checkRoleCanBeDeleted("Program Manager", { users: 0, steps: 0, tasks: 3 }), /3 task\(s\)/);
+  assert.throws(() => checkRoleCanBeDeleted("Grant Writer", { users: 1, steps: 2, tasks: 0 }), /1 user, 2 template steps still use it/);
+  assert.throws(() => checkRoleCanBeDeleted("Program Manager", { users: 0, steps: 0, tasks: 3 }), /3 tasks still use it/);
+  assert.throws(() => checkRoleCanBeDeleted("Board Member", { users: 1, steps: 0, tasks: 0 }), /because 1 user still uses it/);
 });

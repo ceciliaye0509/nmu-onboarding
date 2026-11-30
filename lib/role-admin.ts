@@ -7,6 +7,8 @@
 //   template steps (Steps → Roles) and tasks (Work → Assigned Roles) that link
 //   to it simply show the new name.
 
+import { plural } from "./plural.ts";
+
 export type RoleUsage = { users: number; steps: number; tasks: number };
 
 /** Cleans a role name, or throws a message the Admin can act on. */
@@ -30,11 +32,11 @@ export function roleUsage(
 /** Throws if the role is still used anywhere. */
 export function checkRoleCanBeDeleted(roleName: string, usage: RoleUsage): void {
   const parts = [
-    usage.users && `${usage.users} user(s)`,
-    usage.steps && `${usage.steps} template step(s)`,
-    usage.tasks && `${usage.tasks} task(s)`,
+    usage.users && plural(usage.users, "user"),
+    usage.steps && plural(usage.steps, "template step"),
+    usage.tasks && plural(usage.tasks, "task"),
   ].filter(Boolean);
   if (parts.length) {
-    throw new Error(`"${roleName}" cannot be deleted because ${parts.join(", ")} still use it. Remove it from them first, or rename it instead.`);
+    throw new Error(`"${roleName}" cannot be deleted because ${parts.join(", ")} still ${usage.users + usage.steps + usage.tasks === 1 ? "uses" : "use"} it. Remove it from them first, or rename it instead.`);
   }
 }

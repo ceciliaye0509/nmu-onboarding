@@ -1,4 +1,6 @@
 // Pure template validation and copy-on-write rules, tested without Airtable.
+import { plural } from "../plural.ts";
+
 export const DEFAULT_CATEGORIES = ["Administrative", "Funding", "Shipping", "Materials"];
 export type TemplateStep = {
   key: string;
@@ -80,7 +82,7 @@ export const PROTECTED_TEMPLATE_NAMES = ["nonymca", "ymca"];
 /** Why a template cannot be deleted, or "" if it can. */
 export function templateDeletionBlockedReason(input: { name: string; projectCount: number; usedStepCount: number }): string {
   if (PROTECTED_TEMPLATE_NAMES.includes(input.name.trim().toLowerCase())) return "This is a standard task template, so it cannot be deleted here.";
-  if (input.projectCount > 0) return `${input.projectCount} project(s) use this template. Delete or change them first. Nothing was deleted.`;
+  if (input.projectCount > 0) return `${plural(input.projectCount, "project")} ${input.projectCount === 1 ? "uses" : "use"} this template. Delete or change them first. Nothing was deleted.`;
   if (input.usedStepCount > 0) return `${input.usedStepCount} of its steps are still linked to tasks in a project. Nothing was deleted.`;
   return "";
 }

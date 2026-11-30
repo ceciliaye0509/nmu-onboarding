@@ -8,8 +8,10 @@ import { createRecords, deleteRecords, fieldIds, fieldString, getRecord, listAll
 import { loadSites, resolveSite } from "@/lib/airtable/sites";
 import { findExactSite, parseLocation } from "@/lib/site-location";
 import { findSameProject } from "@/lib/task-generation";
+import { parseFilterDate } from "@/lib/task-filters";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { chooseDueDate, todayPacific } from "@/lib/dates";
+import { plural } from "@/lib/plural";
 import { planDayOneMove, type DayOneChange } from "@/lib/day-one";
 import { dropExistingNames, validateExtraTask, validateExtraTasks } from "@/lib/project-tasks";
 import { loadAppData } from "@/lib/airtable/load-app-data";
@@ -215,7 +217,9 @@ async function applyDayOne(projectId: string, form: FormData): Promise<{ moved: 
   const W = FIELDS.work;
   const session = await getRecord(TABLES.session, projectId);
   const oldDayOne = fieldString(session.fields, S.startDate).slice(0, 10);
-  const newDayOne = String(form.get("newDayOne") || "");
+  // The date picker sends "YYYY-MM-DD"; MM/DD/YYYY is accepted too. "" if it is not a real date.
+  const newDayOne = parseFilterDate(String(form.get("newDayOne") || ""));
+  if (!newDayOne) throw new Error("Enter the new Day 1 as a date.");
   // The page showed this Day 1. If someone changed it since, start again from the current value.
   if (oldDayOne !== String(form.get("currentDayOne") || "")) throw new Error("Day 1 changed while you were editing. Reload the page and try again.");
 
@@ -246,7 +250,7 @@ async function applyDayOne(projectId: string, form: FormData): Promise<{ moved: 
   if (forward.error) {
     const undo = await writeDueDates(plan.changes.slice(0, forward.written), c => c.from);
     throw new Error(undo.error
-      ? `Airtable stopped partway and ${forward.written - undo.written} task date(s) could not be put back. Day 1 was not changed. Ask the team to check this project before trying again.`
+      ? `Airtable stopped partway and ${plural(forward.written - undo.written, "task date")} could not be put back. Day 1 was not changed. Ask the team to check this project before trying again.`
       : "Airtable stopped partway. Nothing was changed. Please try again.");
   }
   try {
@@ -277,7 +281,7 @@ export async function saveProjectDetails(_previous: ProjectDetailsState, form: F
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const { viewer } = await freshViewerAndUsers();
     if (!canAdministerTask(viewer)) throw new Error("Only an Admin can change a project's details.");
-    const dayOneChanged = String(form.get("newDayOne") || "") !== String(form.get("currentDayOne") || "");
+    const dayOneChanged = parseFilterDate(String(form.get("newDayOne") || "")) !== String(form.get("currentDayOne") || "");
 
     locationChanged = await applyLocation(projectId, form);
     if (dayOneChanged) {

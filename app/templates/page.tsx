@@ -25,13 +25,21 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const blocked = !managementOpen();
   return <main>
     <h2>Task templates</h2>
-    <p>Each template is the list of tasks for one site type (for example YMCA or NonYMCA). Choose <strong>Edit template</strong> to add, change, remove or reorder its steps: drag a step, or use Up and Down.</p>
+    <p>Each task template is the list of steps for one site type, such as YMCA; choose <strong>Edit template</strong> to add, change, remove or reorder its steps.</p>
     {blocked && <p className="notice">Template saving is available in local development until secure sign-in is added.</p>}
     {params.saved === "1" && <Toast>Template saved. Existing project tasks were kept.</Toast>}
     <div className="template-table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Steps</th><th>Action</th></tr></thead><tbody>
       {data.templates.map(t => <tr key={t.id}><td>{t.name}</td><td>{t.status}</td><td>{t.steps.length}</td><td><Link href={`/templates?id=${t.id}`}>Edit template</Link>{!blocked && !["nonymca", "ymca"].includes(t.name.trim().toLowerCase()) && <> · <DeleteTemplateButton id={t.id} name={t.name} steps={t.steps.length} /></>}</td></tr>)}
     </tbody></table></div>
-    <p>Create a new template: <Link href="/templates">start blank</Link>{data.templates.map(t => <span key={t.id}> · <Link href={`/templates?copy=${t.id}`}>copy of {t.name}</Link></span>)}</p>
+    {/* One dropdown and one button instead of a row of "copy of…" links (Nov 29, Carmen). A plain GET form, so it opens /templates?copy=<id>; "" is a blank template. */}
+    <form method="get" action="/templates" className="template-start">
+      <label htmlFor="template-start">Create a new template</label>
+      <select id="template-start" name="copy" defaultValue={source?.id || ""}>
+        <option value="">Blank template</option>
+        {data.templates.map(t => <option key={t.id} value={t.id}>Copy of {t.name}</option>)}
+      </select>
+      <button type="submit" className="button-secondary">Start</button>
+    </form>
     {params.id && !selected ? <p className="error">Template not found. Select one from the list.</p> : <TemplateEditor key={`${selected?.id || (source ? `copy:${source.id}` : "new")}:${selected?.revision || ""}`} template={selected} initial={initial} roles={data.roles} categories={data.templates.flatMap(t => t.steps.map(s => s.category))} blocked={blocked} />}
   </main>;
 }
