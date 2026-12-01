@@ -1,16 +1,22 @@
 "use client";
-import { useActionState, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { EditableTemplate, TemplateRole } from "@/lib/templates/data";
 import { DEFAULT_CATEGORIES, type TemplateStep } from "@/lib/templates/rules";
 import { plural } from "@/lib/plural";
+import { describeDayOffset } from "@/lib/day-offset";
 import { saveTemplate } from "./actions";
 
-function Controls({ blocked, children }: { blocked: boolean; children: ReactNode }) {
+// The Save template button sits in a bar that stays at the bottom of the screen, so a
+// change to step 1 of 141 can be saved without scrolling to the end (Nov 30, Cecilia Ye).
+function Controls({ blocked, dirty, children }: { blocked: boolean; dirty: boolean; children: ReactNode }) {
   const { pending } = useFormStatus();
   return <fieldset disabled={blocked || pending} className="template-controls">
     {children}
-    <button className="button-primary" type="submit" disabled={pending}>{pending ? "Saving template…" : "Save template"}</button>
+    <div className="template-save-bar">
+      <span className="small">{pending ? "Saving…" : dirty ? <strong className="unsaved">Unsaved changes</strong> : <span className="muted">No unsaved changes</span>}</span>
+      <button className="button-primary" type="submit" disabled={pending || !dirty}>{pending ? "Saving template…" : "Save template"}</button>
+    </div>
   </fieldset>;
 }
 export default function TemplateEditor({ template, initial, roles, categories, blocked }: { template?: EditableTemplate; initial?: { name: string; steps: TemplateStep[] }; roles: TemplateRole[]; categories: string[]; blocked: boolean }) {
@@ -18,6 +24,15 @@ export default function TemplateEditor({ template, initial, roles, categories, b
   const [status, setStatus] = useState(template?.status || "Active");
   const [steps, setSteps] = useState<TemplateStep[]>(template?.steps || initial?.steps || []);
   const [expanded, setExpanded] = useState<string | null>((template?.steps || initial?.steps)?.[0]?.key || null);
+  // A copy or a blank template counts as unsaved from the start; an existing one once it differs.
+  const [saved] = useState(() => template ? JSON.stringify({ name: template.name, status: template.status, steps: template.steps }) : "");
+  const dirty = JSON.stringify({ name, status, steps }) !== saved;
+  useEffect(() => {
+    if (!dirty || blocked) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, blocked]);
   // Small animations (Nov 30, Cecilia Ye): a step opened by a click slides open, and a
   // moved step flashes light blue once. Nothing moves when the page first loads.
   const [openedByClick, setOpenedByClick] = useState(false);
@@ -72,7 +87,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
     <input name="id" type="hidden" value={template?.id || ""} />
     <input name="revision" type="hidden" value={template?.revision || ""} />
     <input name="draft" type="hidden" value={JSON.stringify({ name, status, steps })} />
-    <Controls blocked={blocked}>
+    <Controls blocked={blocked} dirty={dirty}>
       <div className="template-fields">
         <label>Template name<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>
         <label>Status<select value={status} onChange={e => setStatus(e.target.value as "Active" | "Inactive")}><option>Active</option><option>Inactive</option></select></label>
@@ -81,7 +96,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
       <datalist id="template-categories">{[...new Set([...DEFAULT_CATEGORIES, ...categories, ...steps.map(s => s.category)])].filter(Boolean).map(c => <option key={c} value={c} />)}</datalist>
       <h3>Steps ({steps.length})</h3>
       {!steps.length && <p className="empty">No steps yet. Add your first step below.</p>}
-      <p className="small muted">Days offset: positive = before Day 1, zero = Day 1, negative = after Day 1.</p>
+      <p className="small muted">Each step&apos;s due date is worked out from the project&apos;s Day 1: enter how many days before Day 1 it is due (0 for Day 1 itself, a negative number for after Day 1).</p>
       <p className="small muted">To reorder, drag a step by its ⠿ handle, or use Up and Down.</p>
       <ol className="template-step-list">
         {steps.map((step, index) => <li key={step.key}
@@ -104,7 +119,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
           {expanded === step.key && <div className={openedByClick ? "template-step-body reveal" : "template-step-body"}>
             <div className="template-fields">
               <label>Task name<input required maxLength={300} value={step.name} onChange={e => update(step.key, { name: e.target.value })} /></label>
-              <label>Days offset<input type="number" step={1} min={-36500} max={36500} required value={step.days ?? ""} onChange={e => update(step.key, { days: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+              <label>Days before Day 1<input type="number" step={1} min={-36500} max={36500} required value={step.days ?? ""} onChange={e => update(step.key, { days: e.target.value === "" ? null : Number(e.target.value) })} /><span className="field-hint" aria-live="polite">{describeDayOffset(step.days)}</span></label>
               <label>Task type<input list="template-categories" maxLength={80} placeholder="Select or type a new type" value={step.category} onChange={e => update(step.key, { category: e.target.value })} /></label>
             </div>
             <label>Description<textarea rows={3} maxLength={10000} value={step.description} onChange={e => update(step.key, { description: e.target.value })} /></label>

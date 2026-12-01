@@ -1185,3 +1185,42 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
 }
 .task-filter-clear:disabled,
 .task-filter-clear:disabled:hover { color: var(--muted); text-decoration: none; background: none; opacity: 0.6; }
+
+/* ---- Clearer editing (Nov 30, Cecilia Ye) ---- */
+.unsaved { color: var(--navy); }
+.field-hint { display: block; margin-top: 4px; font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
+.form-subhead { margin: 18px 0 8px; font-family: var(--font-heading); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.05em; color: var(--navy); }
+
+/* Task page: choose job titles or people. */
+.assign-picker { margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
+.assign-picker fieldset { border: 0; margin: 0 0 10px; padding: 0; }
+.assign-picker legend { font-size: var(--text-sm); font-weight: 700; margin-bottom: 6px; padding: 0; }
+.assign-options { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.assign-options label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 400; }
+.assign-group { margin: 6px 0; }
+.assign-group-title { display: block; font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+
+/* Template editor: the save bar stays at the bottom of the screen. */
+.template-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px -18px -18px;
+  padding: 12px 18px;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 -4px 12px rgba(24, 29, 38, 0.06);
+}
+
+/* Template steps: Up, Down and Remove show on the row being pointed at or tabbed into,
+   so 141 rows are not 423 buttons; touch screens always show them. */
+@media (hover: hover) {
+  .template-step-list > li .template-step-tools { opacity: 0; transition: opacity var(--motion-fast) ease-out; }
+  .template-step-list > li:hover .template-step-tools,
+  .template-step-list > li:focus-within .template-step-tools { opacity: 1; }
+}

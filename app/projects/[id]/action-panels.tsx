@@ -1,5 +1,9 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+// A form inside a panel can close it (its Cancel button), Nov 30.
+const ClosePanel = createContext<(() => void) | null>(null);
+export function usePanelClose() { return useContext(ClosePanel); }
 
 /**
  * A row of buttons; each opens one form under it, one at a time (Nov 17,
@@ -14,6 +18,8 @@ export default function ActionPanels({ title, panels }: { title?: string; panels
     <div className="action-buttons">
       {panels.map(p => <button key={p.key} type="button" className={open === p.key ? "button-primary" : "button-secondary"} aria-expanded={open === p.key} onClick={() => setOpen(current => current === p.key ? "" : p.key)}>{p.label}</button>)}
     </div>
-    {panels.map(p => <div key={p.key} className="reveal" hidden={open !== p.key}>{p.node}</div>)}
+    <ClosePanel.Provider value={() => setOpen("")}>
+      {panels.map(p => <div key={p.key} className="reveal" hidden={open !== p.key}>{p.node}</div>)}
+    </ClosePanel.Provider>
   </div>;
 }

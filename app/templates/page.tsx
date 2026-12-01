@@ -40,6 +40,8 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
       </select>
       <button type="submit" className="button-secondary">Start</button>
     </form>
-    {params.id && !selected ? <p className="error">Template not found. Select one from the list.</p> : <TemplateEditor key={`${selected?.id || (source ? `copy:${source.id}` : "new")}:${selected?.revision || ""}`} template={selected} initial={initial} roles={data.roles} categories={data.templates.flatMap(t => t.steps.map(s => s.category))} blocked={blocked} />}
+    {/* The editor opens only after Edit template or Start (Nov 30, Cecilia Ye): an empty
+        "Create template" form under the list looked as if one was already being made. */}
+    {params.id && !selected ? <p className="error">Template not found. Select one from the list.</p> : (selected || params.copy !== undefined) && <TemplateEditor key={`${selected?.id || (source ? `copy:${source.id}` : "new")}:${selected?.revision || ""}`} template={selected} initial={initial} roles={data.roles} categories={data.templates.flatMap(t => t.steps.map(s => s.category))} blocked={blocked} />}
   </main>;
 }

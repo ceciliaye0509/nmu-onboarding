@@ -11,6 +11,9 @@ test("task edits keep assignments unless replacement is explicitly selected", ()
 });
 test("replacement needs valid owners and invalid dates cannot silently save", () => {
   assert.throws(() => validateTaskEdit({ ...draft, replaceAssignments: true, ownerIds: [] }), /at least one/);
+  assert.deepEqual(validateTaskEdit({ ...draft, replaceAssignments: true, ownerIds: [], roleIds: ["recAbI7BjlfoJV4bG", "recAbI7BjlfoJV4bG"] }).roleIds, ["recAbI7BjlfoJV4bG"]);
+  assert.throws(() => validateTaskEdit({ ...draft, replaceAssignments: true, ownerIds: [], roleIds: ["nope"] }), /valid job titles/);
+  assert.deepEqual(validateTaskEdit({ ...draft, roleIds: ["recAbI7BjlfoJV4bG"] }).roleIds, []);
   assert.throws(() => validateTaskEdit({ ...draft, replaceAssignments: true, ownerIds: ["someone"] }), /valid owner/);
   assert.throws(() => validateTaskEdit({ ...draft, dueDate: "02/30/2026" }), /real due date/);
   assert.deepEqual(validateTaskEdit({ ...draft, replaceAssignments: true, ownerIds: [...draft.ownerIds, ...draft.ownerIds] }).ownerIds, draft.ownerIds);
