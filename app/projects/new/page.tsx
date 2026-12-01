@@ -10,6 +10,9 @@ import ProfileSteps from "../../_components/profile-steps";
 import { createProject } from "./actions";
 import Toast from "@/app/_components/toast";
 import CreateButton from "./create-button";
+import { LiveLaunchCheck } from "@/app/_components/launch-check";
+import { isIsoDate } from "@/lib/dates";
+import { projectLabel } from "@/lib/project-label";
 import Breadcrumbs from "@/app/_components/breadcrumbs";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +103,13 @@ export default async function NewProjectPage({
                 <td>
                   {/* A date picker sends "YYYY-MM-DD"; the server also accepts MM/DD/YYYY (Nov 29, Carmen). */}
                   <input id="startDate" name="startDate" type="date" required defaultValue={parseFilterDate(startDate)} />
+                  <LiveLaunchCheck
+                    templates={options.templates.map((t) => ({ id: t.id, steps: t.steps.map((s) => ({ id: s.id, days: s.days })) }))}
+                    others={data.tasks
+                      .filter((t) => t.projectActive && t.status !== "done" && isIsoDate(t.dueDate))
+                      .map((t) => ({ dueDate: t.dueDate, projectId: t.projectId, projectLabel: projectLabel(t) }))}
+                    today={data.today}
+                  />
                 </td>
               </tr>
             </tbody>

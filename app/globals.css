@@ -1258,24 +1258,17 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
   .cal-busy { background: var(--white); }
 }
 
-/* ---- Project timeline (Nov 30, Cecilia Ye) ---- */
-.timeline { margin: 8px 0 20px; max-width: 900px; }
-.timeline-chart { position: relative; height: 120px; padding-top: 22px; border-bottom: 1px solid var(--line-strong); }
-.timeline-bars { list-style: none; margin: 0; padding: 0; height: 100%; display: flex; align-items: flex-end; gap: 2px; }
-.timeline-bars li { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; min-width: 0; }
-.timeline-stack { width: 100%; display: flex; flex-direction: column; border-radius: 2px 2px 0 0; overflow: hidden; transition: height var(--motion) var(--ease-out); }
-.timeline-stack > span { flex-basis: 0; }
-.timeline-open { background: var(--navy); }
-.timeline-overdue { background: var(--red); }
-.timeline-done { background: var(--green); }
-.timeline-bars li:hover .timeline-stack { filter: brightness(1.15); }
-.timeline-today, .timeline-dayone { position: absolute; top: 0; bottom: 0; transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; }
-.timeline-today { border-left: 1px dashed var(--muted); width: 0; }
-.timeline-today span { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--text-xs); color: var(--muted); background: var(--white); padding: 0 3px; white-space: nowrap; }
-.timeline-dayone { top: -2px; bottom: auto; }
-.timeline-dayone svg { width: 18px; height: 18px; }
-.timeline-dayone span { font-family: var(--font-heading); font-size: var(--text-xs); font-weight: 700; color: var(--navy); white-space: nowrap; }
-.timeline-dayone { flex-direction: row; gap: 4px; }
-.timeline-axis { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.timeline-key { display: inline-flex; gap: 12px; }
-.timeline-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+/* ---- Launch check (Nov 30, Cecilia Ye) ---- */
+.launch-check { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--navy); background: #f3f5fb; border-radius: 0 6px 6px 0; max-width: 640px; }
+.launch-check .form-subhead { margin-top: 0; }
+.launch-check p { margin: 4px 0; }
+.launch-weeks { margin: 4px 0 6px; padding-left: 18px; font-size: var(--text-sm); }
+.launch-weeks li { margin: 2px 0; }
+.launch-overdue { color: var(--red); font-weight: 700; }
+.launch-table { margin-top: 6px; font-size: var(--text-sm); }
+.launch-table summary { cursor: pointer; color: var(--navy); font-weight: 700; }
+.launch-table table { margin-top: 6px; border-collapse: collapse; width: 100%; background: var(--white); }
+.launch-table th, .launch-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: var(--text-sm); }
+.launch-table th { font-weight: 700; }
+.launch-row-busy td { font-weight: 700; color: var(--navy); }
