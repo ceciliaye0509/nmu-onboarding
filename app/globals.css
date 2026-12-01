@@ -161,14 +161,21 @@ h3 {
   margin: 16px 0 8px;
 }
 
-/* The number's colour carries the meaning (red overdue, green done), not a stripe on the box. */
+/* Summary boxes keep a coloured top edge (Nov 30, Cecilia Ye prefers it): sky blue by
+   default, red when something is overdue, navy for open work, green for done. */
 .summary div {
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--sky);
   border-radius: 6px;
   padding: 12px 16px;
   min-width: 150px;
 }
+
+.summary .summary-overdue { border-top-color: var(--red); }
+.summary .summary-overdue strong { color: var(--red); }
+.summary .summary-open { border-top-color: var(--navy); }
+.summary .summary-done { border-top-color: var(--green); }
 
 .summary strong {
   display: block;
@@ -981,7 +988,7 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 .greeting { font-size: var(--text-base); margin: 4px 0 6px; }
 .greeting strong { color: var(--navy); }
 .summary div { position: relative; }
-.summary div:has(.summary-link):hover { border-color: var(--sky); }
+.summary div:has(.summary-link):hover { box-shadow: 0 2px 8px rgba(44, 49, 133, 0.14); }
 .summary-link { color: inherit; text-decoration: none; }
 /* The link covers the whole box, so the box is clickable but keyboard users still Tab to one link. */
 .summary-link::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
