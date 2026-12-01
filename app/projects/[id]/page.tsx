@@ -14,6 +14,8 @@ import { BulkStepsForm, SingleTaskForm, type TaskPreset } from "./add-task-form"
 import DeleteProjectForm from "./delete-project-form";
 import ProjectDetailsForm from "./project-details-form";
 import SaveTemplateForm from "./save-template-form";
+import ProjectTimeline from "./project-timeline";
+import { projectTimeline } from "@/lib/project-timeline";
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
 import { managementOpen } from "@/lib/management";
@@ -63,6 +65,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const done = tasks.filter(t => t.status === "done").length;
   const editDetails = viewer.userType === "Admin" && managementOpen() && isIsoDate(project.startDate);
   const addProps = owners.length ? { projectId: id, defaultOwnerId: owners.find(u => u.id === viewer.id)?.id || owners[0].id, users: owners.map(u => ({ id: u.id, name: u.name })), categories: tasks.map(t => t.category), presets, ownTasksOnly: viewer.userType === "Staff" } : null;
+  const timeline = projectTimeline(tasks, project.startDate, data.today);
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
     <Breadcrumbs items={[canOpenProjectsPage(viewer) ? { label: "Projects", href: "/projects" } : { label: "My work", href: "/my-work" }]} />
@@ -85,6 +88,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <tr><th>Status</th><td>{project.status}</td></tr>
       <tr><th>Progress</th><td>{done} of {tasks.length} tasks done</td></tr>
     </tbody></table>
+    {timeline && <section className="timeline-section">
+      <h3>Timeline</h3>
+      <ProjectTimeline timeline={timeline} dayOne={project.startDate} />
+    </section>}
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
     {editDetails && <ActionPanels key={`details:${project.startDate}:${project.program}:${project.city}:${project.state}`} panels={[{ key: "details", label: "Edit project details", node: <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} /> }]} />}
     {viewer.userType === "Admin" && !managementOpen() && <p className="notice">Editing a project is available in local development until secure sign-in is added.</p>}

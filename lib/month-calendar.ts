@@ -36,7 +36,7 @@ export function monthTitle(month: string): string {
 }
 
 /** Day of the week for a date, 0 = Sunday … 6 = Saturday. */
-function weekday(date: string): number {
+export function weekday(date: string): number {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
@@ -84,4 +84,46 @@ export function tasksByDay<T extends { dueDate: string; name: string; status: st
     list.sort((a, b) => order(a.status) - order(b.status) || a.name.localeCompare(b.name));
   }
   return days;
+}
+
+/** The Sunday on or before a date: the first day of its calendar week. */
+export function weekStart(date: string): string {
+  return addDays(date, -weekday(date));
+}
+
+/**
+ * Day 1 markers (Nov 30, Cecilia Ye): the projects whose Day 1 falls between `from`
+ * and `to` (both included), grouped by date. Each task is due a number of days
+ * before Day 1, so the calendar shows Day 1 next to the tasks that lead up to it.
+ */
+export function dayOnesByDay<P extends { startDate: string }>(projects: P[], from: string, to: string): Map<string, P[]> {
+  const days = new Map<string, P[]>();
+  for (const project of projects) {
+    if (!isIsoDate(project.startDate) || project.startDate < from || project.startDate > to) continue;
+    days.set(project.startDate, [...(days.get(project.startDate) || []), project]);
+  }
+  return days;
+}
+
+// ASSUMPTION: a week counts as busy when at least this many open tasks are due in it
+// (Nov 30, Cecilia Ye; the number is ours, not NMU's: see docs/open-questions.md).
+// With NonYMCA's 141 steps, one launch on its own has about 5 tasks in a normal week.
+export const BUSY_WEEK_OPEN_TASKS = 10;
+
+export type WeekLoad = { open: number; projects: number; busy: boolean };
+
+/**
+ * "Busy week" (Nov 30, Cecilia Ye): how many open (not done) tasks are due in the
+ * week from `start` (a Sunday) and in how many projects. Weeks that are already over
+ * are never busy: the point is to see a crunch coming, not to repeat what is overdue.
+ */
+export function weekLoad<T extends { dueDate: string; status: string; projectId: string }>(
+  tasks: T[],
+  start: string,
+  today: string,
+): WeekLoad {
+  const end = addDays(start, 6);
+  const open = tasks.filter((t) => t.status !== "done" && isIsoDate(t.dueDate) && t.dueDate >= start && t.dueDate <= end);
+  const projects = new Set(open.map((t) => t.projectId)).size;
+  return { open: open.length, projects, busy: end >= today && open.length >= BUSY_WEEK_OPEN_TASKS };
 }

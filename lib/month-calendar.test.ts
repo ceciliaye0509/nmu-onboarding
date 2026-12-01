@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chooseMonth, isMonth, monthTitle, monthWeeks, shiftMonth, tasksByDay } from "./month-calendar.ts";
+import { BUSY_WEEK_OPEN_TASKS, chooseMonth, dayOnesByDay, isMonth, monthTitle, monthWeeks, shiftMonth, tasksByDay, weekLoad, weekStart } from "./month-calendar.ts";
 
 test("isMonth accepts YYYY-MM with a real month only", () => {
   assert.equal(isMonth("2026-11"), true);
@@ -65,4 +65,35 @@ test("tasksByDay groups by due date, in range, overdue first and done last", () 
   assert.deepEqual(days.get("2026-11-11")?.map((t) => t.name), ["Other day"]);
   assert.equal(days.has("2026-12-20"), false);
   assert.equal([...days.values()].flat().some((t) => t.name === "No date"), false);
+});
+
+test("weekStart is the Sunday on or before a date", () => {
+  assert.equal(weekStart("2026-12-02"), "2026-11-29");
+  assert.equal(weekStart("2026-11-29"), "2026-11-29");
+  assert.equal(weekStart("2026-12-05"), "2026-11-29");
+});
+
+test("dayOnesByDay groups projects by Day 1 inside the range", () => {
+  const projects = [
+    { id: "a", startDate: "2026-12-14" },
+    { id: "b", startDate: "2026-12-14" },
+    { id: "c", startDate: "2027-01-11" },
+    { id: "d", startDate: "" },
+  ];
+  const days = dayOnesByDay(projects, "2026-11-29", "2027-01-02");
+  assert.deepEqual([...days.keys()], ["2026-12-14"]);
+  assert.deepEqual(days.get("2026-12-14")!.map((p) => p.id), ["a", "b"]);
+});
+
+test("weekLoad counts open tasks and projects, and flags busy weeks that are not over", () => {
+  const task = (dueDate: string, projectId: string, status = "upcoming") => ({ dueDate, projectId, status });
+  const many = Array.from({ length: BUSY_WEEK_OPEN_TASKS }, (_, i) => task("2026-12-07", i % 2 ? "a" : "b"));
+  assert.deepEqual(weekLoad(many, "2026-12-06", "2026-11-30"), { open: BUSY_WEEK_OPEN_TASKS, projects: 2, busy: true });
+  // Done tasks and tasks outside the week do not count.
+  const mixed = [...many.slice(1), task("2026-12-07", "a", "done"), task("2026-12-12", "c"), task("2026-12-13", "a")];
+  assert.deepEqual(weekLoad(mixed, "2026-12-06", "2026-11-30"), { open: BUSY_WEEK_OPEN_TASKS, projects: 3, busy: true });
+  assert.equal(weekLoad(many.slice(1), "2026-12-06", "2026-11-30").busy, false);
+  // A week that is already over is never busy.
+  assert.equal(weekLoad(many, "2026-12-06", "2026-12-13").busy, false);
+  assert.equal(weekLoad(many, "2026-12-06", "2026-12-12").busy, true);
 });
