@@ -2,7 +2,7 @@ import Link from "next/link";
 import { canOpenProjectsPage, canViewProject, getViewer, isAssigned } from "@/lib/access";
 import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
-import { firstName, greeting, hourPacific, longDate, nextLaunches } from "@/lib/my-work-home";
+import { firstName, greeting, hourPacific, longDate, nextLaunches, workSummary } from "@/lib/my-work-home";
 import { plural } from "@/lib/plural";
 import { projectLabel } from "@/lib/project-label";
 import LoadError from "../_components/load-error";
@@ -63,6 +63,9 @@ export default async function MyWorkPage({
     data.tasks, data.today,
   );
 
+  const nextLaunch = launches[0];
+  const laterLaunches = launches.slice(1);
+
   // Each number opens its task group; a zero stays plain text, since there is nothing to open.
   const numbers = [
     { key: "overdue", count: overdue.length, label: "Overdue", className: overdue.length ? "summary-overdue" : "", target: "group-overdue" },
@@ -73,43 +76,58 @@ export default async function MyWorkPage({
 
   return (
     <main>
-      <h2>My work</h2>
-      <p className="greeting">
-        <strong>{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</strong>{" "}
-        Today is {longDate(data.today)}.
-      </p>
-      <p className="muted small">
-        Your tasks in every active project: assigned to you, your job title or everyone with your access.
-      </p>
-
-      <div className="summary">
-        {numbers.map((n) => (
-          <div key={n.key} className={n.className}>
-            {n.count > 0 && n.target ? (
-              <Link href={`/my-work?open=${n.key}#${n.target}`} className="summary-link">
-                <strong>{n.count}</strong>
-                <span>{n.label}</span>
-              </Link>
-            ) : (
-              <>
-                <strong>{n.count}</strong>
-                <span>{n.label}</span>
-              </>
-            )}
+      {/* Welcome area (Nov 30, Cecilia Ye): greeting, what needs attention, and a countdown to the next launch. */}
+      <section className="home-hero">
+        <div className="home-hero-main">
+          <p className="eyebrow">My work · {longDate(data.today)}</p>
+          <h2 className="title-name home-greeting">{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</h2>
+          <p className="home-summary">{workSummary(overdue.length, dueSoon.length, DUE_SOON_DAYS)}</p>
+          <p className="muted small">Your tasks in every active project: assigned to you, your job title or everyone with your access.</p>
+          <div className="summary">
+            {numbers.map((n) => (
+              <div key={n.key} className={n.className}>
+                {n.count > 0 && n.target ? (
+                  <Link href={`/my-work?open=${n.key}#${n.target}`} className="summary-link">
+                    <strong>{n.count}</strong>
+                    <span>{n.label}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <strong>{n.count}</strong>
+                    <span>{n.label}</span>
+                  </>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+        {nextLaunch && (
+          <Link href={`/projects/${nextLaunch.project.id}`} className="home-next" title={nextLaunch.project.name}>
+            <span className="eyebrow">Next launch</span>
+            {nextLaunch.daysAway === 0
+              ? <span className="home-countdown"><strong>Today</strong></span>
+              : <span className="home-countdown"><strong>{nextLaunch.daysAway}</strong> {nextLaunch.daysAway === 1 ? "day" : "days"} to Day 1</span>}
+            <span className="home-next-name">{projectLabel(nextLaunch.project)}</span>
+            <span className="muted small">{[nextLaunch.project.city && `${nextLaunch.project.city}, ${nextLaunch.project.state}`, formatDate(nextLaunch.project.startDate)].filter(Boolean).join(" · ")}</span>
+            <span className="progress" aria-label={`${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}% done`}>
+              <span style={{ width: `${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}%` }} />
+            </span>
+            <span className="small">{nextLaunch.done} of {plural(nextLaunch.total, "task")} done</span>
+          </Link>
+        )}
+      </section>
+
 
       <section className="next-launches">
-        <h3>Next launches</h3>
-        {launches.length ? (
+        <h3>{nextLaunch ? "Launches after that" : "Next launches"}</h3>
+        {laterLaunches.length ? (
           <div className="template-table-wrap">
             <table>
               <thead>
                 <tr><th>Project</th><th>Day 1</th><th>Progress</th></tr>
               </thead>
               <tbody>
-                {launches.map(({ project, daysAway, done: doneCount, total }) => (
+                {laterLaunches.map(({ project, daysAway, done: doneCount, total }) => (
                   <tr key={project.id}>
                     <td><Link href={`/projects/${project.id}`} title={project.name}>{projectLabel(project)}</Link>{project.city && <span className="muted small"> · {project.city}, {project.state}</span>}</td>
                     <td>
@@ -123,7 +141,7 @@ export default async function MyWorkPage({
             </table>
           </div>
         ) : (
-          <p className="muted small">No project has a Day 1 coming up.</p>
+          <p className="muted small">{nextLaunch ? "No other project has a Day 1 coming up." : "No project has a Day 1 coming up."}</p>
         )}
         {canOpenProjectsPage(viewer) && <p className="small"><Link href="/projects">See all projects</Link></p>}
       </section>

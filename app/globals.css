@@ -31,6 +31,7 @@
   --text-base: 15px; /* body text */
   --text-lg: 20px; /* page titles (uppercase) */
   --text-xl: 24px; /* names as titles (task, project), summary numbers */
+  --text-display: 40px; /* only the days-to-launch countdown on My work */
 
   /* Motion: short, and only to show that something changed (opened, saved, done). */
   --motion-fast: 150ms;
@@ -1056,4 +1057,58 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink);
+}
+
+/* ---- My work welcome area (Nov 30, Cecilia Ye) ---- */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 24px;
+  align-items: stretch;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--sky);
+  border-radius: 8px;
+  padding: 22px 24px;
+  margin: 8px 0 18px;
+}
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.home-greeting { margin: 6px 0 8px; }
+.home-summary { margin: 0 0 6px; font-size: var(--text-base); color: var(--ink); }
+.home-hero .summary { margin: 16px 0 0; }
+.home-hero .summary div { min-width: 130px; }
+.home-next {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-left: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 0 6px 6px 0;
+  transition: background-color var(--motion-fast) ease-out;
+}
+.home-next:hover { background: var(--sky-light); }
+.home-countdown { font-size: var(--text-sm); color: var(--muted); }
+.home-countdown strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  line-height: 1.05;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.home-next-name { font-weight: 700; color: var(--navy); }
+.home-next .progress { display: block; width: 100%; margin-top: 6px; }
+.home-next .progress span { display: block; height: 100%; background: var(--sky); border-radius: inherit; }
+@media (max-width: 720px) {
+  .home-hero { grid-template-columns: 1fr; }
+  .home-next { border-left: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; }
 }

@@ -55,3 +55,11 @@ test("nextLaunches lists active projects from today on, earliest first, at most 
   assert.deepEqual([launches[1].done, launches[1].total], [0, 1]);
   assert.deepEqual([launches[2].done, launches[2].total], [0, 0]);
 });
+
+test("workSummary says what needs attention", async () => {
+  const { workSummary } = await import("./my-work-home.ts");
+  assert.equal(workSummary(2, 4), "You have 2 tasks overdue and 4 tasks due in the next 7 days.");
+  assert.equal(workSummary(1, 0), "You have 1 task overdue. Nothing else is due in the next 7 days.");
+  assert.equal(workSummary(0, 1), "You have 1 task due in the next 7 days. Nothing is overdue.");
+  assert.equal(workSummary(0, 0), "Nothing is overdue or due in the next 7 days.");
+});
