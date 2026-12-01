@@ -50,7 +50,7 @@ Make changes through the app. Users, roles, templates, steps and sites changed i
 
 ## Change Day 1
 
-When a program's start date moves, an Admin opens the project and changes **Day 1** in the **Project details** form at the top (the location is edited in the same form), then clicks **Save changes**. Before saving, the form shows how many open tasks will move and by how many days.
+When a program's start date moves, an Admin opens the project, clicks **Edit project details** under the project facts, changes **Day 1** (the location is edited in the same form), then clicks **Save changes**. Before saving, the form shows how many open tasks will move and by how many days.
 
 - Every **open** task's due date moves by the same number of days as Day 1. A due date an Admin changed by hand keeps its adjustment (for example, it stays 4 days earlier than the template date).
 - **Completed** tasks keep their dates.

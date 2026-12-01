@@ -192,8 +192,8 @@ export default async function TaskPage({
       {autoCalendar && isIsoDate(task.dueDate) && (
         <p className="muted small">
           {calendarPeople.length
-            ? `On the Google Calendar of ${calendarPeople.join(", ")}. It updates by itself when this task changes.`
-            : "Not on anyone's Google Calendar yet: none of the people this task is assigned to has an email in Admin → Users."}
+            ? `On Google Calendar for ${calendarPeople.join(", ")} · updates automatically`
+            : "Not on anyone's Google Calendar yet: the people assigned have no email in Admin → Users."}
         </p>
       )}
 

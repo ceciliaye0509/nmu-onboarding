@@ -872,7 +872,7 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 .cal-switch a[aria-current] { background: var(--navy); color: var(--white); }
 .cal-month-nav { display: flex; align-items: center; gap: 8px; }
 .cal-month-nav .button-small { min-width: 2.5rem; text-align: center; }
-.cal-month { margin: 0; min-width: 10.5rem; text-align: center; font-size: var(--text-lg); text-transform: none; letter-spacing: 0; }
+.cal-month { margin: 0; min-width: 10.5rem; text-align: center; font-size: var(--text-lg); text-transform: uppercase; letter-spacing: 0.03em; } /* like page titles (Nov 30) */
 .cal-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 10px; font-size: var(--text-sm); color: var(--muted); }
 .cal-legend { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 

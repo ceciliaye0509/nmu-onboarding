@@ -14,6 +14,6 @@ export default function ActionPanels({ title, panels }: { title?: string; panels
     <div className="action-buttons">
       {panels.map(p => <button key={p.key} type="button" className={open === p.key ? "button-primary" : "button-secondary"} aria-expanded={open === p.key} onClick={() => setOpen(current => current === p.key ? "" : p.key)}>{p.label}</button>)}
     </div>
-    {panels.map(p => <div key={p.key} hidden={open !== p.key}>{p.node}</div>)}
+    {panels.map(p => <div key={p.key} className="reveal" hidden={open !== p.key}>{p.node}</div>)}
   </div>;
 }
