@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_CATEGORIES } from "@/lib/templates/rules";
 import { saveTaskDetails } from "./actions";
+import AssignOptions from "@/app/_components/assign-options";
 
 // Admin view of the task facts (Nov 22, Cecilia Ye, PM feedback): the name, due
 // date and task type are edited right in the table, and "Change…" opens the
@@ -28,11 +29,6 @@ export default function TaskFactsEditor({ task, users, roles, categories, status
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  // Job titles someone active holds, plus any the task is already assigned to.
-  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-  const shownRoles = roles.filter(r => task.assignedRoleIds.includes(r.id) || users.some(u => u.roleIds.includes(r.id))).sort(byName);
-  const peopleIn = (roleId: string) => users.filter(u => u.roleIds.includes(roleId)).sort(byName);
-  const noTitle = users.filter(u => !u.roleIds.some(id => shownRoles.some(r => r.id === id))).sort(byName);
   return <form action={action} onChange={() => setDirty(true)} onSubmit={() => setDirty(false)}>
     {state.error && <p role="alert" className="error">{state.error}</p>}
     <input type="hidden" name="taskId" value={task.id} />
@@ -48,21 +44,7 @@ export default function TaskFactsEditor({ task, users, roles, categories, status
             {!changing && <button type="button" className="button-secondary button-small" onClick={() => { setChanging(true); setDirty(true); }}>Change…</button>}
             {changing && <div className="assign-picker reveal">
               <input type="hidden" name="replaceAssignments" value="on" />
-              <fieldset>
-                <legend>Job titles <span className="muted small">(everyone with the job title)</span></legend>
-                <div className="assign-options">
-                  {shownRoles.map(r => <label key={r.id}><input type="checkbox" name="roleIds" value={r.id} defaultChecked={task.assignedRoleIds.includes(r.id)} />{r.name} <span className="muted small">· {peopleIn(r.id).length === 1 ? "1 person" : `${peopleIn(r.id).length} people`}</span></label>)}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend>People <span className="muted small">(only these people)</span></legend>
-                {[...shownRoles.map(r => ({ title: r.name, people: peopleIn(r.id) })), { title: "No job title", people: noTitle }].filter(g => g.people.length).map(g => <div key={g.title} className="assign-group">
-                  <span className="assign-group-title">{g.title}</span>
-                  <div className="assign-options">
-                    {g.people.map(u => <label key={`${g.title}:${u.id}`}><input type="checkbox" name="ownerIds" value={u.id} defaultChecked={task.ownerIds.includes(u.id)} />{u.name}</label>)}
-                  </div>
-                </div>)}
-              </fieldset>
+              <AssignOptions users={users} roles={roles} ownerIds={task.ownerIds} roleIds={task.assignedRoleIds} />
               {task.assignedUserTypes.length > 0 && <p className="muted small">This task is also assigned to {task.assignedUserTypes.map(t => `all ${t}`).join(", ")}; saving keeps only what is ticked here.</p>}
               <p><button type="button" className="button-secondary button-small" onClick={() => setChanging(false)}>Keep current assignment</button></p>
             </div>}

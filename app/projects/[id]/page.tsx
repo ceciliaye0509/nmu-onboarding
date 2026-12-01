@@ -57,13 +57,13 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       const templates = await loadTemplates();
       presets = templates.templates.filter(t => t.status === "Active").flatMap(t => t.steps.map((s, i) => {
         const date = isIsoDate(project.startDate) && s.days !== null ? dueDateFrom(project.startDate, s.days) : "";
-        return { id: `${t.id}:${s.key}`, label: `${t.name} · ${i + 1}. ${s.name}`, name: s.name, dueDate: date /* "YYYY-MM-DD" for the date picker in Add a task (Nov 29, Carmen) */, category: s.category, note: s.description };
+        return { id: `${t.id}:${s.key}`, label: `${t.name} · ${i + 1}. ${s.name}`, name: s.name, dueDate: date /* "YYYY-MM-DD" for the date picker in Add a task (Nov 29, Carmen) */, category: s.category, note: s.description, roleIds: s.roleIds };
       }));
     } catch { /* A broken preset must not prevent reviewing a project or adding a manual task. */ }
   }
   const done = tasks.filter(t => t.status === "done").length;
   const editDetails = viewer.userType === "Admin" && managementOpen() && isIsoDate(project.startDate);
-  const addProps = owners.length ? { projectId: id, defaultOwnerId: owners.find(u => u.id === viewer.id)?.id || owners[0].id, users: owners.map(u => ({ id: u.id, name: u.name })), categories: tasks.map(t => t.category), presets, ownTasksOnly: viewer.userType === "Staff" } : null;
+  const addProps = owners.length ? { projectId: id, viewerId: viewer.id, users: owners.map(u => ({ id: u.id, name: u.name, roleIds: u.roleIds })), roles: data.roles, categories: tasks.map(t => t.category), presets, ownTasksOnly: viewer.userType === "Staff" } : null;
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
     <Breadcrumbs items={[canOpenProjectsPage(viewer) ? { label: "Projects", href: "/projects" } : { label: "My work", href: "/my-work" }]} />

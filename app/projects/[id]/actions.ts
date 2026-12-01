@@ -22,26 +22,47 @@ import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 
 export type AddTaskState = { error?: string };
 
+type FreshContext = Awaited<ReturnType<typeof freshViewerAndUsers>>;
+
+/**
+ * Who an added task may be assigned to (Dec 1, Cecilia Ye). Admins: any active people and
+ * any existing job titles. Staff: only themselves, in a project they already work on, and
+ * no job titles (a job title would put the task on other people's lists). Leadership: none.
+ */
+async function checkNewAssignment({ viewer, users }: FreshContext, projectId: string, ownerIds: string[], roleIds: string[], roleExists: (id: string) => boolean) {
+  for (const id of ownerIds) if (!users.some(u => u.id === id && u.active)) throw new Error("A selected person is no longer active. Reload before adding the task.");
+  for (const id of roleIds) if (!roleExists(id)) throw new Error("A selected job title no longer exists. Reload before adding the task.");
+  if (viewer.userType === "Admin") return;
+  if (viewer.userType !== "Staff") throw new Error("Only Admins and Staff can add tasks. Leadership cannot add tasks.");
+  const own = ownerIds.length === 1 && ownerIds[0] === viewer.id && roleIds.length === 0;
+  const work = await listAllRecords(TABLES.work);
+  const tasks = work.map(r => ({ projectId: fieldIds(r.fields, FIELDS.work.session)[0] || "", ownerIds: fieldIds(r.fields, FIELDS.work.owner), assignedRoleIds: fieldIds(r.fields, FIELDS.work.assignedRoles), assignedUserTypes: fieldIds(r.fields, FIELDS.work.assignedUserType) }));
+  if (!own || !canCreateTaskForOwner(viewer, viewer, projectId, tasks)) throw new Error("Staff can add tasks only for themselves, in a project they already work on.");
+}
+
+/** Work fields for who the task is assigned to. */
+function assignmentFields(ownerIds: string[], roleIds: string[]) {
+  return { [FIELDS.work.owner]: ownerIds, [FIELDS.work.assignedRoles]: roleIds };
+}
+
 export async function addProjectTask(_previous: AddTaskState, form: FormData): Promise<AddTaskState> {
   const projectId = String(form.get("projectId") || "");
   try {
     requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
-    const { viewer, users } = await freshViewerAndUsers();
+    const context = await freshViewerAndUsers();
+    const { viewer } = context;
     await getRecord(TABLES.session, projectId);
     const draft = validateExtraTask({
       name: String(form.get("name") || ""), dueDate: String(form.get("dueDate") || ""),
       category: String(form.get("category") || ""), note: String(form.get("note") || ""),
-      ownerId: String(form.get("ownerId") || ""),
+      ownerIds: form.getAll("ownerIds").map(String), roleIds: form.getAll("roleIds").map(String),
     });
-    const owner = users.find(u => u.id === draft.ownerId && u.active);
-    if (!owner) throw new Error("The selected owner is no longer active. Reload before adding the task.");
-    const work = viewer.userType === "Staff" ? await listAllRecords(TABLES.work) : [];
-    const tasks = work.map(r => ({ projectId: fieldIds(r.fields, FIELDS.work.session)[0] || "", ownerIds: fieldIds(r.fields, FIELDS.work.owner), assignedRoleIds: fieldIds(r.fields, FIELDS.work.assignedRoles), assignedUserTypes: fieldIds(r.fields, FIELDS.work.assignedUserType) }));
-    if (!canCreateTaskForOwner(viewer, owner, projectId, tasks)) throw new Error(viewer.userType === "Staff" ? "Staff can add tasks only for themselves, in a project they already work on." : "Only Admins and Staff can add tasks. Leadership cannot add tasks.");
+    const roles = (await loadAppData()).roles;
+    await checkNewAssignment(context, projectId, draft.ownerIds, draft.roleIds, id => roles.some(role => role.id === id));
     await createRecords(TABLES.work, [{
       [FIELDS.work.session]: [projectId], [FIELDS.work.taskName]: draft.name,
-      [FIELDS.work.owner]: [draft.ownerId], [FIELDS.work.category]: draft.category,
+      ...assignmentFields(draft.ownerIds, draft.roleIds), [FIELDS.work.category]: draft.category,
       ...(draft.dueDate ? { [FIELDS.work.dueDateSaved]: draft.dueDate } : {}),
       [FIELDS.work.notes]: `${todayPacific()} · ${viewer.name}: Task created.${draft.note ? `\n${draft.note}` : ""}`,
     }]);
@@ -159,23 +180,25 @@ export async function addProjectTasks(_previous: AddTaskState, form: FormData): 
   try {
     requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
-    const { viewer, users } = await freshViewerAndUsers();
+    const context = await freshViewerAndUsers();
+    const { viewer } = context;
     await getRecord(TABLES.session, projectId);
     let raw: unknown;
     try { raw = JSON.parse(String(form.get("tasks") || "[]")); } catch { throw new Error("Could not read the chosen steps. Reload and try again."); }
-    const drafts = validateExtraTasks(raw as { name: string; dueDate: string; category: string }[], String(form.get("ownerId") || ""));
-    const owner = users.find(u => u.id === drafts[0].ownerId && u.active);
-    if (!owner) throw new Error("The selected owner is no longer active. Reload before adding tasks.");
-    const work = viewer.userType === "Staff" ? await listAllRecords(TABLES.work) : [];
-    const tasks = work.map(r => ({ projectId: fieldIds(r.fields, FIELDS.work.session)[0] || "", ownerIds: fieldIds(r.fields, FIELDS.work.owner), assignedRoleIds: fieldIds(r.fields, FIELDS.work.assignedRoles), assignedUserTypes: fieldIds(r.fields, FIELDS.work.assignedUserType) }));
-    if (!canCreateTaskForOwner(viewer, owner, projectId, tasks)) throw new Error(viewer.userType === "Staff" ? "Staff can add tasks only for themselves, in a project they already work on." : "Only Admins and Staff can add tasks. Leadership cannot add tasks.");
-    const existing = (await loadAppData()).tasks.filter(t => t.projectId === projectId).map(t => t.name);
+    // "step": each task keeps its step's job titles, as when a project is created; otherwise one assignment for all.
+    const useStepRoles = form.get("assignMode") === "step" && viewer.userType === "Admin";
+    const drafts = validateExtraTasks(raw as { name: string; dueDate: string; category: string; roleIds?: string[] }[],
+      useStepRoles ? "step" : { ownerIds: form.getAll("ownerIds").map(String), roleIds: form.getAll("roleIds").map(String) });
+    const data = await loadAppData();
+    const roleExists = (id: string) => data.roles.some(role => role.id === id);
+    for (const draft of useStepRoles ? drafts : drafts.slice(0, 1)) await checkNewAssignment(context, projectId, draft.ownerIds, draft.roleIds, roleExists);
+    const existing = data.tasks.filter(t => t.projectId === projectId).map(t => t.name);
     const result = dropExistingNames(drafts, existing);
     skipped = result.skipped;
     if (result.toAdd.length === 0) throw new Error("Every chosen step is already a task in this project. Nothing was added.");
     const created = await createRecords(TABLES.work, result.toAdd.map(draft => ({
       [FIELDS.work.session]: [projectId], [FIELDS.work.taskName]: draft.name,
-      [FIELDS.work.owner]: [draft.ownerId], [FIELDS.work.category]: draft.category,
+      ...assignmentFields(draft.ownerIds, draft.roleIds), [FIELDS.work.category]: draft.category,
       ...(draft.dueDate ? { [FIELDS.work.dueDateSaved]: draft.dueDate } : {}),
       [FIELDS.work.notes]: `${todayPacific()} · ${viewer.name}: Task created.`,
     })));
