@@ -31,7 +31,6 @@
   --text-base: 15px; /* body text */
   --text-lg: 20px; /* page titles (uppercase) */
   --text-xl: 24px; /* names as titles (task, project), summary numbers */
-  --text-display: 40px; /* only the days-to-launch countdown on My work */
 
   /* Motion: short, and only to show that something changed (opened, saved, done). */
   --motion-fast: 150ms;
@@ -1097,15 +1096,8 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
   transition: background-color var(--motion-fast) ease-out;
 }
 .home-next:hover { background: var(--sky-light); }
-.home-countdown { font-size: var(--text-sm); color: var(--muted); }
-.home-countdown strong {
-  font-family: var(--font-heading);
-  font-size: var(--text-display);
-  line-height: 1.05;
-  color: var(--navy);
-  font-variant-numeric: tabular-nums;
-}
-.home-next-name { font-weight: 700; color: var(--navy); }
+.home-next-name { margin-top: 4px; font-family: var(--font-heading); font-size: var(--text-base); font-weight: 700; color: var(--navy); }
+.home-countdown { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .home-next .progress { display: block; width: 100%; margin-top: 6px; }
 .home-next .progress span { display: block; height: 100%; background: var(--sky); border-radius: inherit; }
 @media (max-width: 720px) {

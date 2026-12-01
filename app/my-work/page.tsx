@@ -104,11 +104,9 @@ export default async function MyWorkPage({
         {nextLaunch && (
           <Link href={`/projects/${nextLaunch.project.id}`} className="home-next" title={nextLaunch.project.name}>
             <span className="eyebrow">Next launch</span>
-            {nextLaunch.daysAway === 0
-              ? <span className="home-countdown"><strong>Today</strong></span>
-              : <span className="home-countdown"><strong>{nextLaunch.daysAway}</strong> {nextLaunch.daysAway === 1 ? "day" : "days"} to Day 1</span>}
             <span className="home-next-name">{projectLabel(nextLaunch.project)}</span>
-            <span className="muted small">{[nextLaunch.project.city && `${nextLaunch.project.city}, ${nextLaunch.project.state}`, formatDate(nextLaunch.project.startDate)].filter(Boolean).join(" · ")}</span>
+            <span className="home-countdown">{nextLaunch.daysAway === 0 ? "Starts today" : nextLaunch.daysAway === 1 ? "Starts tomorrow" : `Starts in ${nextLaunch.daysAway} days`}</span>
+            <span className="muted small">{[nextLaunch.project.city && `${nextLaunch.project.city}, ${nextLaunch.project.state}`, `Day 1 ${formatDate(nextLaunch.project.startDate)}`].filter(Boolean).join(" · ")}</span>
             <span className="progress" aria-label={`${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}% done`}>
               <span style={{ width: `${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}%` }} />
             </span>
