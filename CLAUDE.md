@@ -174,6 +174,7 @@ Out of scope for now: partner or family logins, family registration, text messag
   - Use red only for overdue tasks, and green (`#2E7D5B`) only for completed tasks (Nov 17, Cecilia Ye). Due soon stays sky blue; open work stays navy.
   - The one other use of red is the outline of a button that deletes something for good (`button-danger`, Nov 22, Cecilia Ye).
   - Sky blue is never used for text on white (contrast 2.1:1); text and focus rings are navy.
+  - The browser-tab icon is a simple swim ring in navy and sky blue (`app/icon.svg`, drawn by the team, not an NMU image; Nov 30, Cecilia Ye). Swap it for NMU's logo if NMU sends one and agrees.
   - The header shows NMU's logo (`public/nmu-logo.png`, taken from nomoreunder.org on Nov 4). Confirm with NMU that we may use it, and ask for a high-resolution or SVG version. Do not add other NMU images without asking.
 - Keep the look plain and clean, like an admin tool. Use tables and lists. Avoid heavy card grids, gradients and decorative icons.
 - Build for laptop browsers first. The app only needs to be usable on a phone.

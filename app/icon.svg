@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Browser-tab icon (Nov 30, Cecilia Ye): a swim ring in NMU navy and sky blue. -->
+  <circle cx="16" cy="16" r="10.5" fill="none" stroke="#ffffff" stroke-width="9"/>
+  <circle cx="16" cy="16" r="10.5" fill="none" stroke="#3EBFEF" stroke-width="9" stroke-dasharray="8.25 8.25" stroke-dashoffset="4.12"/>
+  <circle cx="16" cy="16" r="15" fill="none" stroke="#2C3185" stroke-width="2"/>
+  <circle cx="16" cy="16" r="6" fill="none" stroke="#2C3185" stroke-width="2"/>
+</svg>
