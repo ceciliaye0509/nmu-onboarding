@@ -56,7 +56,7 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
       <div className="task-filter-dates">
         <span className="task-filter-label" id="due-filter-label">Due</span>
         <div className="date-presets" role="group" aria-labelledby="due-filter-label">
-          {presets.map(p => <button key={p.value} type="button" className={["date-preset", dates === p.value && "selected", p.value === "overdue" && overdueCount > 0 && "has-overdue"].filter(Boolean).join(" ")} aria-pressed={dates === p.value} onClick={() => choosePreset(p.value)}>{p.label}{p.value === "overdue" && ` (${overdueCount})`}</button>)}
+          {presets.map(p => <button key={p.value} type="button" className={["date-preset", dates === p.value && "selected", p.value === "overdue" && overdueCount > 0 && "has-overdue"].filter(Boolean).join(" ")} aria-pressed={dates === p.value} onClick={() => choosePreset(p.value)}>{p.label}{p.value === "overdue" && overdueCount > 0 && <span className="preset-count">{overdueCount}</span>}</button>)}
         </div>
         {dates === "custom" && <span className="date-range">
           <label>From <input type="date" aria-label="Due from" value={filters.from} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} /></label>
@@ -65,16 +65,16 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
         {range && <span className="small muted">{range.from === range.through ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.through)}`}</span>}
       </div>
       <div className="task-filter-row">
-        {selects.map(({ key, label }) => <label key={key}>{label}<select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}>
+        {selects.map(({ key, label }) => <label key={key}><span className="visually-hidden">{label}</span><select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}>
           <option value="">All {key === "category" ? "task types" : key === "city" ? "cities" : `${label.toLowerCase()}s`}</option>
           {tasks.some(t => !t[key]) && <option value="__none__">{key === "category" ? "Uncategorized" : "Not set"}</option>}
           {options(key).map(value => <option key={value} value={value}>{value}</option>)}
         </select></label>)}
-        <button className="button-secondary task-filter-clear" type="button" onClick={() => setFilters({ ...EMPTY_TASK_FILTERS })}>Clear filters</button>
+        <button className="task-filter-clear" type="button" onClick={() => setFilters({ ...EMPTY_TASK_FILTERS })} disabled={!anyFilter}>Clear filters</button>
       </div>
     </form>
     {error && <p className="error" role="alert">{error}</p>}
-    {anyFilter && <p className="small muted" role="status">{filtered.length} of {tasks.length} {scope} match these filters ({visibleOpen.length} open, {completed.length} completed).</p>}
+    {anyFilter && <p className="small muted" role="status">Showing {filtered.length} of {tasks.length} {scope}.</p>}
     {!visibleOpen.length && !error && <p className="empty">No open tasks match these filters.</p>}
     {sections.map(section => {
       const items = filtered.filter(t => t.status === section.status);

@@ -1112,3 +1112,82 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
   .home-hero { grid-template-columns: 1fr; }
   .home-next { border-left: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; }
 }
+
+/* ---- Task filters as one quiet toolbar (Nov 30, Cecilia Ye: the boxed panel of
+   uppercase pills looked generated). Dates are one segmented control in sentence
+   case; the four selects sit beside it without a label row (screen readers still
+   get their labels); Clear filters is a plain text button. ---- */
+.task-filters {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 0 14px;
+  margin: 24px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.task-filter-dates { margin: 0; gap: 10px; }
+.task-filter-label { font-weight: 400; color: var(--muted); }
+.date-presets {
+  gap: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--white);
+}
+.date-preset,
+.date-preset:hover {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: var(--white);
+}
+.date-preset:last-child { border-right: 0; }
+.date-preset:hover { background: var(--bg); }
+.date-preset.selected,
+.date-preset.selected:hover { background: var(--navy); color: var(--white); }
+.date-preset.has-overdue { color: var(--ink); border-color: var(--line); }
+.date-preset.has-overdue.selected { background: var(--navy); color: var(--white); }
+.date-preset:active:not(:disabled) { transform: none; }
+.preset-count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red-light);
+  color: var(--red);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.date-preset.selected .preset-count { background: var(--white); }
+.task-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.task-filter-row label { display: block; }
+.task-filters .task-filter-row select { width: auto; min-width: 0; max-width: 220px; font-size: var(--text-sm); padding: 6px 8px; }
+.task-filter-clear,
+.task-filter-clear:hover {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  color: var(--navy);
+  text-decoration: underline;
+}
+.task-filter-clear:disabled,
+.task-filter-clear:disabled:hover { color: var(--muted); text-decoration: none; background: none; opacity: 0.6; }
