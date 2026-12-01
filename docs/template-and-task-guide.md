@@ -20,9 +20,9 @@ Template saving is available only in local development until secure sign-in repl
 
 ## My work home page
 
-**My work** is the first page after you open the app. It greets you by first name and shows today's date (Pacific time). The four numbers at the top open their task group when you select them: **Overdue**, **Due in 7 days**, **Open in total** (every group of open tasks) and **Done**. A number that is 0 has nothing to open.
+**My work** is the first page after you open the app. The welcome area at the top greets you by first name, shows today's date (Pacific time) and says in one sentence how many of your tasks are overdue or due in the next 7 days. Its four numbers open their task group when you select them: **Overdue**, **Due in 7 days**, **Open in total** (every group of open tasks) and **Done**. A number that is 0 has nothing to open.
 
-**Next launches** lists up to five active projects whose Day 1 is today or later, earliest first, with how many days away Day 1 is and how many of the project's tasks are done. Projects that have already started are not listed; **See all projects** opens the full Projects page.
+On the right, **Next launch** counts down the days to the earliest coming Day 1 and shows that project's progress; select it to open the project. **Launches after that** lists up to four more active projects whose Day 1 is today or later, with how many days away Day 1 is and how many tasks are done. Projects that have already started are not listed; **See all projects** opens the full Projects page.
 
 After **Mark as done** on a task page, the pop-up "Marked as done." has an **Undo** button for 10 seconds. Undo is the same as **Reopen task**: the task becomes open again, and the task's Notes record both steps.
 

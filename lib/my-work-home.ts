@@ -58,3 +58,12 @@ export function nextLaunches<P extends LaunchProject>(projects: P[], tasks: Laun
       };
     });
 }
+
+/** One sentence under the greeting (Nov 30, Cecilia Ye): what needs attention right now. */
+export function workSummary(overdue: number, dueSoon: number, days = 7): string {
+  const n = (count: number) => `${count} ${count === 1 ? "task" : "tasks"}`;
+  if (overdue && dueSoon) return `You have ${n(overdue)} overdue and ${n(dueSoon)} due in the next ${days} days.`;
+  if (overdue) return `You have ${n(overdue)} overdue. Nothing else is due in the next ${days} days.`;
+  if (dueSoon) return `You have ${n(dueSoon)} due in the next ${days} days. Nothing is overdue.`;
+  return `Nothing is overdue or due in the next ${days} days.`;
+}
