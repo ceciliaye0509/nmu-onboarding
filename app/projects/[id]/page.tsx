@@ -14,6 +14,7 @@ import { BulkStepsForm, SingleTaskForm, type TaskPreset } from "./add-task-form"
 import DeleteProjectForm from "./delete-project-form";
 import ProjectDetailsForm from "./project-details-form";
 import SaveTemplateForm from "./save-template-form";
+
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
 import { managementOpen } from "@/lib/management";
@@ -86,7 +87,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <tr><th>Progress</th><td>{done} of {tasks.length} tasks done</td></tr>
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
-    {editDetails && <ActionPanels key={`details:${project.startDate}:${project.program}:${project.city}:${project.state}`} panels={[{ key: "details", label: "Edit project details", node: <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} /> }]} />}
+    {editDetails && <ActionPanels key={`details:${project.startDate}:${project.program}:${project.city}:${project.state}`} panels={[{ key: "details", label: "Edit project details", node: <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} openDates={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).map(t => t.dueDate)} others={data.tasks.filter(t => t.projectId !== id && t.projectActive && t.status !== "done" && isIsoDate(t.dueDate)).map(t => ({ dueDate: t.dueDate, projectId: t.projectId, projectLabel: projectLabel(t) }))} today={data.today} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} /> }]} />}
     {viewer.userType === "Admin" && !managementOpen() && <p className="notice">Editing a project is available in local development until secure sign-in is added.</p>}
 
     <h3>Project tasks</h3>

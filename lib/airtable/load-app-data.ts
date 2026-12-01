@@ -48,6 +48,7 @@ export type Task = {
   // Small reference for admins, e.g. "Step 15 · NonYMCA template".
   // Shown only on the task page, not in task lists.
   stepReference: string;
+  stepId: string; // Work → Step link ("" for one-off tasks); matches the same step across projects
   projectId: string;
   projectName: string;
   projectActive: boolean;
@@ -198,6 +199,7 @@ async function readAppData(read: (tableId: string) => Promise<AirtableRecord[]>)
             .filter(Boolean)
             .join(" · ")
         : "One-off task",
+      stepId: fieldIds(r.fields, F.work.steps)[0] || "",
       projectId: project?.id || "",
       projectName: project?.name || "No project",
       projectActive: project?.active ?? false,

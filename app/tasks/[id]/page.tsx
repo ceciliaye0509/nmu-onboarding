@@ -2,6 +2,8 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projectLabel } from "@/lib/project-label";
+import { notesFromOtherLaunches } from "@/lib/past-notes";
+import { plural } from "@/lib/plural";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
@@ -83,6 +85,7 @@ export default async function TaskPage({
   const mayManage = canAdministerTask(viewer); // reassign, due date, name, type: Admin only
   const mayNote = canAddNote(viewer, task, data.tasks, managementUsers);
   const isDone = task.status === "done";
+  const pastLaunches = notesFromOtherLaunches(task, data.tasks);
 
   // "Add to Google Calendar" (Nov 11, Carmen): everyone who can see the task,
   // open tasks with a due date only. The event links back to this page.
@@ -263,6 +266,36 @@ export default async function TaskPage({
           </>
         )}
       </section>
+
+      {pastLaunches.length > 0 && (
+        <section className="past-notes">
+          <h3>Notes from other launches</h3>
+          <p className="muted small">What people wrote on this same step in other projects.</p>
+          <ul>
+            {pastLaunches.map(({ task: other, notes }) => {
+              const otherProject = data.projects.find((p) => p.id === other.projectId);
+              return (
+                <li key={other.id}>
+                  <p className="past-notes-project">
+                    <Link href={`/tasks/${other.id}`}>{projectLabel(other)}</Link>
+                    <span className="muted small">
+                      {otherProject?.startDate ? ` · Day 1 ${formatDate(otherProject.startDate)}` : ""}
+                      {other.completedDate ? ` · done ${formatDate(other.completedDate)}` : ""}
+                    </span>
+                  </p>
+                  {notes.slice(0, 3).map((note, i) => (
+                    <blockquote key={i} className="prewrap">
+                      {note.text}
+                      {(note.author || note.date) && <footer className="muted small">{[note.author, note.date ? formatDate(note.date) : ""].filter(Boolean).join(", ")}</footer>}
+                    </blockquote>
+                  ))}
+                  {notes.length > 3 && <p className="small"><Link href={`/tasks/${other.id}`}>{plural(notes.length - 3, "more note")}</Link></p>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h3>Notes and history</h3>

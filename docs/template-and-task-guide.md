@@ -50,7 +50,7 @@ Make changes through the app. Users, roles, templates, steps and sites changed i
 
 ## Change Day 1
 
-When a program's start date moves, an Admin opens the project, clicks **Edit project details** under the project facts, changes **Day 1** (the first field; the location is below it in the same form), then clicks **Save changes**. **Cancel** closes the form without saving. Before saving, the form shows how many open tasks will move and by how many days.
+When a program's start date moves, an Admin opens the project, clicks **Edit project details** under the project facts, changes **Day 1** (the first field; the location is below it in the same form), then clicks **Save changes**. **Cancel** closes the form without saving. Under Day 1, **Launch check** shows the heaviest week this project would have, counting every active project's open tasks (and whether that is up or down from the current Day 1), the three heaviest weeks with each project's share, and **Week by week** for the details. A lower heaviest week means the launches overlap less. Try a few dates before you save; nothing changes until **Save changes**. Create a project shows the same check once a task template and Day 1 are picked. Before saving, the form shows how many open tasks will move and by how many days.
 
 - Every **open** task's due date moves by the same number of days as Day 1. A due date an Admin changed by hand keeps its adjustment (for example, it stays 4 days earlier than the template date).
 - **Completed** tasks keep their dates.
@@ -80,3 +80,7 @@ Saving a changed step creates a separate Step record instead of editing a histor
 The app stages changed steps and dependencies before publishing the ordered Template.Steps links in one update. If staging fails, the current template remains published; some unused staged records may remain in Airtable. A stale editor is asked to reload if another app save changed the template before publication.
 
 Use `npm test` for the in-memory behavior checks. Browser save checks should use isolated fixture data rather than editing existing team projects for testing.
+
+## Notes from other launches
+
+A task page shows **Notes from other launches** when people wrote notes on the same template step in another project, for example "Pool manager needs 3 weeks' notice". Only notes people typed are shown, not lines such as "Marked task as done." Write down what you learn on a task with **Add note**: the next launch's task page will show it.
