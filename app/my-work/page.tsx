@@ -82,7 +82,6 @@ export default async function MyWorkPage({
           <p className="eyebrow">My work · {longDate(data.today)}</p>
           <h2 className="title-name home-greeting">{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</h2>
           <p className="home-summary">{workSummary(overdue.length, dueSoon.length, DUE_SOON_DAYS)}</p>
-          <p className="muted small">Your tasks in every active project: assigned to you, your job title or everyone with your access.</p>
           <div className="summary">
             {numbers.map((n) => (
               <div key={n.key} className={n.className}>
