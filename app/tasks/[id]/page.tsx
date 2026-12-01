@@ -139,7 +139,8 @@ export default async function TaskPage({
         <TaskFactsEditor
           key={`${task.id}:${task.name}:${task.dueDate}:${task.category}:${assignedToLabel(task)}`}
           task={task}
-          users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name }))}
+          users={data.users.filter(u => u.active).map(u => ({ id: u.id, name: u.name, roleIds: u.roleIds }))}
+          roles={data.roles}
           categories={data.tasks.map(t => t.category)}
           status={<StatusBadge task={task} today={data.today} />}
           assignedLabel={assignedToLabel(task)}

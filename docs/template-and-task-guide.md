@@ -4,13 +4,13 @@
 
 Choose an Admin role (Program Manager or Program Assistant) in the temporary **Viewing as** menu, then open **Admin → Templates** in the top menu.
 
-1. Enter a name to create a template, or select **Edit template** in the list.
+1. Select **Edit template** in the list, or choose Blank template or a copy under **Create a new template** and select **Start**.
 2. Use **Add step** to add tasks. Select a step's title to expand its fields.
-3. Edit its task name, instructions, days offset, task type and assigned roles.
-4. To reorder, drag a step by its ⠿ handle (it appears when you point at the step; a line shows where it will drop), or use **Up** and **Down**. **Remove** removes a step from the draft.
-5. Select **Save template** to publish the changes. Navigating away without saving discards the draft.
+3. Edit its task name, instructions, **Days before Day 1** (the field says in words when that is, for example "112 days before Day 1 (about 16 weeks)"), task type and job titles.
+4. To reorder, drag a step by its ⠿ handle (it appears when you point at the step; a line shows where it will drop), or use **Up** and **Down**. **Remove** removes a step from the draft. Up, Down and Remove appear on the step you point at or tab to.
+5. Select **Save template** in the bar at the bottom of the screen; it stays in view while you scroll and says when there are unsaved changes. Leaving the page with unsaved changes asks first.
 
-Positive days offsets are before Day 1; zero is Day 1; negative values are after Day 1. The four suggested task types are Administrative, Funding, Shipping and Materials. Typing a new type is allowed. Existing types are offered again when editing templates.
+A positive number of days is before Day 1; zero is Day 1; a negative number is after Day 1. The four suggested task types are Administrative, Funding, Shipping and Materials. Typing a new type is allowed. Existing types are offered again when editing templates.
 
 Inactive templates remain available for reference but cannot be chosen for new projects. An empty template can be saved as a draft, but cannot generate a project until it has steps with valid days offsets.
 
@@ -50,7 +50,7 @@ Make changes through the app. Users, roles, templates, steps and sites changed i
 
 ## Change Day 1
 
-When a program's start date moves, an Admin opens the project, clicks **Edit project details** under the project facts, changes **Day 1** (the location is edited in the same form), then clicks **Save changes**. Before saving, the form shows how many open tasks will move and by how many days.
+When a program's start date moves, an Admin opens the project, clicks **Edit project details** under the project facts, changes **Day 1** (the first field; the location is below it in the same form), then clicks **Save changes**. **Cancel** closes the form without saving. Before saving, the form shows how many open tasks will move and by how many days.
 
 - Every **open** task's due date moves by the same number of days as Day 1. A due date an Admin changed by hand keeps its adjustment (for example, it stays 4 days earlier than the template date).
 - **Completed** tasks keep their dates.
@@ -67,7 +67,7 @@ Leadership opens **My team** to select Staff and save their own list. Admin open
 
 The app uses the existing Users.Managed By relationship. Current leaders and Staff are initialized once with all current Staff included; later reads never infer all Staff from an empty list. Newly added Staff must be selected explicitly. Inactive Staff keep their assignments for Admin handoff.
 
-Leadership can fully edit a task if an active Staff member they manage is assigned through Owner, Assigned Roles or Assigned User Type. They can complete/reopen it, add notes or links, . Admins change a task's name, due date, type and people right in the table at the top of the task page (**Change…**, then **Save changes**). Leadership's own tasks allow completion/reopen only, unless they also belong to managed Staff. Shared template editing, global roles and project creation remain Admin functions. Staff see other tasks in participating projects as read-only and edit only their own tasks.
+Leadership can fully edit a task if an active Staff member they manage is assigned through Owner, Assigned Roles or Assigned User Type. They can complete/reopen it, add notes or links, . Admins change a task's name, due date, type and assignment right in the table at the top of the task page. **Change…** lists the job titles and, under each one, the people who hold it, with the current assignment ticked; tick job titles, people or both, then **Save changes**. Save changes stays grey until something changes. Leadership's own tasks allow completion/reopen only, unless they also belong to managed Staff. Shared template editing, global roles and project creation remain Admin functions. Staff see other tasks in participating projects as read-only and edit only their own tasks.
 
 Task detail changes apply to one Work record. Blank date or type fields preserve their existing values. Assignments stay as they are unless **Replace current assignments** is checked and new owners selected. Replacement explicitly replaces people, roles and user types with those owners. Admin can select any active user; Leadership can select managed Staff only. Completion/reopen events are appended to task history, so reopening preserves the earlier history.
 

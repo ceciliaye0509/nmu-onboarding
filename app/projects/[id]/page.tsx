@@ -107,7 +107,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     </section>
     {viewer.userType === "Admin" && managementOpen() && <ActionPanels title="Other actions" panels={[
       { key: "template", label: "Save as template", node: <SaveTemplateForm projectId={id} usable={tasks.filter(t => isIsoDate(t.dueDate)).length} left={tasks.filter(t => !isIsoDate(t.dueDate)).map(t => t.name)} /> },
-      { key: "delete", label: "Delete project", node: <DeleteProjectForm projectId={id} projectName={project.name} {...summarizeProjectTasks(tasks)} /> },
+      { key: "delete", label: "Delete project", node: <DeleteProjectForm projectId={id} projectName={projectLabel(project)} {...summarizeProjectTasks(tasks)} /> },
     ]} />}
   </main>;
 }

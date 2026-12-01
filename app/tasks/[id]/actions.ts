@@ -176,13 +176,13 @@ export async function saveTaskDetails(_previous: TaskEditState, form: FormData):
     const { viewer, task, users } = await freshTaskContext(taskId);
     // Reassigning and changing a task's due date, name or type is Admin-only (Nov 7).
     if (!canAdministerTask(viewer)) throw new Error("Only an Admin can change a task's owner, due date, name or type.");
-    const draft = validateTaskEdit({ name: String(form.get("name") || ""), dueDate: String(form.get("dueDate") || ""), category: String(form.get("category") || ""), replaceAssignments: form.get("replaceAssignments") === "on", ownerIds: form.getAll("ownerIds").map(String) });
+    const draft = validateTaskEdit({ name: String(form.get("name") || ""), dueDate: String(form.get("dueDate") || ""), category: String(form.get("category") || ""), replaceAssignments: form.get("replaceAssignments") === "on", ownerIds: form.getAll("ownerIds").map(String), roleIds: form.getAll("roleIds").map(String) });
     if (draft.replaceAssignments && draft.ownerIds.some(id => !users.some(u => u.id === id && u.active))) throw new Error("Choose active users as owners.");
     await updateRecord(TABLES.work, taskId, {
       [W.taskName]: draft.name,
       ...(draft.dueDate ? { [W.dueDateSaved]: draft.dueDate } : {}),
       ...(draft.category ? { [W.category]: draft.category } : {}),
-      ...(draft.replaceAssignments ? { [W.owner]: draft.ownerIds, [W.assignedRoles]: [], [W.assignedUserType]: [] } : {}),
+      ...(draft.replaceAssignments ? { [W.owner]: draft.ownerIds, [W.assignedRoles]: draft.roleIds || [], [W.assignedUserType]: [] } : {}),
       [W.notes]: history(task.notes, viewer.name, `Updated task details${draft.replaceAssignments ? " and replaced its assignments" : ""}.`),
     });
   } catch (error) {

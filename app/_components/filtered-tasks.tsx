@@ -27,7 +27,10 @@ export default function FilteredTasks({ tasks, today, showCompleted = false, sho
   const filtered = filterTasks(tasks, filters, today);
   const error = taskFilterError(filters);
   const options = (key: "program" | "state" | "city" | "category") => [...new Set(tasks.map(t => t[key]).filter(Boolean))].sort();
-  const selects = [{ key: "program", label: "Program" }, { key: "state", label: "State" }, { key: "city", label: "City" }, { key: "category", label: "Task type" }] as const;
+  // Inside one project, Program, State and City have only one value, so the project page
+  // (showProject false) offers only Task type (Nov 30, Cecilia Ye).
+  const allSelects = [{ key: "program", label: "Program" }, { key: "state", label: "State" }, { key: "city", label: "City" }, { key: "category", label: "Task type" }] as const;
+  const selects: readonly (typeof allSelects)[number][] = showProject ? allSelects : allSelects.filter(s => s.key === "category");
   const presets: { value: DatePreset; label: string }[] = [
     { value: "all", label: "All dates" }, { value: "overdue", label: "Overdue" }, { value: "today", label: "Today" }, { value: "week", label: "This week" },
     { value: "month", label: "This month" }, { value: "custom", label: "Custom" },
