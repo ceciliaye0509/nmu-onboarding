@@ -161,14 +161,21 @@ h3 {
   margin: 16px 0 8px;
 }
 
-/* The number's colour carries the meaning (red overdue, green done), not a stripe on the box. */
+/* Summary boxes keep a coloured top edge (Nov 30, Cecilia Ye prefers it): sky blue by
+   default, red when something is overdue, navy for open work, green for done. */
 .summary div {
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--sky);
   border-radius: 6px;
   padding: 12px 16px;
   min-width: 150px;
 }
+
+.summary .summary-overdue { border-top-color: var(--red); }
+.summary .summary-overdue strong { color: var(--red); }
+.summary .summary-open { border-top-color: var(--navy); }
+.summary .summary-done { border-top-color: var(--green); }
 
 .summary strong {
   display: block;
@@ -981,13 +988,12 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 .greeting { font-size: var(--text-base); margin: 4px 0 6px; }
 .greeting strong { color: var(--navy); }
 .summary div { position: relative; }
-.summary div:has(.summary-link):hover { border-color: var(--sky); }
+.summary div:has(.summary-link):hover { box-shadow: 0 2px 8px rgba(44, 49, 133, 0.14); }
 .summary-link { color: inherit; text-decoration: none; }
 /* The link covers the whole box, so the box is clickable but keyboard users still Tab to one link. */
 .summary-link::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
 .summary-link:focus-visible { outline: none; }
 .summary-link:focus-visible::after { outline: 2px solid var(--navy); outline-offset: 2px; }
-.next-launches table { max-width: 760px; }
 
 /* Undo in the "Marked as done." pop-up: a white outline button on the navy pop-up. */
 .toast-undo { display: inline; margin-left: 4px; }
@@ -1050,3 +1056,132 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
   font-weight: 700;
   color: var(--ink);
 }
+
+/* ---- My work welcome area (Nov 30, Cecilia Ye) ---- */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 24px;
+  align-items: stretch;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--sky);
+  border-radius: 8px;
+  padding: 22px 24px;
+  margin: 8px 0 18px;
+}
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.home-greeting { margin: 6px 0 8px; }
+.home-summary { margin: 0 0 6px; font-size: var(--text-base); color: var(--ink); }
+.home-hero .summary { margin: 16px 0 0; }
+.home-hero .summary div { min-width: 130px; }
+.home-next-col { display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.home-all-projects { margin: 6px 0 0; padding: 0 16px; }
+.home-next {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 0 6px 6px 0;
+  transition: background-color var(--motion-fast) ease-out;
+}
+.home-next:hover { background: var(--sky-light); }
+.home-next-name { margin-top: 4px; font-family: var(--font-heading); font-size: var(--text-base); font-weight: 700; color: var(--navy); }
+.home-countdown { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.home-next .progress { display: block; width: 100%; margin-top: 6px; }
+.home-next .progress span { display: block; height: 100%; background: var(--sky); border-radius: inherit; }
+@media (max-width: 720px) {
+  .home-hero { grid-template-columns: 1fr; }
+  .home-next-col { border-left: 0; border-top: 1px solid var(--line); }
+  .home-next, .home-all-projects { padding-left: 0; padding-right: 0; }
+}
+
+/* ---- Task filters as one quiet toolbar (Nov 30, Cecilia Ye: the boxed panel of
+   uppercase pills looked generated). Dates are one segmented control in sentence
+   case; the four selects sit beside it without a label row (screen readers still
+   get their labels); Clear filters is a plain text button. ---- */
+.task-filters {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 0 14px;
+  margin: 24px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.task-filter-dates { margin: 0; gap: 10px; }
+.task-filter-label { font-weight: 400; color: var(--muted); }
+.date-presets {
+  gap: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--white);
+}
+.date-preset,
+.date-preset:hover {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: var(--white);
+}
+.date-preset:last-child { border-right: 0; }
+.date-preset:hover { background: var(--bg); }
+.date-preset.selected,
+.date-preset.selected:hover { background: var(--navy); color: var(--white); }
+.date-preset.has-overdue { color: var(--ink); border-color: var(--line); }
+.date-preset.has-overdue.selected { background: var(--navy); color: var(--white); }
+.date-preset:active:not(:disabled) { transform: none; }
+.preset-count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red-light);
+  color: var(--red);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.date-preset.selected .preset-count { background: var(--white); }
+.task-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.task-filter-row label { display: block; }
+.task-filters .task-filter-row select { width: auto; min-width: 0; max-width: 220px; font-size: var(--text-sm); padding: 6px 8px; }
+.task-filter-clear,
+.task-filter-clear:hover {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  color: var(--navy);
+  text-decoration: underline;
+}
+.task-filter-clear:disabled,
+.task-filter-clear:disabled:hover { color: var(--muted); text-decoration: none; background: none; opacity: 0.6; }

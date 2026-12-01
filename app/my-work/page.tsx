@@ -2,7 +2,7 @@ import Link from "next/link";
 import { canOpenProjectsPage, canViewProject, getViewer, isAssigned } from "@/lib/access";
 import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
-import { firstName, greeting, hourPacific, longDate, nextLaunches } from "@/lib/my-work-home";
+import { firstName, greeting, hourPacific, longDate, nextLaunches, workSummary } from "@/lib/my-work-home";
 import { plural } from "@/lib/plural";
 import { projectLabel } from "@/lib/project-label";
 import LoadError from "../_components/load-error";
@@ -63,6 +63,8 @@ export default async function MyWorkPage({
     data.tasks, data.today,
   );
 
+  const nextLaunch = launches[0];
+
   // Each number opens its task group; a zero stays plain text, since there is nothing to open.
   const numbers = [
     { key: "overdue", count: overdue.length, label: "Overdue", className: overdue.length ? "summary-overdue" : "", target: "group-overdue" },
@@ -73,59 +75,48 @@ export default async function MyWorkPage({
 
   return (
     <main>
-      <h2>My work</h2>
-      <p className="greeting">
-        <strong>{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</strong>{" "}
-        Today is {longDate(data.today)}.
-      </p>
-      <p className="muted small">
-        Your tasks in every active project: assigned to you, your job title or everyone with your access.
-      </p>
-
-      <div className="summary">
-        {numbers.map((n) => (
-          <div key={n.key} className={n.className}>
-            {n.count > 0 && n.target ? (
-              <Link href={`/my-work?open=${n.key}#${n.target}`} className="summary-link">
-                <strong>{n.count}</strong>
-                <span>{n.label}</span>
-              </Link>
-            ) : (
-              <>
-                <strong>{n.count}</strong>
-                <span>{n.label}</span>
-              </>
-            )}
+      {/* Welcome area (Nov 30, Cecilia Ye): greeting, what needs attention, and a countdown to the next launch. */}
+      <section className="home-hero">
+        <div className="home-hero-main">
+          <p className="eyebrow">My work · {longDate(data.today)}</p>
+          <h2 className="title-name home-greeting">{greeting(hourPacific())}{firstName(viewer.name) ? `, ${firstName(viewer.name)}` : ""}.</h2>
+          <p className="home-summary">{workSummary(overdue.length, dueSoon.length, DUE_SOON_DAYS)}</p>
+          <div className="summary">
+            {numbers.map((n) => (
+              <div key={n.key} className={n.className}>
+                {n.count > 0 && n.target ? (
+                  <Link href={`/my-work?open=${n.key}#${n.target}`} className="summary-link">
+                    <strong>{n.count}</strong>
+                    <span>{n.label}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <strong>{n.count}</strong>
+                    <span>{n.label}</span>
+                  </>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-
-      <section className="next-launches">
-        <h3>Next launches</h3>
-        {launches.length ? (
-          <div className="template-table-wrap">
-            <table>
-              <thead>
-                <tr><th>Project</th><th>Day 1</th><th>Progress</th></tr>
-              </thead>
-              <tbody>
-                {launches.map(({ project, daysAway, done: doneCount, total }) => (
-                  <tr key={project.id}>
-                    <td><Link href={`/projects/${project.id}`} title={project.name}>{projectLabel(project)}</Link>{project.city && <span className="muted small"> · {project.city}, {project.state}</span>}</td>
-                    <td>
-                      {formatDate(project.startDate)}{" "}
-                      <span className="muted small">{daysAway === 0 ? "today" : `in ${plural(daysAway, "day")}`}</span>
-                    </td>
-                    <td>{doneCount} of {plural(total, "task")} done</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="muted small">No project has a Day 1 coming up.</p>
-        )}
-        {canOpenProjectsPage(viewer) && <p className="small"><Link href="/projects">See all projects</Link></p>}
+        </div>
+        <div className="home-next-col">
+          {nextLaunch ? (
+            <Link href={`/projects/${nextLaunch.project.id}`} className="home-next" title={nextLaunch.project.name}>
+              <span className="eyebrow">Next launch</span>
+              <span className="home-next-name">{projectLabel(nextLaunch.project)}</span>
+              <span className="home-countdown">{nextLaunch.daysAway === 0 ? "Starts today" : nextLaunch.daysAway === 1 ? "Starts tomorrow" : `Starts in ${nextLaunch.daysAway} days`}</span>
+              <span className="muted small">{[nextLaunch.project.city && `${nextLaunch.project.city}, ${nextLaunch.project.state}`, `Day 1 ${formatDate(nextLaunch.project.startDate)}`].filter(Boolean).join(" · ")}</span>
+              <span className="progress" aria-label={`${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}% done`}>
+                <span style={{ width: `${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}%` }} />
+              </span>
+              <span className="small">{nextLaunch.done} of {plural(nextLaunch.total, "task")} done</span>
+            </Link>
+          ) : (
+            <p className="home-next muted small"><span className="eyebrow">Next launch</span>No project has a Day 1 coming up.</p>
+          )}
+          {/* The other launches are on the Projects page (Nov 30, Cecilia Ye: the table here repeated it). */}
+          {canOpenProjectsPage(viewer) && <p className="small home-all-projects"><Link href="/projects">See all projects</Link></p>}
+        </div>
       </section>
 
       <FilteredTasks key={`${viewer.id}:${openGroup || ""}`} tasks={mine} today={data.today} showCompleted={showDone} openGroup={openGroup} />

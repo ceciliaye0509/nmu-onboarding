@@ -20,15 +20,15 @@ Template saving is available only in local development until secure sign-in repl
 
 ## My work home page
 
-**My work** is the first page after you open the app. It greets you by first name and shows today's date (Pacific time). The four numbers at the top open their task group when you select them: **Overdue**, **Due in 7 days**, **Open in total** (every group of open tasks) and **Done**. A number that is 0 has nothing to open.
+**My work** is the first page after you open the app. The welcome area at the top greets you by first name, shows today's date (Pacific time) and says in one sentence how many of your tasks are overdue or due in the next 7 days. Its four numbers open their task group when you select them: **Overdue**, **Due in 7 days**, **Open in total** (every group of open tasks) and **Done**. A number that is 0 has nothing to open.
 
-**Next launches** lists up to five active projects whose Day 1 is today or later, earliest first, with how many days away Day 1 is and how many of the project's tasks are done. Projects that have already started are not listed; **See all projects** opens the full Projects page.
+On the right, **Next launch** shows the project with the earliest coming Day 1, how many days until it starts, and its progress; select it to open the project. **See all projects** under it opens the Projects page, which lists every active project.
 
 After **Mark as done** on a task page, the pop-up "Marked as done." has an **Undo** button for 10 seconds. Undo is the same as **Reopen task**: the task becomes open again, and the task's Notes record both steps.
 
 ## Filter tasks
 
-Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match. The "N of M tasks match" line shows only while a filter is on.
+Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The filters sit in one row above the list. **Due** chooses the date: **All dates**, **Overdue** (with a red count when something is late), **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. Next to it are Program, State, City and Task type, and **Clear filters**. Every selected condition must match. While a filter is on, a line under the row says "Showing N of M tasks".
 
 **Today**, **This week** and **This month** start today and show what is still to do, so a long overdue list never pushes the to-do list down. Earlier days are covered by **Overdue**. **Overdue** shows only open tasks past their due date; its button shows the count in red, so late work stays visible. **Custom** shows From and To boxes on the same line; pick each date from the calendar, both boundary dates are included, and a custom range shows exactly that range. A date range excludes tasks without a due date. Invalid dates and reversed ranges show an error. **Clear filters** restores the list.
 
