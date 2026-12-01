@@ -9,45 +9,36 @@ import { plural } from "@/lib/plural";
 // Launch check (Nov 30, Cecilia Ye): see lib/launch-check.ts. Shown under Day 1 on
 // Create a project and Edit project details, before anything is saved.
 
-const SHOWN_BUSY_WEEKS = 4;
-
 function othersText(week: LaunchCheck["weeks"][number]): string {
   return week.others.map((o) => `${o.label} ${o.count}`).join(", ");
 }
 
+function weekLine(w: LaunchCheck["weeks"][number]) {
+  return <>
+    <strong>{weekRange(w.start)}</strong> · {plural(w.total, "open task")}: this project {w.mine}
+    {w.others.length > 0 ? `, ${othersText(w)}` : ""}
+  </>;
+}
+
 export function LaunchCheckResult({ check, dayOne, before }: { check: LaunchCheck; dayOne: string; before?: LaunchCheck }) {
   if (check.weeks.length === 0 && check.alreadyOverdue === 0) return null;
-  const { busyWeeks, busiest } = check;
+  const { heaviest, busiest } = check;
   return (
     <section className="launch-check" aria-live="polite">
       <h4 className="form-subhead">Launch check</h4>
-      {before && (
+      {busiest && (
         <p className="small">
-          Busy weeks for this project: <strong>{before.busyWeeks.length} now</strong> → <strong>{busyWeeks.length} with Day 1 on {formatDate(dayOne)}</strong>.
+          With Day 1 on {formatDate(dayOne)}, the heaviest week has <strong>{plural(busiest.total, "open task")}</strong> across all projects
+          {before?.busiest && before.busiest.total !== busiest.total
+            ? <> ({before.busiest.total > busiest.total ? "down" : "up"} from {before.busiest.total} with the current Day 1)</>
+            : before?.busiest ? <> (the same as with the current Day 1)</> : null}.
         </p>
       )}
-      {busyWeeks.length > 0 ? (
-        <>
-          <p className="small">
-            With Day 1 on {formatDate(dayOne)}, this project lands in{" "}
-            <strong>{plural(busyWeeks.length, "busy week")}</strong> (weeks with {BUSY_WEEK_OPEN_TASKS} or more open tasks across all projects):
-          </p>
-          <ul className="launch-weeks">
-            {busyWeeks.slice(0, SHOWN_BUSY_WEEKS).map((w) => (
-              <li key={w.start}>
-                <strong>{weekRange(w.start)}</strong> · {plural(w.total, "open task")}: this project {w.mine}
-                {w.others.length > 0 ? `, ${othersText(w)}` : ""}
-              </li>
-            ))}
-          </ul>
-          {busyWeeks.length > SHOWN_BUSY_WEEKS && <p className="small muted">and {busyWeeks.length - SHOWN_BUSY_WEEKS} more (see Week by week).</p>}
-        </>
-      ) : busiest ? (
-        <p className="small">
-          With Day 1 on {formatDate(dayOne)}, no week reaches {BUSY_WEEK_OPEN_TASKS} open tasks. The most in one week is{" "}
-          {plural(busiest.total, "open task")} ({weekRange(busiest.start)}).
-        </p>
-      ) : null}
+      {heaviest.length > 0 && (
+        <ul className="launch-weeks">
+          {heaviest.map((w) => <li key={w.start} className={w.busy ? "launch-busy" : undefined}>{weekLine(w)}</li>)}
+        </ul>
+      )}
       {check.alreadyOverdue > 0 && (
         <p className="small launch-overdue">
           {plural(check.alreadyOverdue, "task")} would already be overdue: {check.alreadyOverdue === 1 ? "its" : "their"} due date would be before today.
@@ -56,6 +47,7 @@ export function LaunchCheckResult({ check, dayOne, before }: { check: LaunchChec
       {check.weeks.length > 0 && (
         <details className="launch-table">
           <summary>Week by week</summary>
+          <p className="small muted">Weeks with {BUSY_WEEK_OPEN_TASKS} or more open tasks are marked busy, as on the calendar.</p>
           <table>
             <thead><tr><th>Week</th><th>This project</th><th>Other projects</th><th>Total</th></tr></thead>
             <tbody>

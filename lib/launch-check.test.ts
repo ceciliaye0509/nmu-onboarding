@@ -23,7 +23,7 @@ test("launchCheck adds this project's tasks to the other projects' week by week"
     busy: true,
   });
   assert.deepEqual(check.weeks[1], { start: "2026-12-20", mine: 1, others: [], total: 1, busy: false });
-  assert.equal(check.busyWeeks.length, 1);
+  assert.deepEqual(check.heaviest.map((w) => w.start), ["2026-12-06", "2026-12-20"]);
   assert.equal(check.busiest?.start, "2026-12-06");
   assert.equal(check.alreadyOverdue, 0);
 });

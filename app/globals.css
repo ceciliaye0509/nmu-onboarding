@@ -1272,3 +1272,4 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
 .launch-table th, .launch-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: var(--text-sm); }
 .launch-table th { font-weight: 700; }
 .launch-row-busy td { font-weight: 700; color: var(--navy); }
+.launch-weeks .launch-busy::marker { color: var(--navy); }

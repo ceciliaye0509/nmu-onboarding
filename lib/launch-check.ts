@@ -1,8 +1,11 @@
 // Launch check (Nov 30, Cecilia Ye): while an Admin picks Day 1 (Create a project, or
 // Edit project details), show how the project's open tasks land on top of the other
-// active projects' open tasks, week by week, before anything is saved. It uses the
-// same weeks and the same "busy" number as the calendar (lib/month-calendar.ts), so
-// the form and the calendar always agree. Read-only; it suggests no dates itself
+// active projects' open tasks, week by week, before anything is saved. The headline is
+// the heaviest week: one NonYMCA project alone peaks at 22 tasks (the 22 steps due 112
+// days before Day 1), so a higher number means launches pile up, and it falls as Day 1
+// moves away from other launches. A count of busy weeks barely changed between dates,
+// because one project's tasks already fill many weeks. Weeks and the busy number are
+// the calendar's (lib/month-calendar.ts). Read-only; it suggests no dates itself
 // (timing suggestions are out of scope in CLAUDE.md).
 
 import { addDays, isIsoDate } from "./dates.ts";
@@ -20,8 +23,8 @@ export type LaunchWeek = {
 
 export type LaunchCheck = {
   weeks: LaunchWeek[]; // weeks from this week on in which this project has tasks, in date order
-  busyWeeks: LaunchWeek[];
-  busiest: LaunchWeek | null;
+  heaviest: LaunchWeek[]; // the 3 weeks with the most open tasks, most first
+  busiest: LaunchWeek | null; // heaviest[0]
   alreadyOverdue: number; // this project's tasks whose due date would be before today
 };
 
@@ -52,8 +55,8 @@ export function launchCheck(myDates: string[], others: OtherTask[], today: strin
     const total = mine + otherList.reduce((sum, o) => sum + o.count, 0);
     return { start, mine, others: otherList, total, busy: total >= BUSY_WEEK_OPEN_TASKS };
   });
-  const busiest = weeks.reduce<LaunchWeek | null>((best, w) => (!best || w.total > best.total ? w : best), null);
-  return { weeks, busyWeeks: weeks.filter((w) => w.busy), busiest, alreadyOverdue };
+  const heaviest = [...weeks].sort((a, b) => b.total - a.total || a.start.localeCompare(b.start)).slice(0, 3);
+  return { weeks, heaviest, busiest: heaviest[0] || null, alreadyOverdue };
 }
 
 /** "Dec 20–26" or "Dec 27 – Jan 2", for a week starting on `start`. */
