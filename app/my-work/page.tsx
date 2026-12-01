@@ -64,7 +64,6 @@ export default async function MyWorkPage({
   );
 
   const nextLaunch = launches[0];
-  const laterLaunches = launches.slice(1);
 
   // Each number opens its task group; a zero stays plain text, since there is nothing to open.
   const numbers = [
@@ -100,47 +99,24 @@ export default async function MyWorkPage({
             ))}
           </div>
         </div>
-        {nextLaunch && (
-          <Link href={`/projects/${nextLaunch.project.id}`} className="home-next" title={nextLaunch.project.name}>
-            <span className="eyebrow">Next launch</span>
-            <span className="home-next-name">{projectLabel(nextLaunch.project)}</span>
-            <span className="home-countdown">{nextLaunch.daysAway === 0 ? "Starts today" : nextLaunch.daysAway === 1 ? "Starts tomorrow" : `Starts in ${nextLaunch.daysAway} days`}</span>
-            <span className="muted small">{[nextLaunch.project.city && `${nextLaunch.project.city}, ${nextLaunch.project.state}`, `Day 1 ${formatDate(nextLaunch.project.startDate)}`].filter(Boolean).join(" · ")}</span>
-            <span className="progress" aria-label={`${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}% done`}>
-              <span style={{ width: `${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}%` }} />
-            </span>
-            <span className="small">{nextLaunch.done} of {plural(nextLaunch.total, "task")} done</span>
-          </Link>
-        )}
-      </section>
-
-
-      <section className="next-launches">
-        <h3>{nextLaunch ? "Launches after that" : "Next launches"}</h3>
-        {laterLaunches.length ? (
-          <div className="template-table-wrap">
-            <table>
-              <thead>
-                <tr><th>Project</th><th>Day 1</th><th>Progress</th></tr>
-              </thead>
-              <tbody>
-                {laterLaunches.map(({ project, daysAway, done: doneCount, total }) => (
-                  <tr key={project.id}>
-                    <td><Link href={`/projects/${project.id}`} title={project.name}>{projectLabel(project)}</Link>{project.city && <span className="muted small"> · {project.city}, {project.state}</span>}</td>
-                    <td>
-                      {formatDate(project.startDate)}{" "}
-                      <span className="muted small">{daysAway === 0 ? "today" : `in ${plural(daysAway, "day")}`}</span>
-                    </td>
-                    <td>{doneCount} of {plural(total, "task")} done</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="muted small">{nextLaunch ? "No other project has a Day 1 coming up." : "No project has a Day 1 coming up."}</p>
-        )}
-        {canOpenProjectsPage(viewer) && <p className="small"><Link href="/projects">See all projects</Link></p>}
+        <div className="home-next-col">
+          {nextLaunch ? (
+            <Link href={`/projects/${nextLaunch.project.id}`} className="home-next" title={nextLaunch.project.name}>
+              <span className="eyebrow">Next launch</span>
+              <span className="home-next-name">{projectLabel(nextLaunch.project)}</span>
+              <span className="home-countdown">{nextLaunch.daysAway === 0 ? "Starts today" : nextLaunch.daysAway === 1 ? "Starts tomorrow" : `Starts in ${nextLaunch.daysAway} days`}</span>
+              <span className="muted small">{[nextLaunch.project.city && `${nextLaunch.project.city}, ${nextLaunch.project.state}`, `Day 1 ${formatDate(nextLaunch.project.startDate)}`].filter(Boolean).join(" · ")}</span>
+              <span className="progress" aria-label={`${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}% done`}>
+                <span style={{ width: `${nextLaunch.total ? Math.round((nextLaunch.done / nextLaunch.total) * 100) : 0}%` }} />
+              </span>
+              <span className="small">{nextLaunch.done} of {plural(nextLaunch.total, "task")} done</span>
+            </Link>
+          ) : (
+            <p className="home-next muted small"><span className="eyebrow">Next launch</span>No project has a Day 1 coming up.</p>
+          )}
+          {/* The other launches are on the Projects page (Nov 30, Cecilia Ye: the table here repeated it). */}
+          {canOpenProjectsPage(viewer) && <p className="small home-all-projects"><Link href="/projects">See all projects</Link></p>}
+        </div>
       </section>
 
       <FilteredTasks key={`${viewer.id}:${openGroup || ""}`} tasks={mine} today={data.today} showCompleted={showDone} openGroup={openGroup} />

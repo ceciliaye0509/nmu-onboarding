@@ -994,7 +994,6 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 .summary-link::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
 .summary-link:focus-visible { outline: none; }
 .summary-link:focus-visible::after { outline: 2px solid var(--navy); outline-offset: 2px; }
-.next-launches table { max-width: 760px; }
 
 /* Undo in the "Marked as done." pop-up: a white outline button on the navy pop-up. */
 .toast-undo { display: inline; margin-left: 4px; }
@@ -1084,12 +1083,14 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
 .home-summary { margin: 0 0 6px; font-size: var(--text-base); color: var(--ink); }
 .home-hero .summary { margin: 16px 0 0; }
 .home-hero .summary div { min-width: 130px; }
+.home-next-col { display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.home-all-projects { margin: 6px 0 0; padding: 0 16px; }
 .home-next {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin: 0;
   padding: 14px 16px;
-  border-left: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
   border-radius: 0 6px 6px 0;
@@ -1102,7 +1103,8 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
 .home-next .progress span { display: block; height: 100%; background: var(--sky); border-radius: inherit; }
 @media (max-width: 720px) {
   .home-hero { grid-template-columns: 1fr; }
-  .home-next { border-left: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; }
+  .home-next-col { border-left: 0; border-top: 1px solid var(--line); }
+  .home-next, .home-all-projects { padding-left: 0; padding-right: 0; }
 }
 
 /* ---- Task filters as one quiet toolbar (Nov 30, Cecilia Ye: the boxed panel of
