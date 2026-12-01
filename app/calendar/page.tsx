@@ -1,3 +1,4 @@
+import { projectLabel } from "@/lib/project-label";
 import Link from "next/link";
 
 import { canViewTask, getViewer, isAssigned } from "@/lib/access";
@@ -68,11 +69,11 @@ export default async function CalendarPage({
       <Link
         href={`/tasks/${task.id}`}
         className={`cal-task badge-${task.status}`}
-        title={`${task.name}\n${task.projectName} · ${assignedToLabel(task)} · ${statusLabel(task, data.today)}`}
+        title={`${task.name}\n${projectLabel(task)} · ${assignedToLabel(task)} · ${statusLabel(task, data.today)}`}
       >
         {task.status === "done" && <span aria-hidden="true">✓ </span>}
         {task.name}
-        <span className="cal-sr"> ({statusLabel(task, data.today)}, {task.projectName})</span>
+        <span className="cal-sr"> ({statusLabel(task, data.today)}, {projectLabel(task)})</span>
       </Link>
     </li>
   );

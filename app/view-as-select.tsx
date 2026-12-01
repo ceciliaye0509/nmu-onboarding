@@ -33,9 +33,10 @@ export default function ViewAsSelect({
         title={current ? `Shown as ${current.userName}` : undefined}
       >
         <option value="">Choose a job title…</option>
-        {options.map((o) => (
-          <option key={o.roleId} value={o.userId} disabled={!o.userId}>
-            {o.roleName} ({o.userId ? o.userType || "no access set" : "no active user"})
+        {/* A job title that no active person holds cannot be viewed, so it is left out (Nov 30, Cecilia Ye). */}
+        {options.filter((o) => o.userId).map((o) => (
+          <option key={o.roleId} value={o.userId}>
+            {o.roleName} ({o.userType || "no access set"})
           </option>
         ))}
       </select>

@@ -28,7 +28,7 @@ After **Mark as done** on a task page, the pop-up "Marked as done." has an **Und
 
 ## Filter tasks
 
-Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match.
+Use the filters on **My work**, in **Projects → All tasks — everyone, every project**, or on a project details page. The first row chooses the due date: **All dates**, **Overdue**, **Today**, **This week** (today to Sunday), **This month** (today to the end of the month) or **Custom**. The second row has Program, State, City and Task type, and **Clear filters**. Every selected condition must match. The "N of M tasks match" line shows only while a filter is on.
 
 **Today**, **This week** and **This month** start today and show what is still to do, so a long overdue list never pushes the to-do list down. Earlier days are covered by **Overdue**. **Overdue** shows only open tasks past their due date; its button shows the count in red, so late work stays visible. **Custom** shows From and To boxes on the same line; pick each date from the calendar, both boundary dates are included, and a custom range shows exactly that range. A date range excludes tasks without a due date. Invalid dates and reversed ranges show an error. **Clear filters** restores the list.
 
@@ -50,7 +50,7 @@ Make changes through the app. Users, roles, templates, steps and sites changed i
 
 ## Change Day 1
 
-When a program's start date moves, an Admin opens the project and changes **Day 1** in the **Project details** form at the top (the location is edited in the same form), then clicks **Save changes**. Before saving, the form shows how many open tasks will move and by how many days.
+When a program's start date moves, an Admin opens the project, clicks **Edit project details** under the project facts, changes **Day 1** (the location is edited in the same form), then clicks **Save changes**. Before saving, the form shows how many open tasks will move and by how many days.
 
 - Every **open** task's due date moves by the same number of days as Day 1. A due date an Admin changed by hand keeps its adjustment (for example, it stays 4 days earlier than the template date).
 - **Completed** tasks keep their dates.

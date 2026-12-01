@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { projectLabel } from "@/lib/project-label";
 import { canCreateTaskForOwner, canOpenProjectsPage, canViewProject, getViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { dueDateFrom, formatDate, isIsoDate } from "@/lib/dates";
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   try {
     const data = await loadAppData();
-    return { title: data.projects.find((p) => p.id === id)?.name || "Project" };
+    const project = data.projects.find((p) => p.id === id);
+    return { title: project ? projectLabel(project) : "Project" };
   } catch {
     return { title: "Project" };
   }
@@ -64,7 +66,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
     <Breadcrumbs items={[canOpenProjectsPage(viewer) ? { label: "Projects", href: "/projects" } : { label: "My work", href: "/my-work" }]} />
-    <h2 className="title-name">{project.name}</h2>
+    <h2 className="title-name">{projectLabel(project)}</h2>
+    <p className="muted title-sub">{[project.city && project.state ? `${project.city}, ${project.state}` : "", project.startDate ? `Day 1 ${formatDate(project.startDate)}` : ""].filter(Boolean).join(" · ")}</p>
     {saved === "details" && <Toast>
       {loc === "1" ? "Location updated. " : ""}
       {shift ? `Day 1 changed: ${plural(Number(moved) || 0, "open task")} moved ${describeShift(Number(shift) || 0)}; ${plural(Number(kept) || 0, "completed task")} kept ${Number(kept) === 1 ? "its date" : "their dates"}.` : ""}
@@ -73,19 +76,17 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     {saved === "tasks-added" && <Toast>Added {plural(Number(added) || 0, "task")}.{Number(skipped) > 0 ? ` ${Number(skipped)} already in this project were skipped.` : ""}</Toast>}
     {saved === "task-added" && <Toast>Task added to this project. The template was kept.</Toast>}
     {saved === "task-deleted" && <Toast>Task deleted. The template and the other tasks were kept.</Toast>}
-    {/* Project details (Nov 17): Admins edit location and Day 1 in one form; everyone else reads them. */}
+    {/* Project details (Nov 17): Admins edit location and Day 1 in one form; everyone else reads them.
+        Nov 30 (Cecilia Ye): the venue is the title and "City, ST · Day 1" sits under it, so the table keeps
+        only template, status and progress; Admins open the form with Edit project details, so it no
+        longer fills half the screen before the task list. */}
     <table className="facts"><tbody>
       <tr><th>Template</th><td>{project.templateName || "—"}</td></tr>
-      {!editDetails && <>
-        <tr><th>Day 1</th><td>{formatDate(project.startDate)}</td></tr>
-        <tr><th>Program</th><td>{project.program || "Not set"}</td></tr>
-        <tr><th>State / City</th><td>{project.state || "Not set"} / {project.city || "Not set"}</td></tr>
-      </>}
       <tr><th>Status</th><td>{project.status}</td></tr>
       <tr><th>Progress</th><td>{done} of {tasks.length} tasks done</td></tr>
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
-    {editDetails && <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} />}
+    {editDetails && <ActionPanels key={`details:${project.startDate}:${project.program}:${project.city}:${project.state}`} panels={[{ key: "details", label: "Edit project details", node: <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} /> }]} />}
     {viewer.userType === "Admin" && !managementOpen() && <p className="notice">Editing a project is available in local development until secure sign-in is added.</p>}
 
     <h3>Project tasks</h3>

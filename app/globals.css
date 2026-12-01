@@ -527,7 +527,12 @@ table.facts th {
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 select,
 textarea {
-  font: inherit;
+  /* Not "font: inherit": a field inside a bold or small label used to take that
+     label's size and weight, so fields looked different on every page (Nov 30). */
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--ink);
   background: var(--white);
   padding: 7px 10px;
@@ -792,7 +797,7 @@ tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .users-table tr.edit-row > td { background: #fff; padding: 20px 24px; border-bottom: 2px solid var(--sky); }
 .user-form { display: flex; flex-direction: column; gap: 18px; max-width: 960px; }
 .user-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.user-form-row label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; color: var(--navy); }
+.user-form-row label { display: flex; flex-direction: column; gap: 6px; }
 .user-form-row input, .user-form-row select { width: 100%; font-weight: 400; color: var(--ink); }
 .checkbox-group { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .checkbox-group legend { font-weight: 700; color: var(--navy); padding: 0 6px; }
@@ -867,7 +872,7 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 .cal-switch a[aria-current] { background: var(--navy); color: var(--white); }
 .cal-month-nav { display: flex; align-items: center; gap: 8px; }
 .cal-month-nav .button-small { min-width: 2.5rem; text-align: center; }
-.cal-month { margin: 0; min-width: 10.5rem; text-align: center; font-size: var(--text-lg); text-transform: none; letter-spacing: 0; }
+.cal-month { margin: 0; min-width: 10.5rem; text-align: center; font-size: var(--text-lg); text-transform: uppercase; letter-spacing: 0.03em; } /* like page titles (Nov 30) */
 .cal-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 10px; font-size: var(--text-sm); color: var(--muted); }
 .cal-legend { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 
@@ -918,7 +923,7 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 /* Task templates: "Create a new template" dropdown and Start button on one line (Nov 29). */
 .template-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0; }
-.template-start label { font-weight: 700; }
+.template-start label { font-size: var(--text-sm); font-weight: 700; }
 .template-start select { width: auto; max-width: 100%; }
 
 
@@ -993,3 +998,55 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 
 /* ---- Small animations (Cecilia) ---- */
+/* Every animation shows that something changed (opened, moved, pressed), takes
+   150–250 ms and never runs on page load. The reduced-motion rule near the top of
+   this file turns them all off for people who ask their computer for less motion. */
+
+/* Something just opened: a task group or a template step. */
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.reveal { animation: reveal var(--motion) var(--ease-out); }
+
+/* Show / Hide buttons carry a small chevron that turns when the section opens. */
+.task-done-toggle[aria-expanded]::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--motion) var(--ease-out);
+}
+.task-done-toggle[aria-expanded="true"]::after { transform: translateY(1px) rotate(-135deg); }
+
+/* A template step that was just moved flashes light blue once. */
+@keyframes moved-flash { from { background: var(--sky-light); } to { background: transparent; } }
+.template-step-list > li.just-moved { animation: moved-flash 900ms var(--ease-out); }
+
+/* Buttons press down slightly. */
+button, a.button-primary, a.button-secondary, a.button-danger { transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out, color var(--motion-fast) ease-out, transform 100ms ease-out; }
+button:active:not(:disabled), a.button-primary:active, a.button-secondary:active, a.button-danger:active { transform: translateY(1px) scale(0.98); }
+
+/* The Admin menu fades in. */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.nav-menu-list { animation: menu-in var(--motion-fast) var(--ease-out); }
+
+/* Progress bars slide to a new width when progress changes (not on load: a bar
+   that is first drawn has nothing to slide from). */
+.progress div { transition: width var(--motion) var(--ease-out); }
+
+/* Rows and summary numbers that open something answer the pointer. */
+.summary-link { transition: background-color var(--motion-fast) ease-out; }
+
+/* Project page: city and Day 1 under the venue name. */
+.title-sub { margin: 0 0 12px; }
+
+/* One look for form labels (Nov 30, Cecilia Ye): a label that holds a text field,
+   date, select or text box is 13 px bold, whatever page it is on. Tick-box labels
+   stay plain body text. */
+main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), > select, > textarea) {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink);
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { projectLabel } from "@/lib/project-label";
 
 import type { Task } from "@/lib/airtable/load-app-data";
 import { daysBetween, formatDate } from "@/lib/dates";
@@ -67,7 +68,7 @@ export default function TaskTable({
             <td>
               <Link href={`/tasks/${task.id}`}>{task.name}</Link>
             </td>
-            {showProject && <td>{task.projectId ? <Link href={`/projects/${task.projectId}`}>{task.projectName}</Link> : task.projectName}</td>}
+            {showProject && <td>{task.projectId ? <Link href={`/projects/${task.projectId}`} title={task.projectName}>{projectLabel(task)}</Link> : projectLabel(task)}</td>}
             <td>{assignedToLabel(task)}</td>
             <td>{task.category || "Uncategorized"}</td>
             <td className="col-date">{formatDate(task.dueDate)}</td>
