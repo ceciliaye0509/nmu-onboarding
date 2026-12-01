@@ -1273,3 +1273,9 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
 .launch-table th { font-weight: 700; }
 .launch-row-busy td { font-weight: 700; color: var(--navy); }
 .launch-weeks .launch-busy::marker { color: var(--navy); }
+
+/* ---- Notes from other launches (Nov 30, Cecilia Ye) ---- */
+.past-notes > ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; max-width: 760px; }
+.past-notes-project { margin: 0 0 4px; font-weight: 700; }
+.past-notes blockquote { margin: 0 0 6px; padding: 8px 12px; border-left: 3px solid var(--sky); background: var(--white); border-radius: 0 6px 6px 0; }
+.past-notes blockquote footer { margin-top: 4px; }

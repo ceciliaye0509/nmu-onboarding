@@ -80,3 +80,7 @@ Saving a changed step creates a separate Step record instead of editing a histor
 The app stages changed steps and dependencies before publishing the ordered Template.Steps links in one update. If staging fails, the current template remains published; some unused staged records may remain in Airtable. A stale editor is asked to reload if another app save changed the template before publication.
 
 Use `npm test` for the in-memory behavior checks. Browser save checks should use isolated fixture data rather than editing existing team projects for testing.
+
+## Notes from other launches
+
+A task page shows **Notes from other launches** when people wrote notes on the same template step in another project, for example "Pool manager needs 3 weeks' notice". Only notes people typed are shown, not lines such as "Marked task as done." Write down what you learn on a task with **Add note**: the next launch's task page will show it.
