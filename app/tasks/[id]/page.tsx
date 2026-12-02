@@ -137,6 +137,10 @@ export default async function TaskPage({
           </form>
         )}
       </div>
+      {/* Dec 1 (Cecilia Ye): people who may only read this task are told why there are no buttons. */}
+      {!mayUpdate && !mayNote && !mayManage && (
+        <p className="muted small read-only-note">You can view this task. The people it is assigned to, the leaders who manage them and Admins can change it.</p>
+      )}
 
       {mayManage && managementOpen() ? (
         <TaskFactsEditor
