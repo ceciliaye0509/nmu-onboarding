@@ -172,7 +172,7 @@ Out of scope for now: partner or family logins, family registration, text messag
 
 - Match NMU's own website (nomoreunder.org) so the app feels familiar to staff. Decided Nov 4 by Team 5, on the instructor's suggestion.
   - Colors: navy `#2C3185` for headings, links and primary buttons; sky blue `#3EBFEF` for accents (header line, progress, hover); text `#181D26`; light blue-gray backgrounds. The tokens are in `app/globals.css`.
-  - Fonts: Montserrat for headings, navigation and buttons (uppercase, letter-spaced); Lato for body text. Both are loaded with `next/font/google`.
+  - Fonts: Montserrat for headings, navigation and buttons (uppercase, letter-spaced); Lato for body text. The font files are in `app/fonts` (latin subset from Fontsource, SIL Open Font License) and loaded with `next/font/local`; until Dec 2 they were downloaded with `next/font/google`, which broke the production build of PR #42 twice (Dec 2, Cecilia Ye).
   - Buttons are rounded "pill" buttons, like the NMU site.
   - Use red only for overdue tasks, and green (`#2E7D5B`) only for completed tasks (Nov 17, Cecilia Ye). Due soon stays sky blue; open work stays navy.
   - The one other use of red is the outline of a button that deletes something for good (`button-danger`, Nov 22, Cecilia Ye).

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lato, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,16 +11,26 @@ import ViewAsSelect from "./view-as-select";
 import "./globals.css";
 
 // The same fonts as nomoreunder.org: Montserrat for headings, Lato for text.
-// next/font downloads them at build time and serves them from our own site.
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+// The font files live in app/fonts (latin subset from Fontsource, SIL Open Font License,
+// see the -OFL.txt files there), so the build does not download them from Google Fonts.
+// Dec 2 (Cecilia Ye): the production build of PR #42 failed twice inside next/font/google
+// ("Cannot read properties of null"), although the same code had built as a preview.
+const montserrat = localFont({
+  src: [
+    { path: "./fonts/montserrat-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/montserrat-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/montserrat-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
   variable: "--font-montserrat",
+  display: "swap",
 });
-const lato = Lato({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const lato = localFont({
+  src: [
+    { path: "./fonts/lato-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/lato-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-lato",
+  display: "swap",
 });
 
 // Each page sets its own title, shown as "My work – NMU Onboarding" in the browser tab.
