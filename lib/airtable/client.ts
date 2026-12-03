@@ -2,7 +2,7 @@ import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { cache } from "react";
 
-import { TABLES } from "./ids";
+import { FIELDS, TABLES } from "./ids";
 
 export type AirtableRecord = {
   id: string;
@@ -30,23 +30,26 @@ function sleep(ms: number): Promise<void> {
 
 export async function listAllRecords(
   tableId: string,
+  fields?: readonly string[], // only these field ids (smaller answers); all fields when left out
 ): Promise<AirtableRecord[]> {
   const apiKey = requireEnv("AIRTABLE_API_KEY");
   const baseId = requireEnv("AIRTABLE_BASE_ID");
   const records: AirtableRecord[] = [];
   let offset: string | undefined;
-  let first = true;
+  let lastStart = 0;
 
   do {
-    if (!first) {
-      // Airtable allows about 5 requests per second per base.
-      await sleep(220);
-    }
-    first = false;
+    // Airtable allows about 5 requests per second per base. Requests start at
+    // least 210 ms apart; a page of 100 records usually takes longer than that
+    // to arrive, so this rarely waits (it used to wait 220 ms after every page).
+    const wait = lastStart + 210 - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastStart = Date.now();
 
     const url = new URL(`https://api.airtable.com/v0/${baseId}/${tableId}`);
     url.searchParams.set("pageSize", "100");
     url.searchParams.set("returnFieldsByFieldId", "true");
+    for (const field of fields || []) url.searchParams.append("fields[]", field);
     if (offset) {
       url.searchParams.set("offset", offset);
     }
@@ -248,15 +251,36 @@ const cachedReferenceRecords = unstable_cache(
   { revalidate: REFERENCE_SECONDS, tags: [REFERENCE_TAG] },
 );
 
-/** Clears the kept copies when a write touches Users, Roles, Templates, Steps, Site or Region. */
+// Page speed, part 2 (Dec 3, Cecilia Ye): with 514 tasks, reading Work took six
+// requests on every page. Pages now keep the tasks for up to 30 seconds and read
+// only the Work fields the app uses (FIELDS.work). Every write through the app
+// (createRecords, updateRecord, updateRecords, deleteRecords, uploadAttachment)
+// clears the kept tasks at once, so a change made in the app shows on the next
+// page. A change typed directly into Airtable can take up to 30 seconds to show.
+// Permission checks and writes still read Airtable directly. Projects (Session)
+// are still read fresh.
+const WORK_TAG = "airtable-work";
+const WORK_SECONDS = 30;
+const WORK_FIELDS: readonly string[] = Object.values(FIELDS.work);
+
+const cachedWorkRecords = unstable_cache(
+  async () => listAllRecords(TABLES.work, WORK_FIELDS),
+  ["airtable-work-v1", process.env.AIRTABLE_BASE_ID || ""],
+  { revalidate: WORK_SECONDS, tags: [WORK_TAG] },
+);
+
+/** Clears the kept copies when a write touches a kept table. */
 function forgetReferenceTables(tableId: string): void {
   if (REFERENCE_TABLES.has(tableId)) revalidateTag(REFERENCE_TAG);
+  if (tableId === TABLES.work) revalidateTag(WORK_TAG);
 }
 
 // For pages. Writes and permission checks call the uncached functions above,
 // so they always see the latest Airtable data.
 export const listPageRecords = cache((tableId: string): Promise<AirtableRecord[]> =>
-  REFERENCE_TABLES.has(tableId) ? cachedReferenceRecords(tableId) : listAllRecords(tableId));
+  REFERENCE_TABLES.has(tableId) ? cachedReferenceRecords(tableId)
+    : tableId === TABLES.work ? cachedWorkRecords()
+    : listAllRecords(tableId));
 
 /** Batch updates, at most 10 per request. Callers authorize their target records first. */
 async function updateRecordsNow(tableId: string, records: AirtableRecord[]): Promise<void> {
@@ -299,6 +323,7 @@ export async function uploadAttachment(
     const detail = await response.text();
     throw new Error(`Airtable upload returned ${response.status}: ${detail.slice(0, 300)}`);
   }
+  revalidateTag(WORK_TAG); // the task's files changed: pages must not show the kept copy
 }
 
 /** Permanently deletes records, at most 10 per request. Callers authorize and confirm first. */

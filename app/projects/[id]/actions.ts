@@ -14,7 +14,7 @@ import { chooseDueDate, todayPacific } from "@/lib/dates";
 import { plural } from "@/lib/plural";
 import { planDayOneMove, type DayOneChange } from "@/lib/day-one";
 import { dropExistingNames, validateExtraTask, validateExtraTasks } from "@/lib/project-tasks";
-import { loadAppData } from "@/lib/airtable/load-app-data";
+import { loadAppData, loadAppDataFresh } from "@/lib/airtable/load-app-data";
 import { stageTemplateSteps, validateTemplate } from "@/lib/templates/rules";
 import { tasksToTemplateSteps, templateRoleIds } from "@/lib/templates/from-project";
 import { confirmationMatches, sharedTaskCount } from "@/lib/project-deletion";
@@ -145,7 +145,7 @@ export async function saveProjectAsTemplate(_previous: SaveTemplateState, form: 
     if (viewer.userType !== "Admin") throw new Error("Only an Admin can save a template.");
     const name = String(form.get("name") || "").trim();
     if (!name) throw new Error("Give the template a name.");
-    const data = await loadAppData();
+    const data = await loadAppDataFresh(); // a save reads Airtable directly, never the kept copy pages use
     const project = data.projects.find(p => p.id === projectId);
     if (!project) throw new Error("This project was not found.");
     const templates = await listAllRecords(TABLES.templates);
@@ -189,7 +189,7 @@ export async function addProjectTasks(_previous: AddTaskState, form: FormData): 
     const useStepRoles = form.get("assignMode") === "step" && viewer.userType === "Admin";
     const drafts = validateExtraTasks(raw as { name: string; dueDate: string; category: string; roleIds?: string[] }[],
       useStepRoles ? "step" : { ownerIds: form.getAll("ownerIds").map(String), roleIds: form.getAll("roleIds").map(String) });
-    const data = await loadAppData();
+    const data = await loadAppDataFresh(); // fresh, so a step added a moment ago is not added twice
     const roleExists = (id: string) => data.roles.some(role => role.id === id);
     for (const draft of useStepRoles ? drafts : drafts.slice(0, 1)) await checkNewAssignment(context, projectId, draft.ownerIds, draft.roleIds, roleExists);
     const existing = data.tasks.filter(t => t.projectId === projectId).map(t => t.name);
