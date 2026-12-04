@@ -1282,3 +1282,6 @@ main label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hid
 .assign-mode { display: grid; gap: 6px; margin: 4px 0 8px; }
 .assign-mode label { display: flex; align-items: center; gap: 6px; font-weight: 400; }
 .read-only-note { margin: -4px 0 12px; }
+.launch-headline { margin: 2px 0; font-size: var(--text-base); }
+.launch-headline strong { font-size: var(--text-lg); color: var(--navy); }
+.launch-change { font-weight: 700; color: var(--navy); }

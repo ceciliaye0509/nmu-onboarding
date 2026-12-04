@@ -1,67 +1,49 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { dueDateFrom, formatDate, isIsoDate } from "@/lib/dates";
+import { dueDateFrom, isIsoDate } from "@/lib/dates";
 import { launchCheck, weekRange, type LaunchCheck, type OtherTask } from "@/lib/launch-check";
-import { BUSY_WEEK_OPEN_TASKS } from "@/lib/month-calendar";
 import { plural } from "@/lib/plural";
 
 // Launch check (Nov 30, Cecilia Ye): see lib/launch-check.ts. Shown under Day 1 on
 // Create a project and Edit project details, before anything is saved.
 
-function othersText(week: LaunchCheck["weeks"][number]): string {
-  return week.others.map((o) => `${o.label} ${o.count}`).join(", ");
+// Dec 3 (Cecilia Ye, TA feedback): the check is one number and one line. The list of
+// the three heaviest weeks and the Week by week table were too much to read.
+
+/** "Seattle University", "Seattle University and 2 other projects", or "" when none. */
+function overlapText(week: LaunchCheck["weeks"][number]): string {
+  if (week.others.length === 0) return "";
+  const [first, ...rest] = week.others; // most tasks first
+  return rest.length === 0 ? first.label : `${first.label} and ${plural(rest.length, "other project")}`;
 }
 
-function weekLine(w: LaunchCheck["weeks"][number]) {
-  return <>
-    <strong>{weekRange(w.start)}</strong> · {plural(w.total, "open task")}: this project {w.mine}
-    {w.others.length > 0 ? `, ${othersText(w)}` : ""}
-  </>;
+/** "14 more than now", "3 fewer than now" or "same as now". */
+function changeText(now: number, then: number): string {
+  if (then === now) return "same as now";
+  return then > now ? `${then - now} more than now` : `${now - then} fewer than now`;
 }
 
-export function LaunchCheckResult({ check, dayOne, before }: { check: LaunchCheck; dayOne: string; before?: LaunchCheck }) {
-  if (check.weeks.length === 0 && check.alreadyOverdue === 0) return null;
-  const { heaviest, busiest } = check;
+export function LaunchCheckResult({ check, before }: { check: LaunchCheck; dayOne: string; before?: LaunchCheck }) {
+  const { busiest } = check;
+  if (!busiest && check.alreadyOverdue === 0) return null;
+  const overlap = busiest ? overlapText(busiest) : "";
   return (
     <section className="launch-check" aria-live="polite">
       <h4 className="form-subhead">Launch check</h4>
       {busiest && (
-        <p className="small">
-          With Day 1 on {formatDate(dayOne)}, the heaviest week has <strong>{plural(busiest.total, "open task")}</strong> across all projects
-          {before?.busiest && before.busiest.total !== busiest.total
-            ? <> ({before.busiest.total > busiest.total ? "down" : "up"} from {before.busiest.total} with the current Day 1)</>
-            : before?.busiest ? <> (the same as with the current Day 1)</> : null}.
-        </p>
-      )}
-      {heaviest.length > 0 && (
-        <ul className="launch-weeks">
-          {heaviest.map((w) => <li key={w.start} className={w.busy ? "launch-busy" : undefined}>{weekLine(w)}</li>)}
-        </ul>
+        <>
+          <p className="launch-headline">
+            Busiest week: <strong>{plural(busiest.total, "task")}</strong>
+            {before?.busiest && <span className="launch-change"> · {changeText(before.busiest.total, busiest.total)}</span>}
+          </p>
+          <p className="small muted">
+            {weekRange(busiest.start)}{overlap ? `, overlaps with ${overlap}` : ", this project only"}
+          </p>
+        </>
       )}
       {check.alreadyOverdue > 0 && (
-        <p className="small launch-overdue">
-          {plural(check.alreadyOverdue, "task")} would already be overdue: {check.alreadyOverdue === 1 ? "its" : "their"} due date would be before today.
-        </p>
-      )}
-      {check.weeks.length > 0 && (
-        <details className="launch-table">
-          <summary>Week by week</summary>
-          <p className="small muted">Weeks with {BUSY_WEEK_OPEN_TASKS} or more open tasks are marked busy, as on the calendar.</p>
-          <table>
-            <thead><tr><th>Week</th><th>This project</th><th>Other projects</th><th>Total</th></tr></thead>
-            <tbody>
-              {check.weeks.map((w) => (
-                <tr key={w.start} className={w.busy ? "launch-row-busy" : undefined}>
-                  <td>{weekRange(w.start)}</td>
-                  <td>{w.mine}</td>
-                  <td>{w.others.length ? othersText(w) : "—"}</td>
-                  <td>{w.total}{w.busy ? " · busy" : ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
+        <p className="small launch-overdue">{plural(check.alreadyOverdue, "task")} would already be overdue.</p>
       )}
     </section>
   );
