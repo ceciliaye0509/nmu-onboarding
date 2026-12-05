@@ -63,7 +63,7 @@ Permissions are checked on the server for every page and every save. Hiding a bu
 
 For NMU, on NMU's own accounts. It takes about an hour. You need a computer with a web browser; you do not need to install anything or write code. Write each secret straight into the place it belongs (Netlify or a password manager) and never send it by email or chat.
 
-TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 7. TODO (Bonnie): follow these steps from nothing on Dec 9 and report anything unclear.
+TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 7. TODO (Yurun): follow these steps from nothing on Dec 9 and report anything unclear.
 
 1. **Create the accounts** if NMU does not have them yet. The [sponsor handoff](docs/sponsor-handoff.md) says who should own each one:
    - GitHub
@@ -108,7 +108,7 @@ TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 7. TODO (Bonnie): 
    3. Redeploy: **Deploys → Trigger deploy**.
    4. Open **Admin → Calendar sync** and choose **Sync calendars now**.
 
-If Netlify says **Build failed: unrecognized Git contributor**, the newest commit was made by someone who is not linked to your Netlify team (the free plan builds a private repository for one Git contributor only). Link your GitHub account under Netlify → Team settings → Members → Git contributors, then make one small commit yourself (for example, edit this README on GitHub) so the newest commit is yours. TODO (Bonnie): confirm this in the Dec 9 deployment test.
+If Netlify says **Build failed: unrecognized Git contributor**, the newest commit was made by someone who is not linked to your Netlify team (the free plan builds a private repository for one Git contributor only). Link your GitHub account under Netlify → Team settings → Members → Git contributors, then make one small commit yourself (for example, edit this README on GitHub) so the newest commit is yours. TODO (Yurun): confirm this in the Dec 9 deployment test.
 
 If something fails, the [troubleshooting table in Google sign-in setup](docs/google-sign-in-setup.md#7-if-sign-in-does-not-work) covers the usual sign-in errors. A page that says it cannot load data usually means a wrong `AIRTABLE_API_KEY` or `AIRTABLE_BASE_ID`.
 

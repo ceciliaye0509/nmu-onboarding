@@ -2,14 +2,14 @@
 
 How to try NMU Onboarding as each type of user. All data on the test site is fictional.
 
-> TODO (Yurun): fill in the test accounts and check every step on the test site after sign-in is merged.
+> TODO (Bonnie): fill in the test accounts and check every step on the test site after sign-in is merged.
 
 - **Test site:** https://nmu-onboarding.netlify.app
 - **Code:** https://github.com/ceciliaye0509/nmu-onboarding (private; ask Cecilia for access). TODO (Cecilia): the new address after the transfer to NMU.
 
 ## Signing in
 
-The site uses Google sign-in. Use one of the test Google accounts below; never your own personal account. TODO (Yurun): create shared test Google accounts, add them to the test base's Users table and to the Google sign-in **Test users** list, and send the passwords to graders privately, never in this document.
+The site uses Google sign-in. Use one of the test Google accounts below; never your own personal account. TODO (Bonnie): create shared test Google accounts, add them to the test base's Users table and to the Google sign-in **Test users** list, and send the passwords to graders privately, never in this document.
 
 | Access | Job title | Test account | What it is for |
 |---|---|---|---|
