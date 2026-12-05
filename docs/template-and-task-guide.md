@@ -2,7 +2,7 @@
 
 ## Manage a template
 
-Choose an Admin role (Program Manager or Program Assistant) in the temporary **Viewing as** menu, then open **Admin → Templates** in the top menu.
+Sign in with a Google account whose Users row has Admin access (for example the Program Manager or Program Assistant), then open **Admin → Task templates** in the top menu.
 
 1. Select **Edit template** in the list, or choose Blank template or a copy under **Create a new template** and select **Start**.
 2. Use **Add step** to add tasks. Select a step's title to expand its fields.
@@ -16,7 +16,7 @@ Inactive templates remain available for reference but cannot be chosen for new p
 
 Changing a template's steps affects future projects. Existing project tasks keep their names, instructions, due dates, assignments, status, notes and links. Renaming the template updates its displayed name on old projects; it does not rename those projects.
 
-Template saving is available only in local development until secure sign-in replaces the demo user selector. Staff and Leadership cannot manage templates. The server checks the active Admin again on every save.
+Only Admins can manage templates; Staff and Leadership cannot. The server checks the signed-in Admin again on every save.
 
 ## My work home page
 
@@ -57,7 +57,7 @@ When a program's start date moves, an Admin opens the project, clicks **Edit pro
 - If another project already has the same location, profile and new Day 1, nothing is changed.
 - If Airtable stops partway, the task dates already changed are put back and Day 1 is not changed, so the Admin can simply try again.
 
-Local development only until secure sign-in is added.
+Only a signed-in Admin can do this.
 
 ## Who manages whom (staff teams) and task editing
 
@@ -71,7 +71,7 @@ Leadership can fully edit a task if an active Staff member they manage is assign
 
 Task detail changes apply to one Work record. Blank date or type fields preserve their existing values. Assignments stay as they are unless **Replace current assignments** is checked and new owners selected. Replacement explicitly replaces people, roles and user types with those owners. Admin can select any active user; Leadership can select managed Staff only. Completion/reopen events are appended to task history, so reopening preserves the earlier history.
 
-Team changes, extra-task creation and task-detail edits are available only in local development until secure sign-in exists. Every server mutation rechecks current active users, task assignments and team membership, including when a browser form is stale.
+Team changes, extra-task creation and task-detail edits need a signed-in person with that permission. Every server mutation rechecks current active users, task assignments and team membership, including when a browser form is stale.
 
 ## Maintenance notes
 

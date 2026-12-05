@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projectLabel } from "@/lib/project-label";
-import { canCreateTaskForOwner, canOpenProjectsPage, canViewProject, getViewer } from "@/lib/access";
+import { canCreateTaskForOwner, canOpenProjectsPage, canViewProject, requireViewer } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { dueDateFrom, formatDate, isIsoDate } from "@/lib/dates";
 import { describeShift } from "@/lib/day-one";
@@ -17,7 +17,6 @@ import SaveTemplateForm from "./save-template-form";
 
 import { loadSites } from "@/lib/airtable/sites";
 import { summarizeProjectTasks } from "@/lib/project-deletion";
-import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
 import Breadcrumbs from "@/app/_components/breadcrumbs";
 import type { Metadata } from "next";
@@ -41,11 +40,11 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   let data;
   try { data = await loadAppData(); }
   catch (error) { return <LoadError error={error} />; }
-  const viewer = await getViewer(data.users);
+  const viewer = await requireViewer(data.users);
   const project = data.projects.find(p => p.id === id);
   // A project that does not exist (wrong link, or deleted) shows the 404 page (app/not-found.tsx).
   if (!project) notFound();
-  if (!viewer || !canViewProject(viewer, id, data.tasks, data.users)) return <main>
+  if (!canViewProject(viewer, id, data.tasks, data.users)) return <main>
     <h2>Project details</h2><p>This project was not found, or you don’t have access to it.</p>
     <Link href="/my-work">Back to My work</Link>
   </main>;
@@ -62,7 +61,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     } catch { /* A broken preset must not prevent reviewing a project or adding a manual task. */ }
   }
   const done = tasks.filter(t => t.status === "done").length;
-  const editDetails = viewer.userType === "Admin" && managementOpen() && isIsoDate(project.startDate);
+  const editDetails = viewer.userType === "Admin" && isIsoDate(project.startDate);
   const addProps = owners.length ? { projectId: id, viewerId: viewer.id, users: owners.map(u => ({ id: u.id, name: u.name, roleIds: u.roleIds })), roles: data.roles, categories: tasks.map(t => t.category), presets, ownTasksOnly: viewer.userType === "Staff" } : null;
   const history = tasks.filter(t => t.notes || t.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
   return <main>
@@ -88,15 +87,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     </tbody></table>
     {project.driveFolder && <p><a href={project.driveFolder} target="_blank" rel="noreferrer">Project Drive folder</a></p>}
     {editDetails && <ActionPanels key={`details:${project.startDate}:${project.program}:${project.city}:${project.state}`} panels={[{ key: "details", label: "Edit project details", node: <ProjectDetailsForm key={`${project.startDate}:${project.program}:${project.city}:${project.state}`} projectId={id} program={project.program} state={project.state} city={project.city} currentDayOne={project.startDate} sites={await loadSites()} openTasks={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).length} openDates={tasks.filter(t => t.status !== "done" && isIsoDate(t.dueDate)).map(t => t.dueDate)} others={data.tasks.filter(t => t.projectId !== id && t.projectActive && t.status !== "done" && isIsoDate(t.dueDate)).map(t => ({ dueDate: t.dueDate, projectId: t.projectId, projectLabel: projectLabel(t) }))} today={data.today} completedTasks={tasks.filter(t => t.status === "done" && isIsoDate(t.dueDate)).length} /> }]} />}
-    {viewer.userType === "Admin" && !managementOpen() && <p className="notice">Editing a project is available in local development until secure sign-in is added.</p>}
 
     <h3>Project tasks</h3>
-    {owners.length > 0 && (managementOpen()
-      ? <ActionPanels key={`${viewer.id}:${id}:${tasks.length}`} panels={[
-          { key: "one", label: "Add a task", node: <SingleTaskForm {...addProps!} /> },
-          ...(presets.length ? [{ key: "steps", label: "Add template steps", node: <BulkStepsForm {...addProps!} /> }] : []),
-        ]} />
-      : <p className="notice">Adding tasks is available in local development until secure sign-in is added.</p>)}
+    {owners.length > 0 && <ActionPanels key={`${viewer.id}:${id}:${tasks.length}`} panels={[
+        { key: "one", label: "Add a task", node: <SingleTaskForm {...addProps!} /> },
+        ...(presets.length ? [{ key: "steps", label: "Add template steps", node: <BulkStepsForm {...addProps!} /> }] : []),
+      ]} />}
     <FilteredTasks key={`${viewer.id}:${id}`} tasks={tasks} today={data.today} showProject={false} showCompleted scope="project tasks" startWithOverdue={show === "overdue"} />
     <section><h3>Notes and completion history</h3>
       {history.length ? history.map(task => <details className="fold" key={task.id}>
@@ -106,7 +102,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <Link href={`/tasks/${task.id}`}>View task details</Link>
       </details>) : <p className="muted">No notes or completed tasks yet.</p>}
     </section>
-    {viewer.userType === "Admin" && managementOpen() && <ActionPanels title="Other actions" panels={[
+    {viewer.userType === "Admin" && <ActionPanels title="Other actions" panels={[
       { key: "template", label: "Save as template", node: <SaveTemplateForm projectId={id} usable={tasks.filter(t => isIsoDate(t.dueDate)).length} left={tasks.filter(t => !isIsoDate(t.dueDate)).map(t => t.name)} /> },
       { key: "delete", label: "Delete project", node: <DeleteProjectForm projectId={id} projectName={projectLabel(project)} {...summarizeProjectTasks(tasks)} /> },
     ]} />}

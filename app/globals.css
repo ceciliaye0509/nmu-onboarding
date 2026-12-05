@@ -240,7 +240,7 @@ tbody tr:hover {
   color: var(--muted);
 }
 
-/* ---- Navigation and "Viewing as" ---- */
+/* ---- Navigation and signed-in user ---- */
 .header-row {
   display: flex;
   align-items: center;
@@ -326,19 +326,18 @@ header nav a:hover {
   background: #f3f8fc;
 }
 
-.view-as {
+/* Who is signed in, with Sign out (replaced the "Viewing as" menu, Dec 4). */
+.signed-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: var(--text-sm);
   color: var(--muted);
 }
 
-.view-as select {
-  margin-left: 6px;
-  padding: 5px 8px;
-  font: inherit;
+.signed-in-name {
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--white);
+  font-weight: 700;
 }
 
 /* ---- General ---- */
@@ -710,12 +709,12 @@ button:disabled:hover {
 
 /* ---- Layout fixes (Nov 17, Cecilia Ye) ---- */
 
-/* Small laptops: below about 1050px the logo, menu and "Viewing as" no longer
+/* Small laptops: below about 1050px the logo, menu and signed-in user no longer
    fit on one line (measured Nov 17), so from 1100px down the menu gets its own
    row under them instead of breaking in the middle. */
 @media (max-width: 1100px) {
   .header-row { row-gap: 10px; }
-  .view-as { margin-left: auto; }
+  .signed-in { margin-left: auto; }
   header nav { order: 3; flex-basis: 100%; }
 }
 
@@ -927,6 +926,9 @@ table.facts-edit th, table.facts-edit td { vertical-align: middle; }
 
 
 /* ---- Projects, templates and create project (Carmen) ---- */
+
+/* Login page (Dec 4): one short column. */
+.login { max-width: 36rem; }
 
 /* Task templates: "Create a new template" dropdown and Start button on one line (Nov 29). */
 .template-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0; }

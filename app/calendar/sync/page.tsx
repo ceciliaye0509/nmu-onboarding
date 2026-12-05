@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { getViewer, isAssigned } from "@/lib/access";
+import { requireViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { isEmail } from "@/lib/calendar-sync";
 import { isIsoDate } from "@/lib/dates";
@@ -25,8 +25,8 @@ export default async function CalendarSyncPage() {
   } catch (loadError) {
     return <LoadError error={loadError} />;
   }
-  const viewer = await getViewer(data.users);
-  if (viewer?.userType !== "Admin") {
+  const viewer = await requireViewer(data.users);
+  if (viewer.userType !== "Admin") {
     return <main><h2>Calendar sync</h2><p>Only Admins can manage the calendar sync.</p></main>;
   }
 

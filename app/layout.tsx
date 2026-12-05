@@ -3,11 +3,10 @@ import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 
-import { canOpenProjectsPage, getViewer } from "@/lib/access";
+import { canOpenProjectsPage, getSignedInEmail, getViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
-import { roleViewOptions, type RoleOption } from "@/lib/view-as-roles";
 import AdminMenu from "./admin-menu";
-import ViewAsSelect from "./view-as-select";
+import { SignOutButton } from "./login/sign-in-button";
 import "./globals.css";
 
 // The same fonts as nomoreunder.org: Montserrat for headings, Lato for text.
@@ -44,15 +43,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // If Airtable can't be reached, the page itself shows the error.
-  let roleOptions: RoleOption[] = [];
+  // Nobody is signed in on the login page, so nothing is read from Airtable there.
+  let signedInEmail = "";
   let viewer: AppUser | null = null;
   try {
-    const data = await loadAppData();
-    roleOptions = roleViewOptions(data.roles, data.users);
-    viewer = await getViewer(data.users);
+    signedInEmail = await getSignedInEmail();
+    if (signedInEmail) viewer = await getViewer((await loadAppData()).users);
   } catch {
-    // ignore here
+    // If Airtable can't be reached, the page itself shows the error.
   }
 
   return (
@@ -75,26 +73,31 @@ export default async function RootLayout({
                 <span className="brand-note">Development copy</span>
               </span>
             </Link>
+            {/* The menu shows only to people with access; the login page has none. */}
             <nav>
-              <Link href="/my-work">My work</Link>
-              {viewer && canOpenProjectsPage(viewer) && <Link href="/projects">Projects</Link>}
-              {viewer && <Link href="/calendar">Calendar</Link>}
-              {viewer?.userType === "Leadership" && <Link href="/team">My team</Link>}
-              {viewer?.userType === "Admin" && <>
-                <AdminMenu />
+              {viewer && <>
+                <Link href="/my-work">My work</Link>
+                {canOpenProjectsPage(viewer) && <Link href="/projects">Projects</Link>}
+                <Link href="/calendar">Calendar</Link>
+                {viewer.userType === "Leadership" && <Link href="/team">My team</Link>}
+                {viewer.userType === "Admin" && <AdminMenu />}
               </>}
             </nav>
-            <ViewAsSelect
-              options={roleOptions}
-              currentId={viewer?.id || ""}
-            />
+            {signedInEmail && (
+              <div className="signed-in">
+                <span title={signedInEmail}>
+                  {viewer ? <><span className="signed-in-name">{viewer.name}</span> · {viewer.userType}</> : signedInEmail}
+                </span>
+                <SignOutButton small />
+              </div>
+            )}
           </div>
         </header>
         {/* TEMPORARY test-site notice (Nov 12, Cecilia Ye): the sponsor tests this
             version with sample data. Remove before handoff, with the sample data
             (docs/sample-data.md). */}
         <p className="test-site-notice" role="note">
-          Test version: every project, person and task here is sample data. Use &ldquo;Viewing as&rdquo; at the top right to try each job title.
+          Test version: every project, person and task here is sample data.
         </p>
         {children}
       </body>

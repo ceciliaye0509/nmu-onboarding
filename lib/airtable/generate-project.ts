@@ -15,22 +15,11 @@ import {
 } from "@/lib/task-generation";
 import { createRecords, fieldIds, fieldString, listAllRecords } from "./client";
 import { FIELDS, TABLES } from "./ids";
-import { managementOpen } from "@/lib/management";
 import { plural } from "@/lib/plural";
 
 // Stage 2: create a project (Session) and its tasks (Work) from a Template.
 // The rules live in lib/task-generation.ts; this file reads and writes Airtable.
 // Callers must check that the user is an Admin first.
-
-/** Why project creation is not allowed in this environment, or "" if it is. */
-export function creationBlockedReason(): string {
-  // Until sign-in exists (build stage 4), anyone can pick any user in the
-  // "Viewing as" menu, so creating projects only works in local development.
-  if (!managementOpen()) {
-    return "Creating projects is turned off here until sign-in is added.";
-  }
-  return "";
-}
 
 export type SiteOption = { id: string; label: string };
 export type TemplateStepOption = { id: string; name: string; days: number | null; category: string };
