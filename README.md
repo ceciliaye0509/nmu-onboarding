@@ -108,6 +108,8 @@ TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 7. TODO (Bonnie): 
    3. Redeploy: **Deploys → Trigger deploy**.
    4. Open **Admin → Calendar sync** and choose **Sync calendars now**.
 
+If Netlify says **Build failed: unrecognized Git contributor**, the newest commit was made by someone who is not linked to your Netlify team (the free plan builds a private repository for one Git contributor only). Link your GitHub account under Netlify → Team settings → Members → Git contributors, then make one small commit yourself (for example, edit this README on GitHub) so the newest commit is yours. TODO (Bonnie): confirm this in the Dec 9 deployment test.
+
 If something fails, the [troubleshooting table in Google sign-in setup](docs/google-sign-in-setup.md#7-if-sign-in-does-not-work) covers the usual sign-in errors. A page that says it cannot load data usually means a wrong `AIRTABLE_API_KEY` or `AIRTABLE_BASE_ID`.
 
 **After it is live:**
