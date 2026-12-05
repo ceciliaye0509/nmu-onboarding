@@ -2,7 +2,7 @@
 
 For Catalina and whoever looks after the app at NMU. This document covers what the app needs to run, how much it costs, who can help, and what to check before staff start using it. Technical setup steps are in the [README](../README.md#deploy-from-nothing).
 
-> TODO (Cecilia): the Airtable share link and the showcase answer.
+> TODO (Cecilia): the showcase answer.
 
 ## What NMU will own
 
@@ -72,7 +72,7 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
 
 ## The Airtable base
 
-- **Share link to copy:** TODO (Cecilia).
+- **Share link to copy:** https://airtable.com/appWfaCUMdYtUzE9M/shr4b4TBmnPBRkiBl (open it, then **Copy base** into NMU's workspace).
 - **What is in it:**
   - The NonYMCA template (141 steps) and an empty YMCA template.
   - The job titles.
