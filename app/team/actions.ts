@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { freshViewerAndUsers, requireLocalManagement } from "@/lib/airtable/authorization";
+import { freshViewerAndUsers } from "@/lib/airtable/authorization";
 import { updateRecords } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { teamChanges, teamRevision } from "@/lib/team-management";
@@ -11,7 +11,6 @@ export type TeamState = { error?: string };
 export async function saveTeam(_previous: TeamState, form: FormData): Promise<TeamState> {
   const leaderId = String(form.get("leaderId") || "");
   try {
-    requireLocalManagement();
     const { viewer, users } = await freshViewerAndUsers();
     if (viewer.userType !== "Admin" && !(viewer.userType === "Leadership" && viewer.id === leaderId)) throw new Error("You can only manage your own staff list. Admins can manage every list.");
     if (!users.some(u => u.id === leaderId && u.active && u.userType === "Leadership")) throw new Error("Choose an active Leadership user.");

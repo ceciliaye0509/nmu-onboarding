@@ -74,7 +74,7 @@ export type Task = {
 export type AppData = {
   today: string;
   users: AppUser[];
-  roles: { id: string; name: string }[]; // Roles table, for the temporary role-based "Viewing as" menu
+  roles: { id: string; name: string }[]; // Roles table (job titles)
   projects: Project[];
   tasks: Task[];
 };

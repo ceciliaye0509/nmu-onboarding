@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask } from "@/lib/access";
-import { freshTaskContext, requireLocalManagement } from "@/lib/airtable/authorization";
+import { freshTaskContext } from "@/lib/airtable/authorization";
 import { deleteRecords, updateRecord, uploadAttachment } from "@/lib/airtable/client";
 import { attachmentProblem, cleanFileName, readAttachments, removalNote, uploadNote, withoutAttachment } from "@/lib/attachments";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
@@ -171,7 +171,6 @@ export type TaskEditState = { error?: string };
 export async function saveTaskDetails(_previous: TaskEditState, form: FormData): Promise<TaskEditState> {
   let taskId = "";
   try {
-    requireLocalManagement();
     taskId = readTaskId(form);
     const { viewer, task, users } = await freshTaskContext(taskId);
     // Reassigning and changing a task's due date, name or type is Admin-only (Nov 7).
@@ -198,7 +197,6 @@ export async function saveTaskDetails(_previous: TaskEditState, form: FormData):
 export async function deleteTask(_previous: TaskEditState, form: FormData): Promise<TaskEditState> {
   let projectId = "";
   try {
-    requireLocalManagement();
     const taskId = readTaskId(form);
     const { viewer, task } = await freshTaskContext(taskId);
     if (!canAdministerTask(viewer)) throw new Error("Only an Admin can delete a task.");

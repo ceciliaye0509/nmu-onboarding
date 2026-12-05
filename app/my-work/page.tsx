@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { canOpenProjectsPage, canViewProject, getViewer, isAssigned } from "@/lib/access";
+import { canOpenProjectsPage, canViewProject, requireViewer, isAssigned } from "@/lib/access";
 import { DUE_SOON_DAYS, loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import { formatDate } from "@/lib/dates";
 import { firstName, greeting, hourPacific, longDate, nextLaunches, workSummary } from "@/lib/my-work-home";
@@ -30,18 +30,7 @@ export default async function MyWorkPage({
     return <LoadError error={error} />;
   }
 
-  const viewer = await getViewer(data.users);
-  if (!viewer) {
-    return (
-      <main>
-        <h2>My work</h2>
-        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
-        <p className="muted small">
-          This menu is temporary. Google sign-in will replace it.
-        </p>
-      </main>
-    );
-  }
+  const viewer = await requireViewer(data.users);
 
   // CLAUDE.md > Task assignment, rules 2 and 4: a task is on this list if the
   // viewer is an Owner, holds one of its Assigned Roles, or has one of its

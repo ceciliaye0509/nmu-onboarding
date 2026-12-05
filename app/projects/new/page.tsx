@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getViewer } from "@/lib/access";
-import { creationBlockedReason, loadProjectOptions } from "@/lib/airtable/generate-project";
+import { requireViewer } from "@/lib/access";
+import { loadProjectOptions } from "@/lib/airtable/generate-project";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { loadSites } from "@/lib/airtable/sites";
 import { parseFilterDate } from "@/lib/task-filters";
@@ -27,15 +27,6 @@ export default async function NewProjectPage({
 }) {
   const { saved, error, existing, created, city = "", state = "", venue = "", templateId = "", startDate = "" } = await searchParams;
 
-  const blocked = creationBlockedReason();
-  if (blocked) {
-    return (
-      <main>
-        <h2>Create a project</h2>
-        <p>{blocked}</p>
-      </main>
-    );
-  }
 
   let data;
   let options;
@@ -48,12 +39,12 @@ export default async function NewProjectPage({
     return <LoadError error={loadError} />;
   }
 
-  const viewer = await getViewer(data.users);
-  if (!viewer || viewer.userType !== "Admin") {
+  const viewer = await requireViewer(data.users);
+  if (viewer.userType !== "Admin") {
     return (
       <main>
         <h2>Create a project</h2>
-        <p>Only Admins can create projects. Choose an Admin from the “Viewing as” menu.</p>
+        <p>Only Admins can create projects.</p>
       </main>
     );
   }

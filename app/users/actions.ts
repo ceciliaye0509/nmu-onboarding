@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { managersAfterEdit } from "@/lib/team-management";
 import { redirect } from "next/navigation";
-import { freshViewerAndUsers, requireLocalManagement } from "@/lib/airtable/authorization";
+import { freshViewerAndUsers } from "@/lib/airtable/authorization";
 import { createRecords, deleteRecords, fieldIds, fieldString, listAllRecords, updateRecord } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { checkRoleCanBeDeleted, roleUsage, validateRoleName } from "@/lib/role-admin";
@@ -26,7 +26,6 @@ function readInput(form: FormData): UserInput {
 }
 
 async function freshAdminContext() {
-  requireLocalManagement();
   const { viewer, users } = await freshViewerAndUsers();
   if (viewer.userType !== "Admin") throw new Error("Only Admins can manage users.");
   const roleIds = (await listAllRecords(TABLES.roles)).map((r) => r.id);

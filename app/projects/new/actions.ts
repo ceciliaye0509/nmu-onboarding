@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getViewerId } from "@/lib/access";
-import { deleteRecords, fieldIds, fieldString, getRecord, listAllRecords, listRecordsByName } from "@/lib/airtable/client";
-import { creationBlockedReason, generateProject } from "@/lib/airtable/generate-project";
+import { freshAdmin } from "@/lib/airtable/authorization";
+import { deleteRecords, fieldIds, listAllRecords, listRecordsByName } from "@/lib/airtable/client";
+import { generateProject } from "@/lib/airtable/generate-project";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { resolveSite } from "@/lib/airtable/sites";
 import { parseFilterDate } from "@/lib/task-filters";
@@ -15,21 +15,11 @@ import { scheduleCalendarSync } from "@/lib/google/sync-calendars";
 const RECORD_ID = /^rec[A-Za-z0-9]{14}$/;
 
 /**
- * Re-reads the current user from Airtable and checks they are an active Admin.
+ * Re-reads the signed-in user from Airtable and checks they are an active Admin.
  * Hiding the form is not enough; this runs on the server for every submit.
  */
 async function requireAdmin(): Promise<void> {
-  const viewerId = await getViewerId();
-  if (!RECORD_ID.test(viewerId)) {
-    throw new Error("Choose who you are from the “Viewing as” menu first.");
-  }
-  const user = await getRecord(TABLES.users, viewerId);
-  if (fieldString(user.fields, FIELDS.users.status) !== "Active") {
-    throw new Error("This user is not active.");
-  }
-  if (fieldString(user.fields, FIELDS.users.rights) !== "Admin") {
-    throw new Error("Only Admins can create projects.");
-  }
+  await freshAdmin("create projects and delete sites");
 }
 
 function back(params: Record<string, string>): never {
@@ -52,8 +42,6 @@ export async function createProject(formData: FormData) {
   let existingId = "";
   let createdId = "";
   try {
-    const blocked = creationBlockedReason();
-    if (blocked) throw new Error(blocked);
     await requireAdmin();
     if ((templateId && !RECORD_ID.test(templateId)) || !profileChoice || !startDate) {
       throw new Error("Choose a task template (or “No template”) and pick Day 1.");
@@ -81,14 +69,12 @@ export async function createProject(formData: FormData) {
 }
 
 /**
- * Admin only, local development only. Deletes a Site that nothing uses.
+ * Admin only. Deletes a Site that nothing uses.
  * Refuses if any project still points at it or it has instructors linked.
  * Its Region record is left alone.
  */
 export async function deleteSite(siteId: string): Promise<{ error?: string }> {
   try {
-    const blocked = creationBlockedReason();
-    if (blocked) throw new Error(blocked);
     await requireAdmin();
     if (!RECORD_ID.test(siteId)) throw new Error("Choose a valid site.");
     const sessions = await listAllRecords(TABLES.session);

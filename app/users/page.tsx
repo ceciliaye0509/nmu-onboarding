@@ -1,11 +1,10 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { getViewer } from "@/lib/access";
+import { requireViewer } from "@/lib/access";
 import { loadAppData, type AppUser } from "@/lib/airtable/load-app-data";
 import { USER_STATUSES, USER_TYPES } from "@/lib/user-admin";
 import LoadError from "../_components/load-error";
 import { createRole, createUser, deleteRole, renameRole, updateUser } from "./actions";
-import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
 import SubmitButton from "@/app/_components/submit-button";
 
@@ -29,14 +28,13 @@ export default async function UsersPage({
   } catch (loadError) {
     return <LoadError error={loadError} />;
   }
-  const viewer = await getViewer(data.users);
-  if (viewer?.userType !== "Admin") {
+  const viewer = await requireViewer(data.users);
+  if (viewer.userType !== "Admin") {
     return <main><h2>Users</h2><p>Only Admins can manage users.</p></main>;
   }
 
   const roleName = new Map(data.roles.map((r) => [r.id, r.name]));
   const users = [...data.users].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
-  const blocked = !managementOpen();
   const activeAdmins = data.users.filter((u) => u.active && u.userType === "Admin").length;
   const leaders = data.users.filter((u) => u.active && u.userType === "Leadership").sort((a, b) => a.name.localeCompare(b.name));
   const nameOf = new Map(data.users.map((u) => [u.id, u.name]));
@@ -92,7 +90,6 @@ export default async function UsersPage({
         job title and who they report to. You cannot deactivate yourself or change your own access, and at least one
         active Admin must remain ({activeAdmins} now).
       </p>
-      {blocked && <p className="notice">User changes are available in local development until secure sign-in is added.</p>}
       {saved && <Toast>{saved}</Toast>}
       {error && <div className="error" role="alert">{error}</div>}
 
@@ -101,7 +98,7 @@ export default async function UsersPage({
         <form action={createUser} className="user-form">
           {fields()}
           <div className="user-form-actions">
-            <SubmitButton disabled={blocked} pendingText="Adding…">Add user</SubmitButton>
+            <SubmitButton pendingText="Adding…">Add user</SubmitButton>
           </div>
         </form>
       </details>
@@ -145,7 +142,7 @@ export default async function UsersPage({
                       <input type="hidden" name="userId" value={u.id} />
                       {fields(u)}
                       <div className="user-form-actions">
-                        <SubmitButton disabled={blocked}>Save {u.name}</SubmitButton>
+                        <SubmitButton>Save {u.name}</SubmitButton>
                         <Link href="/users" className="button-secondary">Cancel</Link>
                       </div>
                     </form>
@@ -166,7 +163,7 @@ export default async function UsersPage({
       </p>
       <form action={createRole} className="inline-form">
         <input name="roleName" required maxLength={100} placeholder="New job title" aria-label="New job title" />
-        <SubmitButton disabled={blocked} pendingText="Adding…">Add job title</SubmitButton>
+        <SubmitButton pendingText="Adding…">Add job title</SubmitButton>
       </form>
       <table>
         <thead>
@@ -182,13 +179,13 @@ export default async function UsersPage({
                 <form action={renameRole} className="inline-form">
                   <input type="hidden" name="roleId" value={r.id} />
                   <input name="roleName" required maxLength={100} defaultValue={r.name} aria-label={`New name for ${r.name}`} />
-                  <SubmitButton className="button-secondary button-small" disabled={blocked}>Rename</SubmitButton>
+                  <SubmitButton className="button-secondary button-small">Rename</SubmitButton>
                 </form>
               </td>
               <td>
                 <form action={deleteRole}>
                   <input type="hidden" name="roleId" value={r.id} />
-                  <SubmitButton className="button-danger button-small" disabled={blocked} pendingText="Deleting…">Delete</SubmitButton>
+                  <SubmitButton className="button-danger button-small" pendingText="Deleting…">Delete</SubmitButton>
                 </form>
               </td>
             </tr>

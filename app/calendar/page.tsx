@@ -1,7 +1,7 @@
 import { projectLabel } from "@/lib/project-label";
 import Link from "next/link";
 
-import { canViewTask, getViewer, isAssigned } from "@/lib/access";
+import { canViewTask, requireViewer, isAssigned } from "@/lib/access";
 import { loadAppData, type Task } from "@/lib/airtable/load-app-data";
 import { isIsoDate } from "@/lib/dates";
 import { formatDate } from "@/lib/dates";
@@ -55,16 +55,7 @@ export default async function CalendarPage({
     return <LoadError error={error} />;
   }
 
-  const viewer = await getViewer(data.users);
-  if (!viewer) {
-    return (
-      <main>
-        <h2>Calendar</h2>
-        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
-        <p className="muted small">This menu is temporary. Google sign-in will replace it.</p>
-      </main>
-    );
-  }
+  const viewer = await requireViewer(data.users);
 
   const who: Who = requestedWho === "everyone" ? "everyone" : "mine";
   const month = chooseMonth(requestedMonth, data.today);

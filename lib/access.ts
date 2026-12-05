@@ -1,8 +1,14 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import { cache } from "react";
 
-import type { AppUser } from "@/lib/airtable/load-app-data";
+import { listPageRecords } from "@/lib/airtable/client";
+import { TABLES } from "@/lib/airtable/ids";
+import { toAppUser, type AppUser } from "@/lib/airtable/load-app-data";
+import { authOptions } from "@/lib/auth-options";
+import { findSignInUser } from "@/lib/sign-in";
 
 // The permission rules live in lib/permissions.ts (no Airtable, no cookies),
 // so `npm test` can check them. Pages and actions import them from here.
@@ -25,21 +31,45 @@ export {
   worksOnProject,
 } from "./permissions";
 
-// TEMPORARY until Google sign-in (build stage 4).
-// The person picks who they are from the "Viewing as" menu, and we keep the
-// chosen Users record ID in this cookie. Anyone can pick anyone, so this is
-// for the demo and testing only. When sign-in is added, replace
-// getViewerId() with the signed-in user's ID and keep the rules in
-// lib/permissions.ts.
-export const VIEW_AS_COOKIE = "nmu_view_as";
+// The current user is the person signed in with Google (build stage 4).
+// The session only proves their email. Their Users record, user type and roles
+// are looked up in Airtable on every request, so a deactivated user or a
+// changed user type takes effect on the next page load or form submission.
+// The rules themselves stay in lib/permissions.ts.
 
-export async function getViewerId(): Promise<string> {
-  const store = await cookies();
-  return store.get(VIEW_AS_COOKIE)?.value || "";
+/** The verified email of the signed-in person, or "" if nobody is signed in. Read once per request. */
+export const getSignedInEmail = cache(async (): Promise<string> => {
+  const session = await getServerSession(authOptions);
+  return session?.user?.email ?? "";
+});
+
+/**
+ * Why the signed-in person may or may not use the app, from the Users table
+ * pages use (kept up to 5 minutes; changes made in the app apply at once).
+ * Form submissions re-read Users from Airtable instead (lib/airtable/authorization.ts).
+ */
+export async function checkSignedInUser() {
+  const email = await getSignedInEmail();
+  if (!email) return { email, result: null };
+  const users = (await listPageRecords(TABLES.users)).map(toAppUser);
+  return { email, result: findSignInUser(users, email) };
 }
 
-/** The current user, or null if none is picked or the user is not Active. */
+/** The current user from an already loaded user list, or null (nobody signed in, or no access). */
 export async function getViewer(users: AppUser[]): Promise<AppUser | null> {
-  const id = await getViewerId();
-  return users.find((u) => u.id === id && u.active) || null;
+  const email = await getSignedInEmail();
+  if (!email) return null;
+  const result = findSignInUser(users, email);
+  return result.ok ? users.find((u) => u.id === result.userId) ?? null : null;
+}
+
+/**
+ * The current user, for pages. Anyone without access goes to the login page,
+ * which says why (not on the user list, Inactive, …) and offers Sign out.
+ * Call it outside try/catch: redirect() works by throwing.
+ */
+export async function requireViewer(users: AppUser[]): Promise<AppUser> {
+  const viewer = await getViewer(users);
+  if (!viewer) redirect("/login");
+  return viewer;
 }

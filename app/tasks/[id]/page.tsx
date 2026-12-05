@@ -5,7 +5,7 @@ import { projectLabel } from "@/lib/project-label";
 import { notesFromOtherLaunches } from "@/lib/past-notes";
 import { plural } from "@/lib/plural";
 
-import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, getViewer, isAssigned } from "@/lib/access";
+import { canAddNote, canAdministerTask, canEditTaskContent, canUpdateTask, canViewTask, requireViewer, isAssigned } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { isEmail } from "@/lib/calendar-sync";
 import { formatDate, isIsoDate } from "@/lib/dates";
@@ -18,7 +18,6 @@ import TaskFactsEditor from "./task-facts-editor";
 import DeleteTaskForm from "./delete-task-form";
 import { AttachmentUpload, DeleteAttachmentButton } from "./attachment-form";
 import { formatFileSize } from "@/lib/attachments";
-import { managementOpen } from "@/lib/management";
 import Toast from "@/app/_components/toast";
 import Breadcrumbs from "@/app/_components/breadcrumbs";
 import SubmitButton from "@/app/_components/submit-button";
@@ -55,17 +54,10 @@ export default async function TaskPage({
     return <LoadError error={loadError} />;
   }
 
-  const viewer = await getViewer(data.users);
+  const viewer = await requireViewer(data.users);
   const task = data.tasks.find((t) => t.id === id);
   const project = data.projects.find((p) => p.id === task?.projectId);
 
-  if (!viewer) {
-    return (
-      <main>
-        <p>Choose who you are from the “Viewing as” menu at the top right.</p>
-      </main>
-    );
-  }
   // A task that does not exist (wrong link, or deleted) shows the 404 page (app/not-found.tsx).
   if (!task) notFound();
   if (!canViewTask(viewer, task, data.tasks, data.users)) {
@@ -142,7 +134,7 @@ export default async function TaskPage({
         <p className="muted small read-only-note">You can view this task. The people it is assigned to, the leaders who manage them and Admins can change it.</p>
       )}
 
-      {mayManage && managementOpen() ? (
+      {mayManage ? (
         <TaskFactsEditor
           key={`${task.id}:${task.name}:${task.dueDate}:${task.category}:${assignedToLabel(task)}`}
           task={task}
@@ -323,7 +315,7 @@ export default async function TaskPage({
         )}
       </section>
 
-      {mayManage && managementOpen() && <DeleteTaskForm taskId={task.id} taskName={task.name} />}
+      {mayManage && <DeleteTaskForm taskId={task.id} taskName={task.name} />}
 
       {/* For Admins matching a task to its Airtable Step: Admins only, folded by default. */}
       {mayManage && task.stepReference && (

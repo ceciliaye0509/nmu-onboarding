@@ -57,7 +57,7 @@ Then an Admin selects **Sync calendars now**. The results table shows each calen
 
 ## Plan: connecting your own calendar after sign-in (not built yet)
 
-Written Nov 29 (Bonnie) for the team to discuss. Nothing here is built; Google sign-in is still Proposed (CLAUDE.md > Login).
+Written Nov 29 (Bonnie) for the team to discuss. Nothing here is built. Google sign-in itself is built since Dec 4 (CLAUDE.md > Login).
 
 **Today** the app writes events with its service account. Each person either shares their calendar with the service account by hand (section 3), or NMU's Workspace admin turns on domain-wide delegation once and nobody shares anything. The app finds a person's calendar from the email in Admin → Users.
 
