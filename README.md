@@ -71,7 +71,7 @@ TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 7. TODO (Bonnie): 
    - Airtable
    - Google Cloud, with the NMU Google account
 2. **Copy the Airtable base.** Open the share link in the [sponsor handoff](docs/sponsor-handoff.md), choose **Copy base** and put it in NMU's workspace. It contains the NonYMCA and YMCA templates, the steps, the job titles and one placeholder Admin. Open the copy and note its **base ID**: the part of the address that starts with `app`.
-   - Check: the app finds tables and fields by ID (`lib/airtable/ids.ts`). TODO (Cecilia): confirm the IDs survive copying a base. If they change, this step needs a developer to update that file.
+   - The app finds tables and fields by ID (`lib/airtable/ids.ts`). Copying a base keeps those IDs (checked Dec 4, 2026), so no code changes are needed.
 3. **Put the first Admin in the Users table.** In the copied base, open **Users**. On the placeholder Admin row, type the Program Manager's real name and Google email, with Status **Active** and Rights **Admin**. Everyone else can be added later in the app (Admin → Users).
 4. **Create an Airtable token.**
    1. Go to airtable.com/create/tokens → **Create token**.
