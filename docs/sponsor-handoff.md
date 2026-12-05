@@ -2,8 +2,6 @@
 
 For Catalina and whoever looks after the app at NMU. This document covers what the app needs to run, how much it costs, who can help, and what to check before staff start using it. Technical setup steps are in the [README](../README.md#deploy-from-nothing).
 
-> TODO (Cecilia): the showcase answer.
-
 ## What NMU will own
 
 After handoff, NMU owns every account below. Nothing depends on a student's personal account.
@@ -41,7 +39,7 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
 ## Future support
 
 - **Questions about the app:** Cecilia Ye, ceciliaye0509@gmail.com, with no end date.
-- **Showcase:** TODO (Cecilia), whether Team 5 will take part in the showcase.
+- **Showcase:** Team 5 will not take part in the showcase for now.
 - **For changes after handoff**, the [README](../README.md) explains how the app is built, and [CLAUDE.md](../CLAUDE.md) holds every decision and the rules an AI coding assistant should follow.
 
 ## Security
