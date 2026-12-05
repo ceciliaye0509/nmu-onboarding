@@ -2,7 +2,7 @@
 
 For Catalina and whoever looks after the app at NMU. This document covers what the app needs to run, how much it costs, who can help, and what to check before staff start using it. Technical setup steps are in the [README](../README.md#deploy-from-nothing).
 
-> TODO (Bonnie): write this in your own words for Catalina, and check every fact. TODO (Yurun): the Security section.
+> TODO (Cecilia): the Airtable share link and the showcase answer.
 
 ## What NMU will own
 
@@ -10,8 +10,8 @@ After handoff, NMU owns every account below. Nothing depends on a student's pers
 
 | Service | What it does for the app | Who at NMU should own it | Secret it holds |
 |---|---|---|---|
-| **GitHub** | Keeps the app's code and its history | TODO: the person who looks after NMU's IT | None in the code |
-| **Netlify** | Hosts the website and rebuilds it when the code changes | Same person | The Airtable token and Google keys, as environment variables |
+| **GitHub** | Keeps the app's code and its history | The person who looks after NMU's IT (NMU decides) | None in the code |
+| **Netlify** | Hosts the website and rebuilds it when the code changes | The same person | The Airtable token and Google keys, as environment variables |
 | **Airtable** | Stores all the data: users, templates, projects, tasks | Catalina (already uses Airtable) | The Airtable token |
 | **Google Cloud** (with NMU's Google account) | Google sign-in, and the calendar sync that sends reminder emails | NMU's Google Workspace admin | The sign-in client secret; the calendar key file |
 
@@ -31,8 +31,8 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
 
 | Service | Plan | Cost | Notes |
 |---|---|---|---|
-| Netlify | Free | $0 | Each change to the live site uses some of the monthly build credits. Normal use is a few deploys a month. The free plan builds a private repository only for one linked Git contributor. TODO (Bonnie): check current limits on netlify.com/pricing. |
-| Airtable | **Team plan needed** | About $20 per editor per month (billed yearly), $24 monthly. TODO (Bonnie): ask Airtable about the nonprofit discount. | The **Free plan is not enough**. It allows 1,000 records per base and 1,000 API calls per month; the app makes several calls on every page. The Team plan allows 50,000 records and 100,000 API calls a month. Only people who edit the base directly are billed; staff using the app do not need Airtable seats. TODO (Bonnie): confirm which plan NMU's workspace has today. |
+| Netlify | Free | $0 | The free plan has 300 credits a month, and each update of the live site uses 15, so about 20 updates a month if nothing else used credits (web traffic and server time also use a few). If credits run out, the site pauses until the next month. Normal use is a few updates a month. The free plan has one member, and builds a private repository only for one linked Git contributor; a public repository, or the Pro plan ($20 a month), removes that limit. |
+| Airtable | **Team plan needed** | $24 per editor per month ($20 billed yearly). With Airtable's 50% nonprofit discount: $12 per editor per month. | The **Free plan is not enough**. It allows 1,000 records per base and 1,000 API calls per month; the app makes several calls on every page. The Team plan allows 50,000 records and 100,000 API calls a month. Only people who own or edit the base in Airtable are billed; staff who only use the app need no Airtable seat. Check NMU's current plan in Airtable under the workspace's **Billing** page, and apply for the nonprofit discount through Airtable's nonprofit application. |
 | Google Cloud | Free | $0 | Google sign-in and the Calendar API cost nothing at NMU's size. |
 | Google Workspace | NMU's existing account | No extra cost | |
 | GitHub | Free | $0 | |
@@ -40,13 +40,11 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
 
 ## Future support
 
-- **Students who will answer questions:** TODO (team), with names, email addresses and until when. For example: "Cecilia Ye (email), until June 2027".
-- **Showcase:** TODO (team), whether Team 5 will take part in the showcase. We must answer either way.
+- **Questions about the app:** Cecilia Ye, ceciliaye0509@gmail.com, until TODO (Cecilia: date).
+- **Showcase:** TODO (Cecilia), whether Team 5 will take part in the showcase.
 - **For changes after handoff**, the [README](../README.md) explains how the app is built, and [CLAUDE.md](../CLAUDE.md) holds every decision and the rules an AI coding assistant should follow.
 
 ## Security
-
-TODO (Yurun): check each item against the app and add anything missing.
 
 **What we did:**
 - **Sign-in:** everyone signs in with Google, and the app asks Google only for name and email. A person gets in only if their verified email is on exactly one Active row in Users with an Access set. Nobody is added automatically.
@@ -70,7 +68,7 @@ TODO (Yurun): check each item against the app and add anything missing.
 - **No action log yet.** Changes to a task are written into its Notes, but changes to users and templates are not logged.
 - **Data typed straight into Airtable takes a few minutes to show.** Up to 5 minutes for reference tables, 30 seconds for tasks.
 - **Attachments are limited to 5 MB each.** Airtable download links expire after about 2 hours.
-- **Next.js update:** `npm audit` reports a moderate issue in the installed Next.js version. TODO (Yurun): say whether updating fixes it.
+- **Keep Next.js up to date.** In December 2026, `npm audit` reported a moderate issue in the installed Next.js version. Whoever maintains the code should update Next.js now and then and run `npm audit`.
 
 ## The Airtable base
 

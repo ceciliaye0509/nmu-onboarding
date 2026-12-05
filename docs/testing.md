@@ -9,7 +9,7 @@ How to try NMU Onboarding as each type of user. All data on the test site is fic
 
 ## Signing in
 
-The site uses Google sign-in. Use one of the test Google accounts below; never your own personal account. TODO (team): create shared test Google accounts, add them to the test base's Users table and to the Google sign-in **Test users** list, and send the passwords to graders privately, never in this document.
+The site uses Google sign-in. Use one of the test Google accounts below; never your own personal account. TODO (Yurun): create shared test Google accounts, add them to the test base's Users table and to the Google sign-in **Test users** list, and send the passwords to graders privately, never in this document.
 
 | Access | Job title | Test account | What it is for |
 |---|---|---|---|

@@ -43,7 +43,7 @@ Permissions are checked on the server for every page and every save. Hiding a bu
 
 ## How we built it with AI
 
-- **Tools:** Claude Code wrote most of the code, working in this repository. TODO (team): confirm whether anyone also used Codex, and for which parts.
+- **Tools:** Claude Code (Anthropic's coding agent) wrote the code, working in this repository with each of us. We did not use other AI coding tools.
 - **The agent's rules:** [CLAUDE.md](CLAUDE.md), which the agent reads before every task. In short:
   - **Ask questions first, then propose a plan, and wait for approval before writing code.**
   - **Do not invent business rules.** Unclear rules go to [docs/open-questions.md](docs/open-questions.md). A temporary guess is marked `// ASSUMPTION:` in the code.
@@ -63,7 +63,7 @@ Permissions are checked on the server for every page and every save. Hiding a bu
 
 For NMU, on NMU's own accounts. It takes about an hour. You need a computer with a web browser; you do not need to install anything or write code. Write each secret straight into the place it belongs (Netlify or a password manager) and never send it by email or chat.
 
-TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 5. TODO (Bonnie): follow these steps from nothing on Dec 9 and fix anything unclear.
+TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 7. TODO (Bonnie): follow these steps from nothing on Dec 9 and report anything unclear.
 
 1. **Create the accounts** if NMU does not have them yet. The [sponsor handoff](docs/sponsor-handoff.md) says who should own each one:
    - GitHub
@@ -113,8 +113,8 @@ If something fails, the [troubleshooting table in Google sign-in setup](docs/goo
 **After it is live:**
 - Every change to `main` deploys automatically.
 - On Netlify's free plan:
-  - Each production deploy uses part of the monthly credits.
-  - Deploys of a private repository are built only for the one linked Git contributor.
+  - Each production deploy uses 15 of the 300 monthly credits.
+  - A private repository is built only for one linked Git contributor.
   - See the sponsor handoff for details.
 
 ## Run locally
