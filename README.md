@@ -1,57 +1,155 @@
-# nmu-onboarding
+# NMU Onboarding
 
-Onboarding Management System for No More Under (INFO 492 Team 5).
+A web app that plans each new No More Under (NMU) Swim Safely site. An Admin picks a task template (for example NonYMCA, 141 steps) and the program's Day 1. The app then creates every task with a due date and the job titles responsible for it. Staff see their own work list, everyone can see every launch, and tasks appear on people's Google Calendars with email reminders.
+
+Built by UW iSchool INFO 492 Team 5 (Bonnie Zhang, Cecilia Ye, Yurun Wang, Carmen Liu), autumn 2026, for NMU to run and maintain on its own accounts.
+
+> TODO (Cecilia, before submitting): check every section against the app on the day of handoff.
+
+- **How it is built:** [Architecture](#how-it-is-built)
+- **How we built it with AI:** [AI tools and rules](#how-we-built-it-with-ai)
+- **Deploy it on your own accounts:** [Deploy from nothing](#deploy-from-nothing)
+- **Work on the code:** [Run locally](#run-locally), [Tests](#tests), [Where things are](#where-things-are)
+- Other documents:
+  - [Sponsor handoff](docs/sponsor-handoff.md): accounts, costs, support, security
+  - [Testing one-pager](docs/testing.md)
+  - [Google sign-in setup](docs/google-sign-in-setup.md)
+  - [Google Calendar setup](docs/google-calendar-setup.md)
+  - [Airtable data model](docs/data-model.md)
+  - [Template and task guide](docs/template-and-task-guide.md)
+
+## How it is built
+
+```mermaid
+flowchart LR
+  B[Browser] -->|pages and form saves| N[Next.js app on Netlify]
+  N -->|Sign in with Google| G[Google sign-in]
+  N -->|read and write records, server only| A[(Airtable base)]
+  N -->|create and update task events| C[Google Calendar API]
+  C -->|email reminders| P[Each person's Google Calendar]
+```
+
+| Part | What we use | Where in the code |
+|---|---|---|
+| Front end | Next.js 15 (App Router), React 19, TypeScript. Plain CSS in one file with NMU's colors; fonts are stored in the repo. No UI library. | `app/` (one folder per page), `app/globals.css`, `app/_components/` |
+| Back end | The same Next.js app. Pages are rendered on the server, and every save is a **server action** that checks permissions before it writes. On Netlify these run as Netlify Functions; nothing else runs on a server. | `app/**/actions.ts`, `lib/` |
+| Sign-in | Google sign-in with next-auth 4.24.15. Google proves who someone is; the Airtable **Users** table decides whether they may come in and what they may do. `middleware.ts` sends anyone not signed in to `/login`. | `lib/auth-options.ts`, `lib/sign-in.ts`, `lib/access.ts`, `middleware.ts` |
+| Database | **Airtable is the only database.** The app reads and writes it through the Airtable REST API, from the server only (the token never reaches the browser). Tables and fields are referred to by ID. Reference tables are kept for up to 5 minutes and tasks for 30 seconds, to keep pages fast; every save through the app clears them. | `lib/airtable/client.ts`, `lib/airtable/ids.ts`, [data model](docs/data-model.md) |
+| Business rules | Plain TypeScript functions with no Airtable or Google calls, each with tests: due dates from Day 1, permissions, task assignment, filters, the calendar, the launch check. | `lib/*.ts` and `lib/*.test.ts` |
+| Calendar and reminders | A Google service account writes each task as an all-day event on the calendar of every person it is assigned to, with email reminders 7 days before and on the due date. It runs right after each change in the app, and an Admin can run it again with **Sync calendars now**. | `lib/calendar-sync.ts`, `lib/google/`, `app/calendar/sync/` |
+| Automations | **None.** The Airtable base has no automations, and there are no scheduled jobs. Reminder emails come from Google Calendar. | |
+
+Permissions are checked on the server for every page and every save. Hiding a button is never the only protection. The rules are in [CLAUDE.md](CLAUDE.md) (Users and permissions) and `lib/permissions.ts`.
+
+## How we built it with AI
+
+- **Tools:** Claude Code wrote most of the code, working in this repository. TODO (team): confirm whether anyone also used Codex, and for which parts.
+- **The agent's rules:** [CLAUDE.md](CLAUDE.md), which the agent reads before every task. In short:
+  - **Ask questions first, then propose a plan, and wait for approval before writing code.**
+  - **Do not invent business rules.** Unclear rules go to [docs/open-questions.md](docs/open-questions.md). A temporary guess is marked `// ASSUMPTION:` in the code.
+  - **Every decision goes in the Decision status table** with its date and who decided, in the same pull request.
+  - **Secrets stay on the server.** The Airtable token and Google keys live only in `.env.local` and Netlify. `.env.example` lists names only, and the agent never asks anyone to paste a secret.
+  - **No schema changes by the agent.** It never creates, renames or deletes Airtable tables or fields; it proposes the change, and Cecilia makes it. It works only on the team's development copy of the base.
+  - **Check permissions on the server**, and use fictional names only in data and tests.
+  - **Keep it simple for a non-developer to maintain:** few dependencies, plain code, NMU's look, no features nobody asked for.
+- **How a change got in:**
+  1. A branch and a pull request, never a push to `main`.
+  2. Automated tests (`npm test`) and a Netlify deploy preview to click through.
+  3. A teammate reviewed the preview and Cecilia merged.
+  4. Netlify deployed `main` automatically.
+- **What people decided:** the business rules (who may edit what, how due dates work, what the pages show) came from NMU's feedback (Nov 6 demo, Nov 20 dry run) and the team. The agent built and tested them.
+
+## Deploy from nothing
+
+For NMU, on NMU's own accounts. It takes about an hour. You need a computer with a web browser; you do not need to install anything or write code. Write each secret straight into the place it belongs (Netlify or a password manager) and never send it by email or chat.
+
+TODO (Carmen): add screenshots or a Scribe for steps 2, 4 and 5. TODO (Bonnie): follow these steps from nothing on Dec 9 and fix anything unclear.
+
+1. **Create the accounts** if NMU does not have them yet. The [sponsor handoff](docs/sponsor-handoff.md) says who should own each one:
+   - GitHub
+   - Netlify
+   - Airtable
+   - Google Cloud, with the NMU Google account
+2. **Copy the Airtable base.** Open the share link in the [sponsor handoff](docs/sponsor-handoff.md), choose **Copy base** and put it in NMU's workspace. It contains the NonYMCA and YMCA templates, the steps, the job titles and one placeholder Admin. Open the copy and note its **base ID**: the part of the address that starts with `app`.
+   - Check: the app finds tables and fields by ID (`lib/airtable/ids.ts`). TODO (Cecilia): confirm the IDs survive copying a base. If they change, this step needs a developer to update that file.
+3. **Put the first Admin in the Users table.** In the copied base, open **Users**. On the placeholder Admin row, type the Program Manager's real name and Google email, with Status **Active** and Rights **Admin**. Everyone else can be added later in the app (Admin → Users).
+4. **Create an Airtable token.**
+   1. Go to airtable.com/create/tokens → **Create token**.
+   2. Name it `NMU Onboarding app`.
+   3. Scopes: `data.records:read` and `data.records:write`.
+   4. Access: only the copied base.
+   5. Copy the token once, straight into step 7.
+5. **Copy the code to NMU's GitHub.**
+   - **If the team transferred the repository to NMU:** accept the transfer.
+   - **Otherwise:** create a new private repository and import this one, with **Import repository** on GitHub.
+6. **Set up Google sign-in** in NMU's Google Cloud project: follow [Google sign-in setup](docs/google-sign-in-setup.md), steps 1–3. Use `https://<your Netlify address>/api/auth/callback/google` as the redirect address. You get a Client ID and a Client secret.
+7. **Create the Netlify site.**
+   1. Netlify → **Add new project → Import an existing project → GitHub**, then pick the repository.
+   2. Netlify recognizes Next.js. Leave the build command as `npm run build`.
+   3. Before the first deploy, open **Project configuration → Environment variables** and add every variable below for the **Production** context. Mark the secret ones as secret.
+   4. Then **Deploy**.
+
+   | Variable | Value | Required |
+   |---|---|---|
+   | `AIRTABLE_API_KEY` | The token from step 4 | Yes |
+   | `AIRTABLE_BASE_ID` | The base ID from step 2 | Yes |
+   | `GOOGLE_CLIENT_ID` | From step 6 | Yes |
+   | `GOOGLE_CLIENT_SECRET` | From step 6 | Yes |
+   | `NEXTAUTH_SECRET` | A long random value. On a Mac, open Terminal and run `openssl rand -base64 32` | Yes |
+   | `NEXTAUTH_URL` | The site's address, for example `https://nmu-onboarding.netlify.app` (no `/` at the end) | Yes |
+   | `GOOGLE_SERVICE_ACCOUNT_JSON` | The calendar key, from step 9 | For calendar sync |
+   | `GOOGLE_CALENDAR_DELEGATION` | `true` once NMU's Workspace admin has given the calendar key domain-wide delegation | For calendar sync |
+   | `APP_URL` | The site's address, for links in calendar events | Optional |
+
+8. **Sign in.** Open the site and choose **Sign in with Google** with the email from step 3. You should land on My work, with the Admin menu at the top. Add your colleagues in **Admin → Users**.
+9. **Optional: turn on calendar sync and reminder emails.**
+   1. Follow [Google Calendar setup](docs/google-calendar-setup.md).
+   2. Add `GOOGLE_SERVICE_ACCOUNT_JSON` (and `GOOGLE_CALENDAR_DELEGATION`) in Netlify.
+   3. Redeploy: **Deploys → Trigger deploy**.
+   4. Open **Admin → Calendar sync** and choose **Sync calendars now**.
+
+If something fails, the [troubleshooting table in Google sign-in setup](docs/google-sign-in-setup.md#7-if-sign-in-does-not-work) covers the usual sign-in errors. A page that says it cannot load data usually means a wrong `AIRTABLE_API_KEY` or `AIRTABLE_BASE_ID`.
+
+**After it is live:**
+- Every change to `main` deploys automatically.
+- On Netlify's free plan:
+  - Each production deploy uses part of the monthly credits.
+  - Deploys of a private repository are built only for the one linked Git contributor.
+  - See the sponsor handoff for details.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env.local` and fill in the values (never commit `.env.local`). Google sign-in needs its four values; see [Google sign-in setup](docs/google-sign-in-setup.md).
+For a developer. Needs Node.js 20 or newer.
+
+1. Copy `.env.example` to `.env.local` and fill in the values. Use a development Airtable base and a development Google sign-in client, never NMU's live base. Never commit `.env.local`.
 2. Install and start:
 
-```bash
-npm install
-npm run dev
-```
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) and **Sign in with Google**. Your Google email must be on an Active row of the Airtable Users table with an Access (Admin, Staff or Leadership); what you can do follows that Access. Then use:
+3. Open http://localhost:3000 and sign in with a Google account whose email is on an Active row of the Users table.
 
-- `/my-work`: My work list, with program, state, city, task type and inclusive due-date filters
-- `/projects`: Projects. Every active user sees every project; only Admins edit everything (others are read-only outside their own or their managed Staff's tasks)
-- `/tasks/[id]`: task page (mark done, notes, link, file attachments up to 5 MB, and "Add to Google Calendar" for open tasks with a due date, or who has the task on their calendar once calendar sync is set up)
-- `/projects/new`: create a project and its tasks from a profile (Admin only, opened with **+ Create a project** on the Projects page)
-- `/projects/[id]`: project tasks, notes and completion history, subject to project access. Admins can permanently delete the project and its tasks
-- `/templates`: create templates and edit, remove or reorder steps (Admin only)
-- `/users`: Admin only. Add users, change their email, access (user type), job titles (roles), who they report to (Staff only) and status (Active or Inactive). Nobody is deleted; an Admin cannot deactivate or change themselves, and one active Admin always remains. Below the users, Admins add, rename or delete roles (a role in use cannot be deleted).
-- `/team`: Leadership's own Staff list and team tasks; Admin can manage any Leadership list.
-- `/calendar`: everyone. A month calendar with each task on its due date, in the status colors; **My tasks** (the My work rule) or **Everyone** (every task in active projects). Selecting a task opens its task page.
-- `/calendar/sync`: Admin only (Admin → Calendar sync). Google Calendar sync: who gets calendar events, how each person connects their calendar, and **Sync calendars now**. See [Google Calendar setup](docs/google-calendar-setup.md).
-
-See [the template and task guide](docs/template-and-task-guide.md) for the save behavior, filters and duplicate-project flow.
-
-The Airtable token needs read **and write** access (`data.records:read`, `data.records:write`) for marking tasks done, adding notes, creating projects and saving templates or extra tasks.
+Sign-in works only on the address in `NEXTAUTH_URL`, so Netlify deploy previews show the login page only. Test changes locally before merging.
 
 ## Tests
 
 ```bash
-npm test
+npm test        # the business rules, with made-up data; no Airtable calls
+npm run build   # the production build, as Netlify runs it
 ```
 
-Runs task generation, permissions, filtering and template isolation checks with made-up data. Tests do not call Airtable. Run `npm run build` to check the production build.
+## Where things are
 
-## Environment variables
+| Page | Who | Folder |
+|---|---|---|
+| My work (home) | Everyone | `app/my-work` |
+| Projects, a project, Create a project | Everyone sees; Admins change | `app/projects` |
+| A task | Everyone sees; people assigned, their managing leader and Admins change | `app/tasks/[id]` |
+| Calendar | Everyone | `app/calendar` |
+| My team | Leadership | `app/team` |
+| Users, Task templates, Calendar sync | Admins | `app/users`, `app/templates`, `app/calendar/sync` |
+| Sign in | Everyone | `app/login` |
 
-Names only. Put values in `.env.local` (local) or Netlify (production).
-
-- `AIRTABLE_API_KEY`
-- `AIRTABLE_BASE_ID`
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: the Google sign-in (OAuth) client. Different values locally and on Netlify.
-- `NEXTAUTH_SECRET`: a long random value that signs the session cookie (`openssl rand -base64 32`). Different values locally and on Netlify.
-- `NEXTAUTH_URL`: the app's address, `http://localhost:3000` locally; on Netlify the production address, set for the Production context only.
-- `GOOGLE_SERVICE_ACCOUNT_JSON` (optional): the Google service account key that lets the app keep tasks on people's Google Calendars. Unset: no sync, and tasks show the manual Add to Google Calendar button.
-- `GOOGLE_CALENDAR_DELEGATION` (optional): `true` once NMU's Google Workspace admin has given the service account domain-wide delegation.
-- `APP_URL` (optional): the app's address for links in calendar events.
-
-Use the team development Airtable base only.
-
-## Deploy
-
-Hosted on Netlify, auto-deployed from `main`. Sign-in works only on the production address (`NEXTAUTH_URL`); deploy previews show the login page only. `ALLOW_ADMIN_ON_LIVE` is no longer used and can be deleted from Netlify.
+Day-to-day use (creating projects, editing templates, filters) is described in the [template and task guide](docs/template-and-task-guide.md).
