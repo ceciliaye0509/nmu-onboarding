@@ -134,7 +134,7 @@ The field names in the Users, Steps and Work exports match this document. Field 
 - **Steps:** 141, all in NonYMCA. Names, order, Roles and Days match the original Program Raw Data in all 141 rows. Every Days value is filled. 23 steps list more than one role, 4 steps have Days = −1, and 1 step has a dependency (NonYMCA-24 depends on NonYMCA-4). **Category is empty on every Step and every Work record**, so the task type filter has nothing to show until types are assigned.
 - **Users (9):** Willy Bowker (Admin, Program Manager), Jordan Ellis (Admin, Program Manager), Sam Okafor (Admin, Program Assistant), Taylor Brooks (Leadership, Executive Director), Morgan Patel (Leadership, Operations Director), Riley Chen (Leadership, Marketing Director), Jane Smith (Staff, Grant Writer), Casey Nguyen (Staff, Grant Writer), Avery Stone (Staff, Board Member). All are Active.
   - Willy and Jane are the original test users (user1 and user2 at example.com). The original data has no tasks for them.
-  - **Only 2 of 9 users have an Email Address** (Willy and Jane). Email Address is the primary field, so linked users without one show as "Unnamed record". Sign-in will match on email, so the others need one first.
+  - **Only 2 of 9 users have an Email Address** (Willy and Jane). Email Address is the primary field, so linked users without one show as "Unnamed record". Sign-in matches on email, so only people with a Google email on their row can sign in (Dec 4: 9 of 16 rows have one, including one test row per team member).
   - **Managed By is empty for all users.** The one-time team initialization decided on Nov 6 has not been done in this base yet.
 - The YMCA template has no steps yet (see `open-questions.md`).
 
@@ -147,10 +147,9 @@ The team's earliest and complete data: 141 tasks, each with a Timeline label, a 
 - The app stores only Days, not the Timeline label. "4 months prior" is 112 days (16 weeks).
 
 ## Rules
-- **Deleting a project (Nov 6, Carmen):** only an Admin, and only in local development until sign-in exists. The app deletes the project's Work records first, then the Session, in batches of 10. It first asks the Admin to type the word delete (the full project name until Nov 19), and it refuses if any task is also linked to another project. Notes and completion history on those tasks are deleted with them. Deleting a project does not delete a Site record.
+- **Deleting a project (Nov 6, Carmen):** only a signed-in Admin. The app deletes the project's Work records first, then the Session, in batches of 10. It first asks the Admin to type the word delete (the full project name until Nov 19), and it refuses if any task is also linked to another project. Notes and completion history on those tasks are deleted with them. Deleting a project does not delete a Site record.
 - **Generating tasks:**
   - An admin picks a Site, a Template and a Day 1 date. Only Admins may do this, and the server checks it.
-  - Until sign-in exists (build stage 4), project creation works only in local development. It is turned off on Netlify.
   - **Decided Nov 6 by Carmen:** the same Site + Template + Day 1 means the same project. If it already exists, do not create or change any Work records. Offer **View project details** or **Skip**. Extra tasks can be added explicitly through project details, subject to permissions.
   - A new Session gets Start Date = Day 1, Site, Template, Duration (Days) = 5 and Status = Not started.
   - For each Step in the Session's Template, create one Work record that links the Step and the Session.
@@ -165,7 +164,7 @@ The team's earliest and complete data: 141 tasks, each with a Timeline label, a 
   - Dependencies on revised steps are copied and remapped before publishing the template's complete ordered list. Unchanged independent steps are reused.
   - Saving a template does not write to Work or Session. Existing task names, instructions, dates, assignments, completion and notes stay intact.
   - **Decided Nov 6 by Carmen:** renaming a template updates the displayed template name on existing projects. Project names and task content stay intact.
-  - Template saving is Admin-only and available only in local development until secure sign-in exists.
+  - Template saving is Admin-only; the server checks the signed-in Admin again on every save.
 - **Dates:**
   - Treat all dates as `YYYY-MM-DD`.
   - Read Start Date and Days, and calculate due dates in the app. Don't rely on how Airtable displays the Due Date formula, because it can show one day early because of time zones.

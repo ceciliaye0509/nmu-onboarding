@@ -5,8 +5,8 @@ import { saveTeam } from "./actions";
 
 type Member = { id: string; name: string; active: boolean; selected: boolean };
 
-export default function TeamForm({ leaderId, revision, staff, blocked }: {
-  leaderId: string; revision: string; staff: Member[]; blocked: boolean;
+export default function TeamForm({ leaderId, revision, staff }: {
+  leaderId: string; revision: string; staff: Member[];
 }) {
   const original = staff.filter(s => s.selected).map(s => s.id);
   const [selected, setSelected] = useState(original);
@@ -24,7 +24,7 @@ export default function TeamForm({ leaderId, revision, staff, blocked }: {
     <input type="hidden" name="leaderId" value={leaderId} />
     <input type="hidden" name="revision" value={revision} />
     {selected.map(id => <input key={id} type="hidden" name="staffId" value={id} />)}
-    <fieldset className="template-controls" disabled={blocked || pending}>
+    <fieldset className="template-controls" disabled={pending}>
       {team.length === 0 && <p className="empty">No staff on this team yet. Add someone below.</p>}
       <ul className="team-members">
         {team.map(s => <li key={s.id}>

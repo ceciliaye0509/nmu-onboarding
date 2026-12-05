@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canAdministerTask, canCreateTaskForOwner } from "@/lib/access";
-import { freshViewerAndUsers, requireLocalManagement } from "@/lib/airtable/authorization";
+import { freshViewerAndUsers } from "@/lib/airtable/authorization";
 import { createRecords, deleteRecords, fieldIds, fieldString, getRecord, listAllRecords, updateRecord, updateRecords, type AirtableRecord } from "@/lib/airtable/client";
 import { loadSites, resolveSite } from "@/lib/airtable/sites";
 import { findExactSite, parseLocation } from "@/lib/site-location";
@@ -48,7 +48,6 @@ function assignmentFields(ownerIds: string[], roleIds: string[]) {
 export async function addProjectTask(_previous: AddTaskState, form: FormData): Promise<AddTaskState> {
   const projectId = String(form.get("projectId") || "");
   try {
-    requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const context = await freshViewerAndUsers();
     const { viewer } = context;
@@ -76,10 +75,9 @@ export async function addProjectTask(_previous: AddTaskState, form: FormData): P
 
 export type DeleteProjectState = { error?: string };
 
-/** Admin only, local development only. Permanently deletes a project and all of its tasks. */
+/** Admin only. Permanently deletes a project and all of its tasks. */
 export async function deleteProject(_previous: DeleteProjectState, form: FormData): Promise<DeleteProjectState> {
   try {
-    requireLocalManagement();
     const projectId = String(form.get("projectId") || "");
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const { viewer } = await freshViewerAndUsers();
@@ -130,7 +128,7 @@ async function applyLocation(projectId: string, form: FormData): Promise<boolean
 export type SaveTemplateState = { error?: string };
 
 /**
- * Admin only, local development only. Saves a project's current tasks as a new
+ * Admin only. Saves a project's current tasks as a new
  * Active template. The project itself is not changed. Tasks with no due date
  * are left out. Dependencies are not copied.
  */
@@ -139,7 +137,6 @@ export async function saveProjectAsTemplate(_previous: SaveTemplateState, form: 
   let templateId = "";
   let skipped = 0;
   try {
-    requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const { viewer } = await freshViewerAndUsers();
     if (viewer.userType !== "Admin") throw new Error("Only an Admin can save a template.");
@@ -178,7 +175,6 @@ export async function addProjectTasks(_previous: AddTaskState, form: FormData): 
   const projectId = String(form.get("projectId") || "");
   let added = 0, skipped = 0;
   try {
-    requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const context = await freshViewerAndUsers();
     const { viewer } = context;
@@ -290,7 +286,7 @@ async function applyDayOne(projectId: string, form: FormData): Promise<{ moved: 
 export type ProjectDetailsState = { error?: string };
 
 /**
- * Admin only, local development only (or ALLOW_ADMIN_ON_LIVE). The "Project
+ * Admin only. The "Project
  * details" form saves the location and Day 1 together (Nov 17, Cecilia Ye):
  * location first, then Day 1. Each part keeps its own checks; a part that did
  * not change is skipped.
@@ -300,7 +296,6 @@ export async function saveProjectDetails(_previous: ProjectDetailsState, form: F
   let locationChanged = false;
   let day: { moved: number; kept: number; shiftDays: number } | null = null;
   try {
-    requireLocalManagement();
     if (!/^rec[A-Za-z0-9]{14}$/.test(projectId)) throw new Error("Choose a valid project first.");
     const { viewer } = await freshViewerAndUsers();
     if (!canAdministerTask(viewer)) throw new Error("Only an Admin can change a project's details.");

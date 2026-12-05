@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { canOpenProjectsPage, canViewProject, getViewer, hasAssignment } from "@/lib/access";
+import { canOpenProjectsPage, canViewProject, requireViewer, hasAssignment } from "@/lib/access";
 import { loadAppData } from "@/lib/airtable/load-app-data";
 import { daysBetween, formatDate, isIsoDate } from "@/lib/dates";
 import LoadError from "../_components/load-error";
@@ -22,12 +22,12 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     return <LoadError error={error} />;
   }
 
-  const viewer = await getViewer(data.users);
-  if (!viewer || !canOpenProjectsPage(viewer)) {
+  const viewer = await requireViewer(data.users);
+  if (!canOpenProjectsPage(viewer)) {
     return (
       <main>
         <h2>Projects</h2>
-        <p>Choose an active user from the “Viewing as” menu to open the Projects page.</p>
+        <p>Your account cannot open the Projects page.</p>
       </main>
     );
   }

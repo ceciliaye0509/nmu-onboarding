@@ -9,9 +9,9 @@ import { saveTemplate } from "./actions";
 
 // The Save template button sits in a bar that stays at the bottom of the screen, so a
 // change to step 1 of 141 can be saved without scrolling to the end (Nov 30, Cecilia Ye).
-function Controls({ blocked, dirty, children }: { blocked: boolean; dirty: boolean; children: ReactNode }) {
+function Controls({ dirty, children }: { dirty: boolean; children: ReactNode }) {
   const { pending } = useFormStatus();
-  return <fieldset disabled={blocked || pending} className="template-controls">
+  return <fieldset disabled={pending} className="template-controls">
     {children}
     <div className="template-save-bar">
       <span className="small">{pending ? "Saving…" : dirty ? <strong className="unsaved">Unsaved changes</strong> : <span className="muted">No unsaved changes</span>}</span>
@@ -19,7 +19,7 @@ function Controls({ blocked, dirty, children }: { blocked: boolean; dirty: boole
     </div>
   </fieldset>;
 }
-export default function TemplateEditor({ template, initial, roles, categories, blocked }: { template?: EditableTemplate; initial?: { name: string; steps: TemplateStep[] }; roles: TemplateRole[]; categories: string[]; blocked: boolean }) {
+export default function TemplateEditor({ template, initial, roles, categories }: { template?: EditableTemplate; initial?: { name: string; steps: TemplateStep[] }; roles: TemplateRole[]; categories: string[] }) {
   const [name, setName] = useState(template?.name || initial?.name || "");
   const [status, setStatus] = useState(template?.status || "Active");
   const [steps, setSteps] = useState<TemplateStep[]>(template?.steps || initial?.steps || []);
@@ -28,11 +28,11 @@ export default function TemplateEditor({ template, initial, roles, categories, b
   const [saved] = useState(() => template ? JSON.stringify({ name: template.name, status: template.status, steps: template.steps }) : "");
   const dirty = JSON.stringify({ name, status, steps }) !== saved;
   useEffect(() => {
-    if (!dirty || blocked) return;
+    if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty, blocked]);
+  }, [dirty]);
   // Small animations (Nov 30, Cecilia Ye): a step opened by a click slides open, and a
   // moved step flashes light blue once. Nothing moves when the page first loads.
   const [openedByClick, setOpenedByClick] = useState(false);
@@ -87,7 +87,7 @@ export default function TemplateEditor({ template, initial, roles, categories, b
     <input name="id" type="hidden" value={template?.id || ""} />
     <input name="revision" type="hidden" value={template?.revision || ""} />
     <input name="draft" type="hidden" value={JSON.stringify({ name, status, steps })} />
-    <Controls blocked={blocked} dirty={dirty}>
+    <Controls dirty={dirty}>
       <div className="template-fields">
         <label>Template name<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>
         <label>Status<select value={status} onChange={e => setStatus(e.target.value as "Active" | "Inactive")}><option>Active</option><option>Inactive</option></select></label>

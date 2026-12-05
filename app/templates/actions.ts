@@ -1,21 +1,16 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getViewerId } from "@/lib/access";
+import { freshAdmin } from "@/lib/airtable/authorization";
 import { createRecords, deleteRecords, fieldIds, fieldString, getRecord, listAllRecords, updateRecord, updateRecords } from "@/lib/airtable/client";
 import { FIELDS, TABLES } from "@/lib/airtable/ids";
 import { readSteps, revisionOf } from "@/lib/templates/data";
 import { stageTemplateSteps, templateDeletionBlockedReason, validateTemplate } from "@/lib/templates/rules";
-import { managementOpen } from "@/lib/management";
 export type TemplateSaveState = { error?: string };
 export async function saveTemplate(_previous: TemplateSaveState, form: FormData): Promise<TemplateSaveState> {
   let resultId = "";
   try {
-    if (!managementOpen()) throw new Error("Template saving is available in local development until secure sign-in is added.");
-    const viewerId = await getViewerId();
-    if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose an Admin from Viewing as first.");
-    const viewer = await getRecord(TABLES.users, viewerId);
-    if (fieldString(viewer.fields, FIELDS.users.status) !== "Active" || fieldString(viewer.fields, FIELDS.users.rights) !== "Admin") throw new Error("Only active Admins can save templates.");
+    await freshAdmin("save templates");
     const id = String(form.get("id") || "");
     if (id && !/^rec[A-Za-z0-9]{14}$/.test(id)) throw new Error("Invalid template.");
     const roles = await listAllRecords(TABLES.roles);
@@ -44,17 +39,13 @@ export async function saveTemplate(_previous: TemplateSaveState, form: FormData)
 }
 
 /**
- * Admin only, local development only. Deletes a template that no project uses,
+ * Admin only. Deletes a template that no project uses,
  * together with the steps that belong only to it. Refuses standard profiles and
  * any template whose steps are still linked to project tasks.
  */
 export async function deleteTemplate(templateId: string): Promise<{ error?: string }> {
   try {
-    if (!managementOpen()) throw new Error("Deleting templates is available in local development until secure sign-in is added.");
-    const viewerId = await getViewerId();
-    if (!/^rec[A-Za-z0-9]{14}$/.test(viewerId)) throw new Error("Choose an Admin from Viewing as first.");
-    const viewer = await getRecord(TABLES.users, viewerId);
-    if (fieldString(viewer.fields, FIELDS.users.status) !== "Active" || fieldString(viewer.fields, FIELDS.users.rights) !== "Admin") throw new Error("Only active Admins can delete templates.");
+    await freshAdmin("delete templates");
     if (!/^rec[A-Za-z0-9]{14}$/.test(templateId)) throw new Error("Invalid template.");
     const template = await getRecord(TABLES.templates, templateId);
     const stepIds = fieldIds(template.fields, FIELDS.templates.steps);
