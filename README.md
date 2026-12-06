@@ -90,7 +90,7 @@ TODO (Carmen): add screenshots for step 7 (needs a Netlify account). TODO (Yurun
 7. **Create the Netlify site.**
    1. Netlify → **Projects → Add new project**. Under **Import a Git repository**, choose **GitHub**, then pick the repository.
    2. Netlify recognizes Next.js. Leave the build command as `npm run build` and the publish directory as `.next` (you can check later under **Project configuration → Developer settings → Build settings**).
-   3. Before the first deploy, open **Project configuration → Environment variables → Add a variable → Add a single variable** for each variable below. Choose **Different value for each deploy context** and fill in **Production** only. Tick **Contains secret values** for the secret ones.
+   3. Before the first deploy, open **Project configuration → Environment variables → Add a variable → Add a single variable** for each variable below. Choose **Different value for each deploy context** and fill in **Production** only. Leave Deploy Previews and the other boxes empty, even though Netlify suggests filling them: sign-in works only on the main address, so previews show just the login page anyway. Tick **Contains secret values** for the secret ones.
    4. Then **Deploy**.
 
    | Variable | Value | Required |
