@@ -68,10 +68,7 @@ export default async function RootLayout({
                 className="brand-logo"
                 priority
               />
-              <span className="brand-name">
-                Onboarding
-                <span className="brand-note">Development copy</span>
-              </span>
+              <span className="brand-name">Onboarding</span>
             </Link>
             {/* The menu shows only to people with access; the login page has none. */}
             <nav>
@@ -93,12 +90,6 @@ export default async function RootLayout({
             )}
           </div>
         </header>
-        {/* TEMPORARY test-site notice (Nov 12, Cecilia Ye): the sponsor tests this
-            version with sample data. Remove before handoff, with the sample data
-            (docs/sample-data.md). */}
-        <p className="test-site-notice" role="note">
-          Test version: every project, person and task here is sample data.
-        </p>
         {children}
       </body>
     </html>
