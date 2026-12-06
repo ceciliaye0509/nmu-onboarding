@@ -21,8 +21,11 @@ test("cleans the values: trims names, lowercases the email, removes duplicate ro
   assert.deepEqual(out.roleIds, ["rGW"]);
 });
 
-test("email is required, must look like an email, and must not belong to someone else", () => {
-  assert.throws(() => validateUserInput({ ...input, email: " " }, { users, roleIds }), /Enter an email/);
+test("email may be empty; when given it must look like an email and not belong to someone else", () => {
+  // Dec 5 (Cecilia Ye): someone who never signs in can still be assigned tasks.
+  assert.equal(validateUserInput({ ...input, email: " " }, { users, roleIds }).email, "");
+  // Two people without an email are not a clash (s2 has none).
+  assert.equal(validateUserInput({ ...input, email: "" }, { users, roleIds, editingId: "s1" }).email, "");
   assert.throws(() => validateUserInput({ ...input, email: "not-an-email" }, { users, roleIds }), /valid email/);
   assert.throws(() => validateUserInput({ ...input, email: "STAFF@example.com" }, { users, roleIds }), /Another user/);
   // A user may keep their own email when edited.
@@ -64,4 +67,16 @@ test("no change may leave the app without an active Admin", () => {
 
 test("adding a new user never breaks the protection", () => {
   assert.doesNotThrow(() => checkAdminProtection("a1", users, "", { userType: "Staff", status: "Inactive" }));
+});
+
+test("an Admin cannot remove their own email, and the last Admin who can sign in keeps one", () => {
+  assert.throws(() => checkAdminProtection("a1", users, "a1", { userType: "Admin", status: "Active", email: "" }), /your own email/);
+  const oneAdmin: ExistingUser[] = [
+    { id: "a1", email: "a@example.com", userType: "Admin", active: true },
+    { id: "a2", email: "", userType: "Admin", active: true },
+  ];
+  // a2 has no email, so removing a1's Admin access would leave nobody who can sign in as Admin.
+  assert.throws(() => checkAdminProtection("a2", oneAdmin, "a1", { userType: "Staff", status: "Active", email: "a@example.com" }), /without an active Admin/);
+  // Clearing another person's email is fine while an Admin with an email remains.
+  assert.doesNotThrow(() => checkAdminProtection("a1", users, "s1", { userType: "Staff", status: "Active", email: "" }));
 });

@@ -263,11 +263,25 @@ const WORK_TAG = "airtable-work";
 const WORK_SECONDS = 30;
 const WORK_FIELDS: readonly string[] = Object.values(FIELDS.work);
 
+// Handoff fix (Dec 5, Cecilia Ye, from Bonnie's test): after Day 1 moved on a
+// new project, pages showed "0 of 0 tasks" for a few minutes, because the kept
+// task list could be older than the project. The kept copy is now filed under
+// the current list of projects and their Day 1 (Session is read fresh on every
+// page), so creating or deleting a project, or moving a Day 1, always starts a
+// fresh copy of the tasks.
 const cachedWorkRecords = unstable_cache(
-  async () => listAllRecords(TABLES.work, WORK_FIELDS),
-  ["airtable-work-v1", process.env.AIRTABLE_BASE_ID || ""],
+  async (_projects: string) => listAllRecords(TABLES.work, WORK_FIELDS),
+  ["airtable-work-v2", process.env.AIRTABLE_BASE_ID || ""],
   { revalidate: WORK_SECONDS, tags: [WORK_TAG] },
 );
+
+/** "id:Day 1" for every project, so the kept tasks belong to exactly this set of projects. */
+function projectsKey(sessions: AirtableRecord[]): string {
+  return sessions.map((r) => `${r.id}:${String(r.fields[FIELDS.session.startDate] ?? "")}`).sort().join(",");
+}
+
+// Projects are read once per page and shared (React cache).
+const pageSessions = cache((): Promise<AirtableRecord[]> => listAllRecords(TABLES.session));
 
 /** Clears the kept copies when a write touches a kept table. */
 function forgetReferenceTables(tableId: string): void {
@@ -277,10 +291,12 @@ function forgetReferenceTables(tableId: string): void {
 
 // For pages. Writes and permission checks call the uncached functions above,
 // so they always see the latest Airtable data.
-export const listPageRecords = cache((tableId: string): Promise<AirtableRecord[]> =>
-  REFERENCE_TABLES.has(tableId) ? cachedReferenceRecords(tableId)
-    : tableId === TABLES.work ? cachedWorkRecords()
-    : listAllRecords(tableId));
+export const listPageRecords = cache(async (tableId: string): Promise<AirtableRecord[]> => {
+  if (REFERENCE_TABLES.has(tableId)) return cachedReferenceRecords(tableId);
+  if (tableId === TABLES.session) return pageSessions();
+  if (tableId === TABLES.work) return cachedWorkRecords(projectsKey(await pageSessions()));
+  return listAllRecords(tableId);
+});
 
 /** Batch updates, at most 10 per request. Callers authorize their target records first. */
 async function updateRecordsNow(tableId: string, records: AirtableRecord[]): Promise<void> {
