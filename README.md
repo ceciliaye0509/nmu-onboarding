@@ -63,7 +63,7 @@ Permissions are checked on the server for every page and every save. Hiding a bu
 
 For NMU, on NMU's own accounts. It takes about an hour. You need a computer with a web browser; you do not need to install anything or write code. Write each secret straight into the place it belongs (Netlify or a password manager) and never send it by email or chat.
 
-TODO (Carmen): add screenshots for step 7 (needs a Netlify account). TODO (Yurun): follow these steps from nothing on Dec 9 and report anything unclear.
+TODO (Yurun): follow these steps from nothing on Dec 9 and report anything unclear.
 
 1. **Create the accounts** if NMU does not have them yet. The [sponsor handoff](docs/sponsor-handoff.md) says who should own each one:
    - GitHub
@@ -89,8 +89,26 @@ TODO (Carmen): add screenshots for step 7 (needs a Netlify account). TODO (Yurun
 6. **Set up Google sign-in** in NMU's Google Cloud project: follow [Google sign-in setup](docs/google-sign-in-setup.md), steps 1–3. Use `https://<your Netlify address>/api/auth/callback/google` as the redirect address. You get a Client ID and a Client secret.
 7. **Create the Netlify site.**
    1. Netlify → **Projects → Add new project**. Under **Import a Git repository**, choose **GitHub**, then pick the repository.
+
+      <img src="docs/images/netlify-1-projects.png" width="720" alt="Netlify Projects page with the Add new project button">
+
+
+      <img src="docs/images/netlify-2-import-git.png" width="720" alt="Netlify's Import a Git repository section with the GitHub button">
+
    2. Netlify recognizes Next.js. Leave the build command as `npm run build` and the publish directory as `.next` (you can check later under **Project configuration → Developer settings → Build settings**).
+
+      <img src="docs/images/netlify-3-build-settings.png" width="720" alt="Netlify Build settings: runtime Next.js, build command npm run build, publish directory .next">
+
    3. Before the first deploy, open **Project configuration → Environment variables → Add a variable → Add a single variable** for each variable below. Choose **Different value for each deploy context** and fill in **Production** only. Leave Deploy Previews and the other boxes empty, even though Netlify suggests filling them: sign-in works only on the main address, so previews show just the login page anyway. Tick **Contains secret values** for the secret ones.
+
+      <img src="docs/images/netlify-5-add-menu.png" width="720" alt="The Add a variable menu with Add a single variable">
+
+
+      <img src="docs/images/netlify-6-new-variable.png" width="720" alt="The New environment variable form with Key, Contains secret values, Scopes and Values">
+
+
+      <img src="docs/images/netlify-7-production-value.png" width="720" alt="Different value for each deploy context selected, showing the Production box">
+
    4. Then **Deploy**.
 
    | Variable | Value | Required |
@@ -104,6 +122,10 @@ TODO (Carmen): add screenshots for step 7 (needs a Netlify account). TODO (Yurun
    | `GOOGLE_SERVICE_ACCOUNT_JSON` | The calendar key, from step 9 | For calendar sync |
    | `GOOGLE_CALENDAR_DELEGATION` | `true` once NMU's Workspace admin has given the calendar key domain-wide delegation | For calendar sync |
    | `APP_URL` | The site's address, for links in calendar events | Optional |
+
+   When you are done, the list looks like this (values stay hidden):
+
+      <img src="docs/images/netlify-4-env-list.png" width="720" alt="Netlify's environment variables list with the Airtable, Google and NextAuth variable names">
 
 8. **Sign in.** Open the site and choose **Sign in with Google** with the email from step 3. You should land on My work, with the Admin menu at the top. Add your colleagues in **Admin → Users**.
 9. **Optional: turn on calendar sync and reminder emails.**
