@@ -88,9 +88,9 @@ TODO (Carmen): add screenshots for step 7 (needs a Netlify account). TODO (Yurun
    - **Otherwise:** create a new private repository and import this one, with **Import repository** on GitHub.
 6. **Set up Google sign-in** in NMU's Google Cloud project: follow [Google sign-in setup](docs/google-sign-in-setup.md), steps 1–3. Use `https://<your Netlify address>/api/auth/callback/google` as the redirect address. You get a Client ID and a Client secret.
 7. **Create the Netlify site.**
-   1. Netlify → **Add new project → Import an existing project → GitHub**, then pick the repository.
-   2. Netlify recognizes Next.js. Leave the build command as `npm run build`.
-   3. Before the first deploy, open **Project configuration → Environment variables** and add every variable below for the **Production** context. Mark the secret ones as secret.
+   1. Netlify → **Projects → Add new project**. Under **Import a Git repository**, choose **GitHub**, then pick the repository.
+   2. Netlify recognizes Next.js. Leave the build command as `npm run build` and the publish directory as `.next` (you can check later under **Project configuration → Developer settings → Build settings**).
+   3. Before the first deploy, open **Project configuration → Environment variables → Add a variable → Add a single variable** for each variable below. Choose **Different value for each deploy context** and fill in **Production** only. Tick **Contains secret values** for the secret ones.
    4. Then **Deploy**.
 
    | Variable | Value | Required |
