@@ -50,7 +50,7 @@ export default async function UsersPage({
         <div className="user-form-row">
         <label>First name<input name="firstName" required maxLength={100} defaultValue={u?.firstName || ""} /></label>
         <label>Last name<input name="lastName" maxLength={100} defaultValue={u?.lastName || ""} /></label>
-        <label>Email (used to sign in with Google)<input name="email" type="email" required maxLength={254} defaultValue={u?.email || ""} /></label>
+        <label>Email (used to sign in with Google; leave empty if this person does not sign in)<input name="email" type="email" maxLength={254} defaultValue={u?.email || ""} /></label>
         </div>
         <div className="user-form-row">
         <label>Access

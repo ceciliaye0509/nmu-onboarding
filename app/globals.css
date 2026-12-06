@@ -112,16 +112,6 @@ header {
   letter-spacing: 0.08em;
 }
 
-.brand-note {
-  display: block;
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: var(--text-xs);
-  color: var(--muted);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 /* ---- Headings ---- */
 /* Page titles are uppercase like the NMU site. A title that is a name (a task
    or a project) uses .title-name instead: long names are hard to read in capitals. */
@@ -365,16 +355,6 @@ a:hover {
 }
 
 /* Temporary line under the header while the sponsor tests with sample data (app/layout.tsx). */
-.test-site-notice {
-  background: var(--sky-light);
-  border-bottom: 1px solid var(--sky);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  text-align: center;
-  padding: 6px 16px;
-  margin: 0;
-}
-
 .notice {
   background: var(--sky-light);
   border: 1px solid var(--sky);
