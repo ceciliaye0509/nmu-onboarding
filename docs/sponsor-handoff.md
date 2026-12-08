@@ -51,6 +51,13 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
 - **Safe sign-in sessions:** sessions last 8 hours. After signing in, the app only sends people to its own pages, never to another website. Search engines are told not to list the site.
 - **Fictional test data:** our test data uses made-up names. The base NMU copies has no test records.
 
+**How we checked it:**
+- **Automated tests:** 169 tests run on every change (`npm test`). They cover who may see and change what for each user type, the sign-in rules (unknown, inactive or duplicate emails are refused), and the Admin protections (an Admin cannot lock themselves or everyone else out).
+- **A walk-through with every user type:** on Dec 5, 2026 a teammate signed in on the live site as an Admin, a Staff member and a Leadership member and went through every step of the [testing one-pager](testing.md). Each could do exactly what the permission table allows and was refused the rest. The bugs she found were fixed before handoff.
+- **Sign-in refusals:** a Google account that is not on the user list lands on the login page and gets no data. A Netlify preview address cannot be used to sign in at all.
+- **Deployment from nothing:** on Dec 7, 2026 another teammate deployed the app on her own new accounts by following only the README, and signed in successfully.
+- **Secrets:** we searched the full Git history for tokens, keys and `.env` files (Dec 4) and found none.
+
 **What NMU must do before staff use it:**
 - [ ] Set up every account under NMU's own name (table above). Do not reuse any student's Google Cloud project, Netlify site or Airtable token.
 - [ ] Create new secrets (Airtable token, `NEXTAUTH_SECRET`, Google client secret, calendar key) and put them only in Netlify.
@@ -66,6 +73,8 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
 - **No action log yet.** Changes to a task are written into its Notes, but changes to users and templates are not logged.
 - **Data typed straight into Airtable takes a few minutes to show.** Up to 5 minutes for reference tables, 30 seconds for tasks.
 - **Attachments are limited to 5 MB each.** Airtable download links expire after about 2 hours.
+- **Reminder emails need domain-wide delegation.** Google keeps reminders per person, so the two email reminders reach people only once NMU's Google Workspace admin turns on domain-wide delegation for the calendar key. Until then, events appear on calendars without notifications ([Google Calendar setup](google-calendar-setup.md)).
+- **Creating a project takes about 45 seconds** for the 141-step NonYMCA template, because Airtable accepts only a few writes per second. Keep the page open until it finishes. A much longer template could take longer still.
 - **Keep Next.js up to date.** In December 2026, `npm audit` reported a moderate issue in the installed Next.js version. Whoever maintains the code should update Next.js now and then and run `npm audit`.
 
 ## The Airtable base

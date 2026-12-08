@@ -4,8 +4,6 @@ A web app that plans each new No More Under (NMU) Swim Safely site. An Admin pic
 
 Built by UW iSchool INFO 492 Team 5 (Bonnie Zhang, Cecilia Ye, Yurun Wang, Carmen Liu), autumn 2026, for NMU to run and maintain on its own accounts.
 
-> TODO (Cecilia, before submitting): check every section against the app on the day of handoff.
-
 - **How it is built:** [Architecture](#how-it-is-built)
 - **How we built it with AI:** [AI tools and rules](#how-we-built-it-with-ai)
 - **Deploy it on your own accounts:** [Deploy from nothing](#deploy-from-nothing)

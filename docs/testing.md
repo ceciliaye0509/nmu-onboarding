@@ -3,7 +3,7 @@
 How to try NMU Onboarding as each type of user. All data on the test site is fictional.
 
 - **Test site:** https://nmu-onboarding.netlify.app
-- **Code:** https://github.com/ceciliaye0509/nmu-onboarding (private; ask Cecilia for access). TODO (Cecilia): the new address after the transfer to NMU.
+- **Code:** https://github.com/ceciliaye0509/nmu-onboarding (private: ask Cecilia for access). After the course, ownership moves to NMU's GitHub account and this address will forward to the new one.
 
 ## Signing in
 
