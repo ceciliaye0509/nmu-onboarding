@@ -105,54 +105,57 @@ export default async function UsersPage({
 
       {/* Each person is one row; "Edit" opens their form in a full-width row underneath,
           so the fields are not squeezed into the Name column (Nov 22, Cecilia Ye). */}
-      <table className="users-table">
-        <colgroup>
-          <col className="c-name" /><col className="c-email" /><col className="c-access" />
-          <col className="c-job" /><col className="c-reports" /><col className="c-status" /><col className="c-edit" />
-        </colgroup>
-        <thead>
-          <tr><th>Name</th><th>Email</th><th>Access</th><th>Job title</th><th>Reports to</th><th>Status</th><th></th></tr>
-        </thead>
-        <tbody>
-          {users.map((u) => (
-            <Fragment key={u.id}>
-              <tr id={u.id} className={u.active ? (open === u.id ? "row-editing" : "") : "muted"}>
-                <td><strong>{u.name}</strong>{u.id === viewer.id ? <span className="muted small"> (you)</span> : null}</td>
-                <td className="small email-cell" title={u.email || undefined}>{u.email || <span className="muted">No email (cannot sign in)</span>}</td>
-                <td>{u.userType || "—"}</td>
-                <td>{u.roleIds.map((id) => roleName.get(id) || "Unknown job title").join(", ") || "—"}</td>
-                <td>
-                  {u.userType === "Staff"
-                    ? leaders.filter((l) => u.managedByIds.includes(l.id)).map((l) => l.name).join(", ") || <span className="muted">No one yet</span>
-                    : u.userType === "Leadership"
-                      ? <span className="muted small">Manages: {data.users.filter((s) => s.userType === "Staff" && s.managedByIds.includes(u.id)).map((s) => nameOf.get(s.id)).join(", ") || "no one yet"}</span>
-                      : "—"}
-                </td>
-                <td>{u.active ? "Active" : "Inactive"}</td>
-                <td className="num">
-                  {open === u.id
-                    ? <Link href="/users" className="button-secondary button-small">Close</Link>
-                    : <Link href={`/users?open=${u.id}#${u.id}`} className="button-secondary button-small">Edit</Link>}
-                </td>
-              </tr>
-              {open === u.id && (
-                <tr className="edit-row">
-                  <td colSpan={7}>
-                    <form action={updateUser} className="user-form">
-                      <input type="hidden" name="userId" value={u.id} />
-                      {fields(u)}
-                      <div className="user-form-actions">
-                        <SubmitButton>Save {u.name}</SubmitButton>
-                        <Link href="/users" className="button-secondary">Cancel</Link>
-                      </div>
-                    </form>
+      {/* Narrow windows scroll the table sideways instead of squeezing names to one letter per line (Dec 7, from Bonnie's test). */}
+      <div className="users-table-wrap">
+        <table className="users-table">
+          <colgroup>
+            <col className="c-name" /><col className="c-email" /><col className="c-access" />
+            <col className="c-job" /><col className="c-reports" /><col className="c-status" /><col className="c-edit" />
+          </colgroup>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Access</th><th>Job title</th><th>Reports to</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <Fragment key={u.id}>
+                <tr id={u.id} className={u.active ? (open === u.id ? "row-editing" : "") : "muted"}>
+                  <td><strong>{u.name}</strong>{u.id === viewer.id ? <span className="muted small"> (you)</span> : null}</td>
+                  <td className="small email-cell" title={u.email || undefined}>{u.email || <span className="muted">No email (cannot sign in)</span>}</td>
+                  <td>{u.userType || "—"}</td>
+                  <td>{u.roleIds.map((id) => roleName.get(id) || "Unknown job title").join(", ") || "—"}</td>
+                  <td>
+                    {u.userType === "Staff"
+                      ? leaders.filter((l) => u.managedByIds.includes(l.id)).map((l) => l.name).join(", ") || <span className="muted">No one yet</span>
+                      : u.userType === "Leadership"
+                        ? <span className="muted small">Manages: {data.users.filter((s) => s.userType === "Staff" && s.managedByIds.includes(u.id)).map((s) => nameOf.get(s.id)).join(", ") || "no one yet"}</span>
+                        : "—"}
+                  </td>
+                  <td>{u.active ? "Active" : "Inactive"}</td>
+                  <td className="num">
+                    {open === u.id
+                      ? <Link href="/users" className="button-secondary button-small">Close</Link>
+                      : <Link href={`/users?open=${u.id}#${u.id}`} className="button-secondary button-small">Edit</Link>}
                   </td>
                 </tr>
-              )}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
+                {open === u.id && (
+                  <tr className="edit-row">
+                    <td colSpan={7}>
+                      <form action={updateUser} className="user-form">
+                        <input type="hidden" name="userId" value={u.id} />
+                        {fields(u)}
+                        <div className="user-form-actions">
+                          <SubmitButton>Save {u.name}</SubmitButton>
+                          <Link href="/users" className="button-secondary">Cancel</Link>
+                        </div>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <details className="fold">
       <summary>Job titles</summary>
