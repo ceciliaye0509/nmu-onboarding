@@ -36,7 +36,7 @@ flowchart LR
 | Sign-in | Google sign-in with next-auth 4.24.15. Google proves who someone is; the Airtable **Users** table decides whether they may come in and what they may do. `middleware.ts` sends anyone not signed in to `/login`. | `lib/auth-options.ts`, `lib/sign-in.ts`, `lib/access.ts`, `middleware.ts` |
 | Database | **Airtable is the only database.** The app reads and writes it through the Airtable REST API, from the server only (the token never reaches the browser). Tables and fields are referred to by ID. Reference tables are kept for up to 5 minutes and tasks for 30 seconds, to keep pages fast; every save through the app clears them. | `lib/airtable/client.ts`, `lib/airtable/ids.ts`, [data model](docs/data-model.md) |
 | Business rules | Plain TypeScript functions with no Airtable or Google calls, each with tests: due dates from Day 1, permissions, task assignment, filters, the calendar, the launch check. | `lib/*.ts` and `lib/*.test.ts` |
-| Calendar and reminders | A Google service account writes each task as an all-day event on the calendar of every person it is assigned to, with email reminders 7 days before and on the due date. It runs right after each change in the app, and an Admin can run it again with **Sync calendars now**. | `lib/calendar-sync.ts`, `lib/google/`, `app/calendar/sync/` |
+| Calendar and reminders | A Google service account writes each task as an all-day event on the calendar of every person it is assigned to, with email reminders 7 days before and on the due date (reminders need domain-wide delegation; see step 9). It runs right after each change in the app, and an Admin can run it again with **Sync calendars now**. | `lib/calendar-sync.ts`, `lib/google/`, `app/calendar/sync/` |
 | Automations | **None.** The Airtable base has no automations, and there are no scheduled jobs. Reminder emails come from Google Calendar. | |
 
 Permissions are checked on the server for every page and every save. Hiding a button is never the only protection. The rules are in [CLAUDE.md](CLAUDE.md) (Users and permissions) and `lib/permissions.ts`.
@@ -63,7 +63,7 @@ Permissions are checked on the server for every page and every save. Hiding a bu
 
 For NMU, on NMU's own accounts. It takes about an hour. You need a computer with a web browser; you do not need to install anything or write code. Write each secret straight into the place it belongs (Netlify or a password manager) and never send it by email or chat.
 
-TODO (Yurun): follow these steps from nothing on Dec 9 and report anything unclear.
+Yurun Wang followed these steps from nothing on Dec 7, 2026, on a separate test repository and Netlify site; the notes below come from that test.
 
 1. **Create the accounts** if NMU does not have them yet. The [sponsor handoff](docs/sponsor-handoff.md) says who should own each one:
    - GitHub
@@ -87,8 +87,11 @@ TODO (Yurun): follow these steps from nothing on Dec 9 and report anything uncle
    - **If the team transferred the repository to NMU:** accept the transfer.
    - **Otherwise:** create a new private repository and import this one, with **Import repository** on GitHub.
 6. **Set up Google sign-in** in NMU's Google Cloud project: follow [Google sign-in setup](docs/google-sign-in-setup.md), steps 1–3. Use `https://<your Netlify address>/api/auth/callback/google` as the redirect address. You get a Client ID and a Client secret.
+   - You only learn the Netlify address once the Netlify project exists. If you do not have it yet, do step 7.1 first, note the address (see 7.1), then come back here.
 7. **Create the Netlify site.**
    1. Netlify → **Projects → Add new project**. Under **Import a Git repository**, choose **GitHub**, then pick the repository.
+      - The first time, GitHub asks you to **authorize Netlify**. Allow it, and give it access to this repository (choosing **Only select repositories** and picking it is enough).
+      - Netlify gives the project an address such as `https://something.netlify.app`. You can find it on the project's overview page and in its deploy settings. This is the address for `NEXTAUTH_URL` and for the Google redirect address in step 6.
 
       <img src="docs/images/netlify-1-projects.png" width="720" alt="Netlify Projects page with the Add new project button">
 
@@ -99,7 +102,7 @@ TODO (Yurun): follow these steps from nothing on Dec 9 and report anything uncle
 
       <img src="docs/images/netlify-3-build-settings.png" width="720" alt="Netlify Build settings: runtime Next.js, build command npm run build, publish directory .next">
 
-   3. Before the first deploy, open **Project configuration → Environment variables → Add a variable → Add a single variable** for each variable below. Choose **Different value for each deploy context** and fill in **Production** only. Leave Deploy Previews and the other boxes empty, even though Netlify suggests filling them: sign-in works only on the main address, so previews show just the login page anyway. Tick **Contains secret values** for the secret ones.
+   3. Before the first deploy, open the environment variables and choose **Add a variable → Add a single variable** for each variable below. Depending on Netlify's menu version, they are under **Project configuration → Environment variables** or **Manage → Keys and secrets**. Choose **Different value for each deploy context** and fill in **Production** only. Leave Deploy Previews and the other boxes empty, even though Netlify suggests filling them: sign-in works only on the main address, so previews show just the login page anyway. Tick **Contains secret values** for the secret ones.
 
       <img src="docs/images/netlify-5-add-menu.png" width="720" alt="The Add a variable menu with Add a single variable">
 
@@ -131,10 +134,11 @@ TODO (Yurun): follow these steps from nothing on Dec 9 and report anything uncle
 9. **Optional: turn on calendar sync and reminder emails.**
    1. Follow [Google Calendar setup](docs/google-calendar-setup.md).
    2. Add `GOOGLE_SERVICE_ACCOUNT_JSON` (and `GOOGLE_CALENDAR_DELEGATION`) in Netlify.
-   3. Redeploy: **Deploys → Trigger deploy**.
+   3. Redeploy: **Deploys → Trigger deploy → Deploy project** (in some menu versions **Activity → Deploys → Trigger deploy → Deploy project**).
    4. Open **Admin → Calendar sync** and choose **Sync calendars now**.
+   - **Reminder emails need domain-wide delegation.** Google keeps reminders per person: reminders the app sets belong to whoever the app signs in as. With delegation (`GOOGLE_CALENDAR_DELEGATION=true`) the app acts as each person, so the two reminders are theirs and Google emails them. With calendar sharing (the testing setup), the events appear but show no notification; each person can add their own, or set a default under Google Calendar → Settings → their calendar → **All-day event notifications**. Checked in the Dec 7 test.
 
-If Netlify says **Build failed: unrecognized Git contributor**, the newest commit was made by someone who is not linked to your Netlify team (the free plan builds a private repository for one Git contributor only). Link your GitHub account under Netlify → Team settings → Members → Git contributors, then make one small commit yourself (for example, edit this README on GitHub) so the newest commit is yours. TODO (Yurun): confirm this in the Dec 9 deployment test.
+If Netlify says **Build failed: unrecognized Git contributor**, the newest commit was made by someone who is not linked to your Netlify team (the free plan builds a private repository for one Git contributor only). Link your GitHub account under Netlify → Team settings → Members → Git contributors, then make one small commit yourself (for example, edit this README on GitHub) so the newest commit is yours. (This did not happen in the Dec 7 test, so these recovery steps are untested.)
 
 If something fails, the [troubleshooting table in Google sign-in setup](docs/google-sign-in-setup.md#7-if-sign-in-does-not-work) covers the usual sign-in errors. A page that says it cannot load data usually means a wrong `AIRTABLE_API_KEY` or `AIRTABLE_BASE_ID`.
 

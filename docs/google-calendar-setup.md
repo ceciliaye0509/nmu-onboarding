@@ -4,6 +4,8 @@ The app puts every task that has a due date on the Google Calendar of each perso
 
 Each open task's event has two **email reminders** from Google Calendar: at 9 AM seven days before the due date, and at 12 AM on the due date (in the person's calendar time zone). Done tasks have none. This covers the reminder emails NMU asked for without a separate email service.
 
+**The reminders reach people only with domain-wide delegation (section 3, "For NMU").** Google keeps reminders per person, so reminders the app sets belong to whoever the app is signed in as. With delegation the app acts as each person, and the reminders are theirs. With calendar sharing (each person shares their calendar with the service account, the testing setup in section 3), the app signs in as the service account: events appear on the person's calendar, but the reminders belong to the service account and the person sees **Add notification** instead. In that setup each person can add their own notification, or set a default for all-day events under Google Calendar → Settings → their calendar → **All-day event notifications**. Found in Yurun Wang's deployment test, Dec 7, 2026.
+
 The app keeps the events up to date by itself:
 
 - Changing a task's due date, name or owner, moving Day 1, adding tasks or creating a project changes the calendars too.

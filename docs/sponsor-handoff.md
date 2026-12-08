@@ -76,5 +76,5 @@ We cannot predict exact use, but the app is small: about 141 tasks per new site,
   - The job titles.
   - One placeholder Admin to replace with the Program Manager.
 - **What is not in it:** projects, tasks or people. Sites and Regions are created by the app as projects are added.
-- **Automations:** none. Reminders come from Google Calendar.
+- **Automations:** none. Reminders come from Google Calendar, and they reach people only once NMU's Google Workspace admin turns on domain-wide delegation for the calendar key ([Google Calendar setup](google-calendar-setup.md)).
 - **Templates:** NMU asked for YMCA, Swim Safely Series and LTS templates. Admins build them in the app on **Task templates**, for example by copying NonYMCA and removing steps. No developer is needed.
