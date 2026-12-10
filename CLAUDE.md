@@ -17,7 +17,7 @@ Every decision below is marked **Decided**, **Proposed** (our recommendation, no
 | Area | Status | Decision |
 |---|---|---|
 | Data | Decided | Airtable is the system of record. The app reads and writes it through the Airtable API. There is no other database. |
-| Code repository | Decided | GitHub (this repository, private). |
+| Code repository | Decided | GitHub (this repository). Public since Dec 10, 2026 (Cecilia Ye, with the instructor's OK); no secrets are in its history. |
 | Coding agent | Decided | Claude Code or Codex. |
 | Hosting | Decided (Oct 26) | Netlify (free plan), deployed automatically from `main`. Use Netlify Functions for server-side code and a Netlify scheduled function for the daily reminder job. Chosen over Vercel because Vercel's free plan is for personal, non-commercial use only. |
 | Framework | Proposed | Next.js (App Router) with TypeScript. |
